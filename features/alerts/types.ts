@@ -27,6 +27,7 @@ export type AlertRow = {
   frame: string;
   imagePath: string;
   imageUrl: string | null;
+  plateUrl: string | null;
   clip: AlertClip | null;
   details: { label: string; value: string }[];
 };

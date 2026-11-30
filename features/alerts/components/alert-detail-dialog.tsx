@@ -32,6 +32,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertClipPlayer } from "./alert-clip-player";
 import { AlertImage } from "./alert-image";
+import { AlertPlate } from "./alert-plate";
 import type { AlertRow } from "../types";
 
 export const AlertDetailDialog = ({
@@ -69,6 +70,9 @@ export const AlertDetailDialog = ({
                       src={alert.imageUrl}
                       className="w-full"
                     />
+                    {alert.plateUrl && (
+                      <AlertPlate key={alert.id} src={alert.plateUrl} />
+                    )}
                   </TabsContent>
                   <TabsContent value="clip">
                     {alert.clip && (

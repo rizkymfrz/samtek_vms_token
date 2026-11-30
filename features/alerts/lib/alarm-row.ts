@@ -40,6 +40,11 @@ const toClip = (
   relay,
 });
 
+const hasPlate = (alarm: EdgeAlarm) => {
+  const plate = alarm.detail.plate_number;
+  return typeof plate === "string" && plate !== "" && plate !== "-";
+};
+
 export const toRow = (
   edgeId: string,
   relay: EdgeRelay,
@@ -69,6 +74,9 @@ export const toRow = (
     imagePath: alarm.image_path ?? "",
     imageUrl: alarm.image_path
       ? `/api/edge/${edgeId}/alarms/${alarm.event_id}/image`
+      : null,
+    plateUrl: hasPlate(alarm)
+      ? `/api/edge/${edgeId}/alarms/${alarm.event_id}/plate`
       : null,
     clip: alarm.clip_path
       ? toClip(edgeId, alarm.event_id, occurredAt.getTime(), alarm, relay)
