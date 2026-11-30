@@ -921,9 +921,10 @@ view`, `Pause live view`, `Restart camera`, `Pause analytics`.
 - Kontrol pemutar pada tab Playback sama dengan halaman Playback
   (§3.11): `Slower`, `Faster`, `Stream quality`, `End of recording.`,
   kecepatan `1x`.
-- Label dan keterangan parameter analytic datang dari Edge: `title` dan
-  `description` tiap properti di `params_schema`. Label dibuat dari kunci
-  hanya bila Edge tidak mengirim `title`. Icon toggle per kunci ada di
+- Label parameter analytic datang dari Edge: `title` tiap properti di
+  `params_schema`; label dibuat dari kunci hanya bila `title` kosong.
+  Keterangan (`description`) hanya dipakai untuk toggle; parameter lain
+  tidak menampilkan keterangan. Icon toggle per kunci ada di
   `TOGGLE_ICONS` (`analytic-params.tsx`), karena icon urusan tampilan.
 - Empty state perimeter: judul `No perimeters`, deskripsi `Pick Line
 or Polygon, then draw on the frame.`

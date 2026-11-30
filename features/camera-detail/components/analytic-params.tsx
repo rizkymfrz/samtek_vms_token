@@ -4,12 +4,7 @@ import { MultiSelect } from "@/components/shared/multi-select";
 import { Pick } from "@/components/shared/pick";
 import { TimePicker } from "@/components/shared/time-picker";
 import { ToggleCard } from "@/components/shared/toggle-card";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import type { ParamSpec } from "@/features/edge-status";
@@ -213,9 +208,6 @@ export const AnalyticParamFields = ({
           value={params[spec.key]}
           onChange={(value) => onChange(setParam(params, spec.key, value))}
         />
-        {!isInline && spec.description && (
-          <FieldDescription>{spec.description}</FieldDescription>
-        )}
         {error && <FieldError>{error}</FieldError>}
       </Field>
     );
