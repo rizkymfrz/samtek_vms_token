@@ -1,4 +1,4 @@
-import { ANALYTIC_GROUPS } from "./analytic-groups";
+import type { AnalyticGroup } from "@/features/analytic-catalog";
 
 const HOUR_MS = 3_600_000;
 const HOURS = 24;
@@ -13,6 +13,7 @@ export type AnalyticStats = {
 export type AnalyticsOverview = {
   snapshotAt: number;
   failedEdges: string[];
+  slugByAnalytic: Record<string, string>;
   stats: Record<string, AnalyticStats>;
 };
 
@@ -20,6 +21,7 @@ const firstHourAt = (now: number) =>
   Math.floor(now / HOUR_MS) * HOUR_MS - (HOURS - 1) * HOUR_MS;
 
 export const buildAnalyticsOverview = (
+  groups: AnalyticGroup[],
   cameras: { analyticId: string | null; isEnabled: boolean }[],
   alarms: { analyticId: string; at: number }[],
   failedEdges: string[],
@@ -29,8 +31,13 @@ export const buildAnalyticsOverview = (
   return {
     snapshotAt: now,
     failedEdges,
+    slugByAnalytic: Object.fromEntries(
+      groups.flatMap(({ slug, analyticIds }) =>
+        analyticIds.map((id) => [id, slug]),
+      ),
+    ),
     stats: Object.fromEntries(
-      ANALYTIC_GROUPS.map(({ slug, analyticIds }) => {
+      groups.map(({ slug, analyticIds }) => {
         const hourly = Array.from({ length: HOURS }, () => 0);
         let total = 0;
         for (const alarm of alarms) {
@@ -64,11 +71,11 @@ export const rollOverview = (
   now: number,
 ): AnalyticsOverview => {
   const firstHour = firstHourAt(now);
+  const current = Object.values(overview.stats)[0];
+  if (!current) return overview;
   const shift = Math.min(
     HOURS,
-    Math.round(
-      (firstHour - Object.values(overview.stats)[0].firstHour) / HOUR_MS,
-    ),
+    Math.round((firstHour - current.firstHour) / HOUR_MS),
   );
   if (shift <= 0) return overview;
   return {
@@ -100,11 +107,9 @@ export const applyAlarm = (
 ): AnalyticsOverview => {
   if (alarm.at <= overview.snapshotAt) return overview;
   const rolled = rollOverview(overview, now);
-  const group = ANALYTIC_GROUPS.find(({ analyticIds }) =>
-    analyticIds.includes(alarm.analyticId),
-  );
-  if (!group) return rolled;
-  const stats = rolled.stats[group.slug];
+  const slug = rolled.slugByAnalytic[alarm.analyticId];
+  if (!slug) return rolled;
+  const stats = rolled.stats[slug];
   const index = Math.floor((alarm.at - stats.firstHour) / HOUR_MS);
   if (index < 0 || index >= HOURS) return rolled;
   const hourly = stats.hourly.map((count, position) =>
@@ -114,7 +119,7 @@ export const applyAlarm = (
     ...rolled,
     stats: {
       ...rolled.stats,
-      [group.slug]: { ...stats, hourly, alarms: stats.alarms + 1 },
+      [slug]: { ...stats, hourly, alarms: stats.alarms + 1 },
     },
   };
 };

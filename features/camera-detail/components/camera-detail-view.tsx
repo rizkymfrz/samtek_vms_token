@@ -8,7 +8,10 @@ import { BreadcrumbTitle } from "@/components/shared/breadcrumb-title";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { analyticLabel } from "@/config/analytics-catalog";
+import {
+  analyticLabel,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
 import { useDeviceFault, useServerOnline } from "@/features/edge-status";
 import { useFailureToast } from "@/hooks/use-failure-toast";
 import { deviceStateOf, isServerDown } from "@/lib/device-state";
@@ -49,6 +52,7 @@ export const CameraDetailView = ({
   detail: CameraDetail;
   initialTab?: "configuration" | "playback";
 }) => {
+  const catalog = useAnalyticDirectory();
   const record = toRecord(detail);
   const [saved, setSaved] = useState(detail.perimeters);
   const [perimeters, setPerimeters] = useState(detail.perimeters);
@@ -145,7 +149,7 @@ export const CameraDetailView = ({
               <h1 className="truncate text-sm font-medium">{detail.name}</h1>
               {detail.analyticId && (
                 <span className="truncate text-xs text-muted-foreground">
-                  {analyticLabel(detail.analyticId)}
+                  {analyticLabel(catalog, detail.analyticId)}
                 </span>
               )}
             </div>

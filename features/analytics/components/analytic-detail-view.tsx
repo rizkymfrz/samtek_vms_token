@@ -12,14 +12,11 @@ import { SidePanel } from "@/components/layout/side-panel";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pick } from "@/components/shared/pick";
 import { Button } from "@/components/ui/button";
+import type { AnalyticGroup } from "@/features/analytic-catalog";
 import { CameraTile, type LiveData, type StreamQuality } from "@/features/live";
 import { useAnalyticTiles } from "../hooks/use-analytic-tiles";
 import { gridSize } from "../lib/analytic-grid";
-import {
-  type AnalyticGroup,
-  COUNTING_STATS_SLUGS,
-  FACE_RECOGNITION_SLUG,
-} from "../lib/analytic-groups";
+import { FACE_RECOGNITION_SLUG } from "../lib/analytic-groups";
 
 const QUALITY_ITEMS = [
   { value: "sub", label: "Sub stream" },
@@ -31,7 +28,7 @@ export const AnalyticDetailView = ({
   live: initialLive,
   children,
 }: {
-  group: Pick<AnalyticGroup, "slug" | "title" | "analyticIds">;
+  group: Pick<AnalyticGroup, "slug" | "title" | "analyticIds" | "hasStats">;
   live: LiveData;
   children: ReactNode;
 }) => {
@@ -62,7 +59,7 @@ export const AnalyticDetailView = ({
             value={quality}
             onChange={(next) => setQuality(next as StreamQuality)}
           />
-          {COUNTING_STATS_SLUGS.includes(group.slug) && (
+          {group.hasStats && (
             <Button
               variant="secondary"
               className="ml-auto"

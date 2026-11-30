@@ -13,6 +13,7 @@ export const QUERY_KEYS = {
   speakerAudio: ["speaker-audio"],
   speakerCalls: ["speaker-calls"],
   license: ["license"],
+  analyticCatalog: ["analytic-catalog"],
   ticketServers: ["ticket-servers"],
   currentUser: ["current-user"],
 } as const;

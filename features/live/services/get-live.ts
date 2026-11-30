@@ -1,5 +1,6 @@
-import { analyticLabel } from "@/config/analytics-catalog";
 import { isServerOnline } from "@/config/server-status";
+import { analyticLabel } from "@/features/analytic-catalog";
+import { getAnalyticCatalog } from "@/features/analytic-catalog/services/get-catalog";
 import { createCentralClient, toCentralError } from "@/lib/api/central-client";
 import { listCentralDevices } from "@/lib/api/central-devices";
 import { fetchAllPages } from "@/lib/api/central-pages";
@@ -27,9 +28,10 @@ export const getLive = async (): Promise<LiveData> => {
   const token = await requireAccessToken();
   const now = Date.now();
   const servers = await getCentralServers(token);
-  const [{ devices, failures }, layouts] = await Promise.all([
+  const [{ devices, failures }, layouts, catalog] = await Promise.all([
     listCentralDevices(token, servers),
     fetchAllPages(createCentralClient(token), "/v1/layouts", layoutSchema),
+    getAnalyticCatalog(),
   ]);
   const online = new Map(
     servers.map((server) => [server.id, isServerOnline(server, now)]),
@@ -40,7 +42,9 @@ export const getLive = async (): Promise<LiveData> => {
     name: device.name,
     serverId: device.edgeServerId,
     serverName: serverById.get(device.edgeServerId)?.name ?? "Unknown",
-    analytic: device.analyticId ? analyticLabel(device.analyticId) : null,
+    analytic: device.analyticId
+      ? analyticLabel(catalog, device.analyticId)
+      : null,
     analyticId: device.analyticId,
     perimeters: device.perimeters,
     isRecordingEnabled: device.isRecordingEnabled,

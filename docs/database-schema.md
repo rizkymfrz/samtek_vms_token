@@ -640,7 +640,9 @@ Defined in `duckdb_database.cpp:78-92`. They are plain indexes, not constraints.
 
 ## 3. Analytics the edge can run
 
-20 analytic ids; the list with labels is `config/analytics-catalog.ts`. Each camera runs exactly one
+The edge owns the list of analytics. `GET /v1/analytics` on each edge returns every analytic it knows (id, sentence-case label,
+group, severity, recognizer, `has_stats`), independent of license and devices. The VMS merges the lists of all edges
+(`features/analytic-catalog`), so a new analytic needs no VMS change unless it brings its own screen. Each camera runs exactly one
 (`devices.json` -> `analytic.id`, mirrored in `Device.analyticId`).
 
 `people_counting_dwelling`, `vehicle_counting_dwelling`, `ppe_violation`, `ppe_violation_advance`, `fire_smoke`,

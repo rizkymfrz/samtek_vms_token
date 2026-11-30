@@ -1,5 +1,8 @@
 "use client";
-import { ANALYTICS } from "@/config/analytics-catalog";
+import {
+  analyticLabel,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
 import { useLicense } from "../hooks/use-license";
 import { coverageMessage, coverageOf } from "../lib/coverage";
 import { quotaOf } from "../lib/quota";
@@ -14,11 +17,12 @@ export const LicenseHint = ({
   counted: boolean;
 }) => {
   const { data } = useLicense(serverId);
+  const catalog = useAnalyticDirectory();
   const coverage = coverageOf(data, analyticId);
   if (coverage) {
-    const name =
-      ANALYTICS.find((analytic) => analytic.id === analyticId)?.label ??
-      "This analytic";
+    const name = analyticId
+      ? analyticLabel(catalog, analyticId)
+      : "This analytic";
     return (
       <p role="alert" className="text-xs text-destructive">
         {coverageMessage(coverage, name)}

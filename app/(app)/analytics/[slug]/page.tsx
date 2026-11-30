@@ -4,28 +4,26 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { BreadcrumbTitle } from "@/components/shared/breadcrumb-title";
 import { getAlerts } from "@/features/alerts/services/get-alerts";
+import { findAnalyticGroup } from "@/features/analytic-catalog";
+import { getAnalyticCatalog } from "@/features/analytic-catalog/services/get-catalog";
 import { AnalyticAlertHistory } from "@/features/analytics/components/analytic-alert-history";
 import { AnalyticDetailSkeleton } from "@/features/analytics/components/analytic-detail-skeleton";
 import { AnalyticDetailView } from "@/features/analytics/components/analytic-detail-view";
 import { AnalyticPlateHistory } from "@/features/analytics/components/analytic-plate-history";
 import { AnalyticRecognitionHistory } from "@/features/analytics/components/analytic-recognition-history";
-import {
-  ANALYTIC_GROUPS,
-  findAnalyticGroup,
-  PLATE_RECOGNITION_SLUG,
-} from "@/features/analytics/lib/analytic-groups";
+import { PLATE_RECOGNITION_SLUG } from "@/features/analytics/lib/analytic-groups";
 import { getLive } from "@/features/live/services/get-live";
 import { getRecognitions } from "@/features/recognitions/services/get-recognitions";
 import { redirectIfUnauthorized } from "@/lib/auth/guard";
 
-export const generateStaticParams = () =>
-  ANALYTIC_GROUPS.map(({ slug }) => ({ slug }));
+export const instant = false;
 
 export const generateMetadata = async ({
   params,
 }: PageProps<"/analytics/[slug]">): Promise<Metadata> => {
   const { slug } = await params;
-  return { title: findAnalyticGroup(slug)?.title ?? "Analytics" };
+  const catalog = await getAnalyticCatalog();
+  return { title: findAnalyticGroup(catalog, slug)?.title ?? "Analytics" };
 };
 
 const AnalyticBreadcrumb = async ({
@@ -34,7 +32,7 @@ const AnalyticBreadcrumb = async ({
   params: PageProps<"/analytics/[slug]">["params"];
 }) => {
   const { slug } = await params;
-  const group = findAnalyticGroup(slug);
+  const group = findAnalyticGroup(await getAnalyticCatalog(), slug);
   if (!group) return null;
   return (
     <BreadcrumbTitle href={`/analytics/${group.slug}`} label={group.title} />
@@ -48,7 +46,7 @@ const AnalyticDetailContent = async ({
 }) => {
   await connection();
   const { slug } = await params;
-  const group = findAnalyticGroup(slug);
+  const group = findAnalyticGroup(await getAnalyticCatalog(), slug);
   if (!group) notFound();
   const { recognizer } = group;
   const [live, history] = await redirectIfUnauthorized(
@@ -73,6 +71,7 @@ const AnalyticDetailContent = async ({
         slug: group.slug,
         title: group.title,
         analyticIds: group.analyticIds,
+        hasStats: group.hasStats,
       }}
       live={live}
     >

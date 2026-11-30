@@ -10,8 +10,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { ANALYTICS } from "@/config/analytics-catalog";
 import { mqttConfig } from "@/config/mqtt";
+import {
+  analyticItems,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
 import {
   type EdgeRecording,
   type ParamSpec,
@@ -24,14 +27,6 @@ import { SearchIndexFields } from "./search-index-fields";
 import { SpeakerRuleFields } from "./speaker-rule-fields";
 import type { DetailDraft } from "../lib/detail-draft";
 import type { CameraDetail } from "../types";
-
-const ANALYTIC_ITEMS = [
-  { value: "none", label: "No analytic" },
-  ...ANALYTICS.map((analytic) => ({
-    value: analytic.id,
-    label: analytic.label,
-  })),
-];
 
 const recordingHint = (recording: EdgeRecording, isLive: boolean) => {
   const base = "Record this camera on the edge server.";
@@ -60,6 +55,7 @@ export const CameraForm = ({
 }) => {
   const [isConfirming, setIsConfirming] = useState(false);
   const formId = useId();
+  const catalog = useAnalyticDirectory();
   const {
     register,
     control,
@@ -193,7 +189,13 @@ export const CameraForm = ({
                 render={({ field }) => (
                   <Pick
                     label="Analytic"
-                    items={withLicenseMark(ANALYTIC_ITEMS, license)}
+                    items={withLicenseMark(
+                      [
+                        { value: "none", label: "No analytic" },
+                        ...analyticItems(catalog),
+                      ],
+                      license,
+                    )}
                     value={field.value ?? "none"}
                     onChange={(value) => {
                       field.onChange(value === "none" ? null : value);

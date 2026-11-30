@@ -10,14 +10,17 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type CSSProperties, useMemo, useState } from "react";
+import { type CSSProperties, useCallback, useMemo, useState } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { SidePanel } from "@/components/layout/side-panel";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pick } from "@/components/shared/pick";
 import { Button } from "@/components/ui/button";
-import { analyticLabel } from "@/config/analytics-catalog";
+import {
+  analyticLabel,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
 import { useDeviceFault, useServerOnline } from "@/features/edge-status";
 import { useFailureToast } from "@/hooks/use-failure-toast";
 import { CameraCard } from "./camera-card";
@@ -61,11 +64,13 @@ const gridItems = GRID_PRESETS.map(([rows, columns]) => ({
   label: `${rows}×${columns}`,
 }));
 
-const analyticName = (id: string | null) =>
-  id ? analyticLabel(id) : "No analytic";
-
 export const CamerasView = ({ data }: { data: CameraData }) => {
   const { data: current } = useCameras(data);
+  const catalog = useAnalyticDirectory();
+  const analyticName = useCallback(
+    (id: string | null) => (id ? analyticLabel(catalog, id) : "No analytic"),
+    [catalog],
+  );
   const { failures } = current;
   useFailureToast(
     "Some edge servers did not respond",
@@ -106,7 +111,7 @@ export const CamerasView = ({ data }: { data: CameraData }) => {
   const pageSize = view === "grid" ? rows * columns : LIST_PAGE_SIZE;
   const matches = useMemo(
     () => filterCameras(cameras, servers, filters, analyticName),
-    [cameras, servers, filters],
+    [cameras, servers, filters, analyticName],
   );
   const counts = useMemo(() => {
     const others = filterCameras(
@@ -121,7 +126,7 @@ export const CamerasView = ({ data }: { data: CameraData }) => {
         others.filter((c) => c.edgeServerId === s.id).length,
       ]),
     );
-  }, [cameras, servers, filters]);
+  }, [cameras, servers, filters, analyticName]);
   const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   const safePage = Math.min(page, pages - 1);
   const visible = matches.slice(safePage * pageSize, (safePage + 1) * pageSize);

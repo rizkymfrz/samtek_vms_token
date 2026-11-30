@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import {
-  FACE_RECOGNITION_SLUG,
-  findAnalyticGroup,
-} from "@/features/analytics/lib/analytic-groups";
+import { findAnalyticGroup } from "@/features/analytic-catalog";
+import { getAnalyticCatalog } from "@/features/analytic-catalog/services/get-catalog";
+import { FACE_RECOGNITION_SLUG } from "@/features/analytics/lib/analytic-groups";
 import { FacesSkeleton } from "@/features/faces/components/faces-skeleton";
 import { FacesView } from "@/features/faces/components/faces-view";
 import { getFaces } from "@/features/faces/services/get-faces";
@@ -17,7 +16,7 @@ export const generateMetadata = async ({
   params,
 }: PageProps<"/analytics/[slug]/faces">): Promise<Metadata> => {
   const { slug } = await params;
-  const group = findAnalyticGroup(slug);
+  const group = findAnalyticGroup(await getAnalyticCatalog(), slug);
   return { title: group ? `Manage faces · ${group.title}` : "Manage faces" };
 };
 

@@ -6,10 +6,10 @@ import {
   CardFooter,
   CardTitle,
 } from "@/components/ui/card";
+import { type AnalyticGroup, GroupIcon } from "@/features/analytic-catalog";
 import { cn } from "@/lib/utils";
 import { AlarmChart } from "./alarm-chart";
 import { CornerBrackets } from "./corner-brackets";
-import type { AnalyticGroup } from "../lib/analytic-groups";
 import type { AnalyticStats } from "../lib/analytics-overview";
 
 export const AnalyticCard = ({
@@ -19,13 +19,13 @@ export const AnalyticCard = ({
   group: AnalyticGroup;
   stats: AnalyticStats;
 }) => {
-  const Icon = group.icon;
   const isUsed = stats.cameras > 0;
   return (
     <Card className="relative gap-0 bg-popover py-0 text-popover-foreground">
       <CornerBrackets />
       <div className="flex items-center gap-4 p-4">
-        <Icon
+        <GroupIcon
+          slug={group.slug}
           strokeWidth={1.5}
           className={cn(
             "size-16 shrink-0",

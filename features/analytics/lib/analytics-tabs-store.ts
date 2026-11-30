@@ -1,22 +1,18 @@
 import { z } from "zod";
 import { createPersistedStore } from "@/lib/storage/create-persisted-store";
-import { findAnalyticGroup } from "./analytic-groups";
 
 const MAX_TABS = 12;
 
 const tabsSchema = z.object({
   slugs: z
     .array(z.string())
-    .transform((slugs) =>
-      [...new Set(slugs)].filter((slug) => findAnalyticGroup(slug)),
-    )
-    .transform((slugs) => slugs.slice(-MAX_TABS)),
+    .transform((slugs) => [...new Set(slugs)].slice(-MAX_TABS)),
 });
 
 export type AnalyticsTabs = z.output<typeof tabsSchema>;
 
 export const openTab = (state: AnalyticsTabs, slug: string): AnalyticsTabs => {
-  if (state.slugs.includes(slug) || !findAnalyticGroup(slug)) return state;
+  if (state.slugs.includes(slug)) return state;
   return { slugs: [...state.slugs, slug].slice(-MAX_TABS) };
 };
 

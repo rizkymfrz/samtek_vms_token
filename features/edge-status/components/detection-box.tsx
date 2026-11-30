@@ -46,11 +46,11 @@ const percent = (value: number) => `${value * 100}%`;
 
 export const DetectionBox = ({
   object,
-  analyticId,
+  isAlert,
   isInstant = false,
 }: {
   object: DetectionObject;
-  analyticId: string | null | undefined;
+  isAlert: boolean;
   isInstant?: boolean;
 }) => {
   const caption = `${object.label} ${Math.round(object.confidence * 100)}%`;
@@ -62,7 +62,7 @@ export const DetectionBox = ({
         "absolute border-2 border-current",
         !isInstant &&
           "transition-[left,top,width,height] duration-100 ease-linear",
-        toneOf(object, analyticId),
+        toneOf(object, isAlert),
       )}
       style={{
         left: percent(object.x1),

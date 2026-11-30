@@ -22,7 +22,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { analyticLabel } from "@/config/analytics-catalog";
+import {
+  analyticLabel,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
 import { cn } from "@/lib/utils";
 import {
   APPLY_LABEL,
@@ -54,6 +57,7 @@ export const CameraTable = ({
     patch: Partial<Pick<CameraRecord, "isEnabled" | "isRecordingEnabled">>,
   ) => void;
 }) => {
+  const catalog = useAnalyticDirectory();
   const serverName = new Map(servers.map((s) => [s.id, s.name]));
   return (
     <Table>
@@ -96,7 +100,9 @@ export const CameraTable = ({
               <TableCell
                 className={cn(!camera.analyticId && "text-muted-foreground")}
               >
-                {camera.analyticId ? analyticLabel(camera.analyticId) : "None"}
+                {camera.analyticId
+                  ? analyticLabel(catalog, camera.analyticId)
+                  : "None"}
               </TableCell>
               <TableCell>
                 <span className="flex items-center gap-2 whitespace-nowrap">

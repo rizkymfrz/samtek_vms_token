@@ -71,7 +71,7 @@ kecuali bagian bertanda **[Keputusan produk]**.
   menganggapnya baku.
 - Tidak ada sistem i18n atau berkas copy terpusat. Teks UI ditulis
   langsung di komponen dan config. Peta label kanonik: id analytic
-  di `config/analytics-catalog.ts`, kind alarm dan id recognizer di
+  dari katalog edge (`features/analytic-catalog`), kind alarm dan id recognizer di
   `config/display-labels.ts` (§6.3).
 
 ## 1. Aturan umum
@@ -840,7 +840,8 @@ Aturan:
 
 - Label dan judul analytic memakai sentence case; akronim baku tetap
   kapital (PPE). Ejaan baku: `Personal protective equipment (PPE)`.
-- Label analytic hanya punya satu sumber: `config/analytics-catalog.ts`.
+- Label analytic hanya punya satu sumber: katalog edge (`GET /v1/analytics`),
+  dibaca lewat `features/analytic-catalog`. Label sentence case ditulis di edge.
   Judul grup analytic diturunkan dari katalog bila grupnya berisi satu
   analytic. Grup berisi lebih dari satu analytic (PPE, License plate
   recognition) menuliskan judulnya sendiri.
@@ -1428,8 +1429,8 @@ Label analytic lain di kedua berkas itu masih Title Case.
 
 | Sumber                                                         | Kondisi                                                                                                                                                                              | Catatan                                                                                          |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Id analytic (`people_counting_dwelling`, `phone_calling`, ...) | Peta label sudah ada di `config/analytics-catalog.ts` (18 entri).                                                                                                                    | Label Title Case. Harus menjadi sentence case.                                                   |
-| Judul grup analytic                                            | `features/analytics/lib/analytic-groups.ts`. Dulu menulis judul sendiri, berbeda dari katalog.                                                                                       | Sekarang diturunkan dari katalog untuk grup satu analytic (§3.19).                               |
+| Id analytic (`people_counting_dwelling`, `phone_calling`, ...) | Label datang dari katalog edge (`GET /v1/analytics`), bukan peta di VMS.                                                                                                                    | Label Title Case. Harus menjadi sentence case.                                                   |
+| Judul grup analytic                                            | Katalog edge (`group.title`, atau label analytic pertama). Dulu `analytic-groups.ts` menulis judul sendiri.                                                                                       | Sekarang diturunkan dari katalog untuk grup satu analytic (§3.19).                               |
 | Judul alarm (`alarm.title`)                                    | (Kondisi sebelum §6.3 diterapkan.) Dashboard menampilkan string Edge apa adanya pada `Alarms by type`. Contoh: `Dwelling Alarm`, `Fire Smoke Alarm`, `Sleep Alarm`, `PPE Violation`. | Title Case dan akhiran `Alarm` tidak konsisten. Tidak ada peta label.                            |
 | Kind alarm (`ppe_missing`, `phone_call`, ...)                  | Enum stabil, terdokumentasi di `docs/database-schema.md`.                                                                                                                            | Namespace berbeda dari id analytic.                                                              |
 | Recognizer (`face_recognition`, ...)                           | Dashboard memakai `titleCase()` pada id.                                                                                                                                             | `titleCase()` hanya menaikkan huruf pertama dan mengganti `_` dengan spasi. Namanya menyesatkan. |
@@ -1440,23 +1441,21 @@ Label analytic lain di kedua berkas itu masih Title Case.
 Produk memutuskan memakai **satu** mekanisme canonical display label.
 Diterapkan sebagai berikut:
 
-- Id analytic: `config/analytics-catalog.ts` (`analyticLabel`).
+- Id analytic: katalog edge, dibaca lewat `features/analytic-catalog` (`analyticLabel`).
 - Kind alarm dan id recognizer: `config/display-labels.ts`
   (`alarmKindLabel`, `recognizerLabel`).
 
 Prinsip:
 
-1. **Satu sumber.** Perluas peta di `config/analytics-catalog.ts`.
-   Jangan membuat registry duplikat. Judul grup di
-   `analytic-groups.ts` harus diturunkan dari atau diselaraskan dengan
-   peta ini, bukan ditulis ulang.
+1. **Satu sumber.** Label dan judul grup datang dari katalog edge
+   (`features/analytic-catalog`). Jangan membuat registry duplikat di VMS.
 2. **Tiga namespace terpisah.** Jangan mengasumsikan identifier ketiganya
    identik atau saling bisa dipakai sebagai kunci:
 
    | Namespace     | Contoh                                            | Sumber                                               |
    | ------------- | ------------------------------------------------- | ---------------------------------------------------- |
    | Alarm kind    | `phone_call`, `cat_detected`, `ppe_missing`       | `alarm_events.kind`                                  |
-   | Analytic ID   | `phone_calling`, `cat_detection`, `ppe_violation` | `devices.analytic_id`, `config/analytics-catalog.ts` |
+   | Analytic ID   | `phone_calling`, `cat_detection`, `ppe_violation` | `devices.analytic_id`, katalog edge (`/v1/analytics`) |
    | Recognizer ID | `face_recognition`, `face_visitor_attendance`     | `recognitions.recognizer`                            |
 
    Bukti perbedaan: `phone_call` (kind) vs `phone_calling` (analytic),

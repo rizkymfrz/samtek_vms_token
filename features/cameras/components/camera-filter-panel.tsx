@@ -8,7 +8,10 @@ import {
 } from "@/components/layout/side-panel";
 import { Pick } from "@/components/shared/pick";
 import { StatusDot } from "@/components/shared/status-dot";
-import { ANALYTICS } from "@/config/analytics-catalog";
+import {
+  analyticItems,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
 import { ALL, type Filters, isFiltered } from "../lib/filter-cameras";
 import type { ServerOption } from "../types";
 
@@ -20,12 +23,6 @@ const STATUS_ITEMS = [
   { value: "server-disabled", label: "Edge server disabled" },
   { value: "stream-offline", label: "Stream unavailable" },
   { value: "device-error", label: "Camera error" },
-];
-
-const ANALYTIC_ITEMS = [
-  { value: ALL, label: "All analytics" },
-  { value: "none", label: "No analytic" },
-  ...ANALYTICS.map((a) => ({ value: a.id, label: a.label })),
 ];
 
 const RECORDING_ITEMS = [
@@ -47,6 +44,7 @@ export const CameraFilterPanel = ({
   onChange: (patch: Partial<Filters>) => void;
   onClear: () => void;
 }) => {
+  const catalog = useAnalyticDirectory();
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
   const rows = [
     {
@@ -84,7 +82,11 @@ export const CameraFilterPanel = ({
           <Pick
             label="Analytic"
             icon={ScanSearchIcon}
-            items={ANALYTIC_ITEMS}
+            items={[
+              { value: ALL, label: "All analytics" },
+              { value: "none", label: "No analytic" },
+              ...analyticItems(catalog),
+            ]}
             value={filters.analytic}
             onChange={(analytic) => onChange({ analytic })}
             className="w-full"

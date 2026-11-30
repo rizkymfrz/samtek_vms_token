@@ -1,5 +1,6 @@
-import { analyticLabel } from "@/config/analytics-catalog";
 import { isServerOnline } from "@/config/server-status";
+import { analyticLabel } from "@/features/analytic-catalog";
+import { getAnalyticCatalog } from "@/features/analytic-catalog/services/get-catalog";
 import { createCentralClient, failureMessage } from "@/lib/api/central-client";
 import { fetchAllPages } from "@/lib/api/central-pages";
 import { requireAccessToken } from "@/lib/auth/session";
@@ -18,9 +19,10 @@ import type {
 
 export const getMap = async (): Promise<MapData> => {
   const client = createCentralClient(await requireAccessToken());
-  const [groups, servers] = await Promise.all([
+  const [groups, servers, catalog] = await Promise.all([
     fetchAllPages(client, "/v1/edge-server-groups", mapGroupSchema),
     fetchAllPages(client, "/v1/edge-servers", mapServerSchema),
+    getAnalyticCatalog(),
   ]);
   const deviceLists = await Promise.allSettled(
     servers.map((server) =>
@@ -108,7 +110,9 @@ export const getMap = async (): Promise<MapData> => {
           name: device.name,
           parentId: device.edgeServerId,
           isActive: device.isEnabled,
-          analytic: device.analyticId ? analyticLabel(device.analyticId) : null,
+          analytic: device.analyticId
+            ? analyticLabel(catalog, device.analyticId)
+            : null,
         });
         continue;
       }
@@ -121,7 +125,9 @@ export const getMap = async (): Promise<MapData> => {
         hasSubStream: device.sourceSub !== null,
         hasThirdStream: device.sourceThird !== null,
         perimeters: device.perimeters,
-        analytic: device.analyticId ? analyticLabel(device.analyticId) : null,
+        analytic: device.analyticId
+          ? analyticLabel(catalog, device.analyticId)
+          : null,
         analyticId: device.analyticId,
         inherited: !own,
         latitude,

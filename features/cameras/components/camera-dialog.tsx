@@ -21,7 +21,10 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { ANALYTICS } from "@/config/analytics-catalog";
+import {
+  analyticItems,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
 import { LicenseHint, useLicense, withLicenseMark } from "@/features/license";
 import {
   cameraDraftSchema,
@@ -31,11 +34,6 @@ import {
   toDraft,
 } from "../lib/edit-camera";
 import type { CameraRecord, ServerOption } from "../types";
-
-const SHEET_ANALYTIC_ITEMS = [
-  { value: "none", label: "No analytic" },
-  ...ANALYTICS.map((a) => ({ value: a.id, label: a.label })),
-];
 
 export type DialogTarget = "new" | CameraRecord | null;
 
@@ -58,6 +56,7 @@ const Form = ({
 }) => {
   const editing = target === "new" ? null : target;
   const formId = useId();
+  const catalog = useAnalyticDirectory();
   const {
     register,
     control,
@@ -132,7 +131,13 @@ const Form = ({
                 render={({ field }) => (
                   <Pick
                     label="Analytic"
-                    items={withLicenseMark(SHEET_ANALYTIC_ITEMS, license)}
+                    items={withLicenseMark(
+                      [
+                        { value: "none", label: "No analytic" },
+                        ...analyticItems(catalog),
+                      ],
+                      license,
+                    )}
                     value={field.value ?? "none"}
                     onChange={(value) =>
                       field.onChange(value === "none" ? null : value)

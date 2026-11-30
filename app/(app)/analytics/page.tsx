@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getAlerts } from "@/features/alerts/services/get-alerts";
+import { getAnalyticCatalog } from "@/features/analytic-catalog/services/get-catalog";
 import { AnalyticsSkeleton } from "@/features/analytics/components/analytics-skeleton";
 import { AnalyticsView } from "@/features/analytics/components/analytics-view";
 import { buildAnalyticsOverview } from "@/features/analytics/lib/analytics-overview";
@@ -12,10 +13,11 @@ const DAY_MS = 86_400_000;
 
 const getOverview = async () => {
   const now = Date.now();
-  const [cameras, alerts] = await redirectIfUnauthorized(
+  const [cameras, alerts, catalog] = await redirectIfUnauthorized(
     Promise.all([
       getCameras(),
       getAlerts({ since: now - DAY_MS, until: null }),
+      getAnalyticCatalog(),
     ]),
   );
   const failedEdges = [
@@ -24,13 +26,28 @@ const getOverview = async () => {
       ...alerts.failures.map((failure) => failure.edgeName),
     ]),
   ];
-  return buildAnalyticsOverview(cameras.cameras, alerts.rows, failedEdges, now);
+  return {
+    groups: catalog.groups,
+    overview: buildAnalyticsOverview(
+      catalog.groups,
+      cameras.cameras,
+      alerts.rows,
+      failedEdges,
+      now,
+    ),
+  };
 };
 
 const AnalyticsContent = async () => {
   await connection();
-  const overview = await getOverview();
-  return <AnalyticsView key={overview.snapshotAt} initial={overview} />;
+  const { groups, overview } = await getOverview();
+  return (
+    <AnalyticsView
+      key={overview.snapshotAt}
+      groups={groups}
+      initial={overview}
+    />
+  );
 };
 
 export const metadata: Metadata = { title: "Analytics" };

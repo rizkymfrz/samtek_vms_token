@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AlertsData } from "@/features/alerts";
+import type { AnalyticGroup } from "@/features/analytic-catalog";
 import { CameraTile, type LiveData } from "@/features/live";
 import { useFailureToast } from "@/hooks/use-failure-toast";
 import { messageOf } from "@/lib/axios/browser-client";
@@ -37,7 +38,6 @@ import { CountingStatsChart } from "./counting-stats-chart";
 import { StatCard } from "./stat-card";
 import { useAnalyticTiles } from "../hooks/use-analytic-tiles";
 import { useCountingStats } from "../hooks/use-counting-stats";
-import type { AnalyticGroup } from "../lib/analytic-groups";
 import {
   bucketLabel,
   chartRows,

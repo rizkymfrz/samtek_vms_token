@@ -4,9 +4,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  findAnalyticGroup,
+  GroupIcon,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
 import { usePersistedStore } from "@/hooks/use-persisted-store";
 import { cn } from "@/lib/utils";
-import { findAnalyticGroup } from "../lib/analytic-groups";
 import {
   analyticsTabsStore,
   closeTab,
@@ -32,6 +36,7 @@ const slugOf = (pathname: string) => {
 export const AnalyticsTabs = () => {
   const pathname = usePathname();
   const router = useRouter();
+  const catalog = useAnalyticDirectory();
   const { status, value } = usePersistedStore(analyticsTabsStore);
   const overviewPage = useSyncExternalStore(
     subscribeOverviewPage,
@@ -44,10 +49,10 @@ export const AnalyticsTabs = () => {
   const isReady = status === "ready";
   const slugs = isReady ? value.slugs : activeSlug ? [activeSlug] : [];
   useLayoutEffect(() => {
-    if (isReady && activeSlug) {
+    if (isReady && activeSlug && findAnalyticGroup(catalog, activeSlug)) {
       analyticsTabsStore.update((state) => openTab(state, activeSlug));
     }
-  }, [isReady, activeSlug]);
+  }, [isReady, activeSlug, catalog]);
   const close = (slug: string) => {
     const next = nextSlugAfterClose(slugs, slug);
     analyticsTabsStore.update((state) => closeTab(state, slug));
@@ -70,9 +75,8 @@ export const AnalyticsTabs = () => {
         Overview
       </Link>
       {slugs.map((slug) => {
-        const group = findAnalyticGroup(slug);
+        const group = findAnalyticGroup(catalog, slug);
         if (!group) return null;
-        const Icon = group.icon;
         const isActive = slug === activeSlug;
         return (
           <div
@@ -85,7 +89,11 @@ export const AnalyticsTabs = () => {
               aria-current={isActive ? "page" : undefined}
               className="flex h-full min-w-0 flex-1 items-center gap-2 pl-4"
             >
-              <Icon className="size-5 shrink-0" aria-hidden />
+              <GroupIcon
+                slug={group.slug}
+                className="size-5 shrink-0"
+                aria-hidden
+              />
               <span className="truncate">{group.title}</span>
             </Link>
             <Button

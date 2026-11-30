@@ -25,10 +25,10 @@ const LIMBS = [
 
 export const PoseSkeleton = ({
   object,
-  analyticId,
+  isAlert,
 }: {
   object: DetectionObject;
-  analyticId: string | null | undefined;
+  isAlert: boolean;
 }) => {
   const points = object.keypoints;
   if (!points) return null;
@@ -37,7 +37,7 @@ export const PoseSkeleton = ({
   );
   return (
     <div
-      className={cn("absolute inset-0", toneOf(object, analyticId))}
+      className={cn("absolute inset-0", toneOf(object, isAlert))}
       aria-hidden
     >
       <svg

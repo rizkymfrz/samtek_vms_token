@@ -24,23 +24,12 @@ export const visibleObjects = (
     ? objects.filter((object) => object.isPpe)
     : objects;
 
-const ALERT_ANALYTICS = new Set([
-  "fire_smoke",
-  "cat_detection",
-  "dust_spreading",
-  "motion",
-  "speed_violation",
-]);
-
-export const toneOf = (
-  object: DetectionObject,
-  analyticId: string | null | undefined,
-) =>
+export const toneOf = (object: DetectionObject, isAlertAnalytic: boolean) =>
   object.status === "warning" || object.status === "alert"
     ? "text-detect-red"
     : object.status === "ok"
       ? "text-detect-green"
-      : analyticId && ALERT_ANALYTICS.has(analyticId)
+      : isAlertAnalytic
         ? "text-detect-red"
         : "text-detect-blue";
 

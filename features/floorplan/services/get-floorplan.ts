@@ -1,6 +1,7 @@
-import { analyticLabel } from "@/config/analytics-catalog";
 import { isServerOnline } from "@/config/server-status";
 import { listEdgeAlarms } from "@/features/alerts/services/get-alerts";
+import { analyticLabel } from "@/features/analytic-catalog";
+import { getAnalyticCatalog } from "@/features/analytic-catalog/services/get-catalog";
 import {
   createCentralClient,
   failureMessage,
@@ -63,12 +64,13 @@ export const getFloorplan = async (): Promise<FloorplanData> => {
   const client = createCentralClient(token);
   const now = Date.now();
   const servers = await getCentralServers(token);
-  const [{ devices, failures }, rawPlans, groups, alarmCounts] =
+  const [{ devices, failures }, rawPlans, groups, alarmCounts, catalog] =
     await Promise.all([
       listCentralDevices(token, servers),
       fetchAllPages(client, "/v1/floorplans", floorplanSchema),
       fetchAllPages(client, "/v1/edge-server-groups", planGroupSchema),
       countAlarms(token, now),
+      getAnalyticCatalog(),
     ]);
   const byId = new Map(rawPlans.map((plan) => [plan.id, plan]));
   const plans: Floorplan[] = rawPlans
@@ -122,7 +124,9 @@ export const getFloorplan = async (): Promise<FloorplanData> => {
       perimeters: device.perimeters,
       webrtcUrl: server?.webrtcUrl ?? null,
       webrtcUrlLocal: server?.webrtcUrlLocal ?? null,
-      analytic: device.analyticId ? analyticLabel(device.analyticId) : null,
+      analytic: device.analyticId
+        ? analyticLabel(catalog, device.analyticId)
+        : null,
       analyticId: device.analyticId ?? null,
       state: deviceStateOf({
         isEnabled: device.isEnabled,

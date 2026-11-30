@@ -44,27 +44,21 @@ test("a score is shown as a percent", () => {
   assert.equal(detailOf({ ...base, score: 0.834 }), "83%");
 });
 
-const colorOf = (status, analyticId) => toneOf({ ...base, status }, analyticId);
+const colorOf = (status, isAlert = false) =>
+  toneOf({ ...base, status }, isAlert);
 
 test("no status is blue, ok is green, warning and alert are red", () => {
-  assert.equal(colorOf(null, "people_counting_dwelling"), "text-detect-blue");
-  assert.equal(colorOf("unknown", "people_sleep_on_duty"), "text-detect-blue");
-  assert.equal(colorOf("ok", "ppe_violation"), "text-detect-green");
-  assert.equal(colorOf("warning", "phone_calling"), "text-detect-red");
-  assert.equal(colorOf("alert", "people_crowd_monitoring"), "text-detect-red");
+  assert.equal(colorOf(null), "text-detect-blue");
+  assert.equal(colorOf("unknown"), "text-detect-blue");
+  assert.equal(colorOf("ok", true), "text-detect-green");
+  assert.equal(colorOf("warning"), "text-detect-red");
+  assert.equal(colorOf("alert"), "text-detect-red");
 });
 
-test("analytics that only report problems draw red without a status", () => {
-  for (const id of [
-    "fire_smoke",
-    "cat_detection",
-    "dust_spreading",
-    "motion",
-    "speed_violation",
-  ]) {
-    assert.equal(colorOf(null, id), "text-detect-red");
-  }
-  assert.equal(colorOf(null, undefined), "text-detect-blue");
+test("alert analytics draw red without a status", () => {
+  assert.equal(colorOf(null, true), "text-detect-red");
+  assert.equal(colorOf("unknown", true), "text-detect-red");
+  assert.equal(colorOf(null, false), "text-detect-blue");
 });
 
 test("ppe status follows what the worker is missing", () => {

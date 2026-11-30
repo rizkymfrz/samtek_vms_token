@@ -2,6 +2,10 @@
 import { PentagonIcon, ScanEyeIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { ToolbarToggle } from "@/components/shared/toolbar-toggle";
+import {
+  isAlertAnalytic,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
 import type { Perimeters } from "@/lib/api/perimeters";
 import { cn } from "@/lib/utils";
 import { DetectionBox } from "./detection-box";
@@ -20,20 +24,21 @@ const DetectionOverlay = ({
   analyticId: string | null | undefined;
 }) => {
   const objects = useDetections(edgeId, deviceId);
+  const isAlert = isAlertAnalytic(useAnalyticDirectory(), analyticId);
   return (
     <div className="pointer-events-none absolute inset-0">
       {visibleObjects(objects, analyticId).map((object, index) => (
         <DetectionBox
           key={object.trackId || `i${index}`}
           object={object}
-          analyticId={analyticId}
+          isAlert={isAlert}
         />
       ))}
       {visibleObjects(objects, analyticId).map((object, index) => (
         <PoseSkeleton
           key={object.trackId || `i${index}`}
           object={object}
-          analyticId={analyticId}
+          isAlert={isAlert}
         />
       ))}
     </div>
