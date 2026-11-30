@@ -126,6 +126,8 @@ export type ParamKind =
 
 export type ParamSpec = {
   key: string;
+  title: string | null;
+  description: string | null;
   kind: ParamKind;
   options: string[];
   min: number | null;

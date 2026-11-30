@@ -920,9 +920,10 @@ view`, `Pause live view`, `Restart camera`, `Pause analytics`.
 - Kontrol pemutar pada tab Playback sama dengan halaman Playback
   (§3.11): `Slower`, `Faster`, `Stream quality`, `End of recording.`,
   kecepatan `1x`.
-- Label parameter analytic dibuat dari kunci Edge dan menunggu
-  canonical label mapping (§6.3). `Max stay in seconds (0 = off)`
-  adalah satu-satunya label yang ditulis tangan.
+- Label dan keterangan parameter analytic datang dari Edge: `title` dan
+  `description` tiap properti di `params_schema`. Label dibuat dari kunci
+  hanya bila Edge tidak mengirim `title`. Icon toggle per kunci ada di
+  `TOGGLE_ICONS` (`analytic-params.tsx`), karena icon urusan tampilan.
 - Empty state perimeter: judul `No perimeters`, deskripsi `Pick Line
 or Polygon, then draw on the frame.`
 

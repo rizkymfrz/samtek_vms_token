@@ -45,6 +45,8 @@ const fallbackOf = (value: unknown): ParamValue | null => {
 
 const toSpec = (key: string, spec: Announced): ParamSpec => ({
   key,
+  title: spec.title || null,
+  description: spec.description || null,
   kind: kindOf(spec),
   options: spec.enum ?? spec.items?.enum ?? [],
   min: spec.minimum ?? null,

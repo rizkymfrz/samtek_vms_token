@@ -48,3 +48,18 @@ test("list options come from the items enum", () => {
   assert.equal(spec.kind, "list");
   assert.deepEqual(spec.options, ["bus", "car"]);
 });
+
+test("title and description are kept, empty ones are dropped", () => {
+  const [titled, bare] = paramsOf({
+    recognized_alarm: {
+      type: "boolean",
+      title: "Recognized faces",
+      description: "Report each recognized face.",
+    },
+    other: { type: "boolean", title: "" },
+  });
+  assert.equal(titled.title, "Recognized faces");
+  assert.equal(titled.description, "Report each recognized face.");
+  assert.equal(bare.title, null);
+  assert.equal(bare.description, null);
+});

@@ -51,7 +51,13 @@ test("the stay limit is off by default and bounded", () => {
   assert.equal(paramError(spec, 1.5), "Use a whole number.");
 });
 
-test("the stay limit field says that 0 turns it off", () => {
-  assert.equal(paramLabel("max_stay_seconds"), "Max stay in seconds (0 = off)");
-  assert.equal(paramLabel("max_people"), "Max people");
+test("a param is labelled by its announced title", () => {
+  assert.equal(
+    paramLabel({ key: "max_stay_seconds", title: "Maximum stay" }),
+    "Maximum stay",
+  );
+});
+
+test("a param without a title is labelled from its key", () => {
+  assert.equal(paramLabel({ key: "max_people", title: null }), "Max people");
 });

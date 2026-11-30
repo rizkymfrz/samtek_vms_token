@@ -4,7 +4,12 @@ import { MultiSelect } from "@/components/shared/multi-select";
 import { Pick } from "@/components/shared/pick";
 import { TimePicker } from "@/components/shared/time-picker";
 import { ToggleCard } from "@/components/shared/toggle-card";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import type { ParamSpec } from "@/features/edge-status";
@@ -12,23 +17,12 @@ import type { AnalyticParams, ParamValue } from "@/lib/api/analytic-params";
 import { paramError, paramLabel, setParam } from "../lib/edit-analytic-params";
 
 const DEFAULT = "__default";
+const DEFAULT_DESCRIPTION = "Turn this option on or off.";
 
-const DEFAULT_HINT = {
-  icon: <ToggleRightIcon />,
-  description: "Turn this option on or off.",
+const TOGGLE_ICONS: Record<string, ReactNode> = {
+  recognized_alarm: <UserCheckIcon />,
+  stranger_alarm: <UserXIcon />,
 };
-
-const BOOLEAN_HINTS: Record<string, { icon: ReactNode; description: string }> =
-  {
-    recognized_alarm: {
-      icon: <UserCheckIcon />,
-      description: "Raise an alarm when a known face is recognized.",
-    },
-    stranger_alarm: {
-      icon: <UserXIcon />,
-      description: "Raise an alarm when an unknown face is seen.",
-    },
-  };
 
 const fallbackText = (spec: ParamSpec) =>
   spec.fallback === null ? "" : String(spec.fallback);
@@ -77,13 +71,12 @@ const Control = ({
   const isInvalid = paramError(spec, value) !== null;
   switch (spec.kind) {
     case "boolean": {
-      const hint = BOOLEAN_HINTS[spec.key] ?? DEFAULT_HINT;
       return (
         <ToggleCard
           id={id}
-          icon={hint.icon}
-          label={paramLabel(spec.key)}
-          description={hint.description}
+          icon={TOGGLE_ICONS[spec.key] ?? <ToggleRightIcon />}
+          label={paramLabel(spec)}
+          description={spec.description ?? DEFAULT_DESCRIPTION}
           checked={typeof value === "boolean" ? value : spec.fallback === true}
           onCheckedChange={onChange}
         />
@@ -99,7 +92,7 @@ const Control = ({
       return (
         <div className="flex items-center gap-4">
           <Slider
-            aria-label={paramLabel(spec.key)}
+            aria-label={paramLabel(spec)}
             min={spec.min ?? 0}
             max={spec.max ?? 100}
             step={1}
@@ -136,7 +129,7 @@ const Control = ({
     case "time":
       return (
         <TimePicker
-          label={paramLabel(spec.key)}
+          label={paramLabel(spec)}
           value={typeof value === "string" ? value : fallbackText(spec)}
           onChange={onChange}
         />
@@ -144,7 +137,7 @@ const Control = ({
     case "choice":
       return (
         <Pick
-          label={paramLabel(spec.key)}
+          label={paramLabel(spec)}
           className="w-full"
           items={[
             {
@@ -213,15 +206,16 @@ export const AnalyticParamFields = ({
     const isInline = spec.kind === "boolean";
     return (
       <Field key={spec.key} data-invalid={error !== null}>
-        {!isInline && (
-          <FieldLabel htmlFor={id}>{paramLabel(spec.key)}</FieldLabel>
-        )}
+        {!isInline && <FieldLabel htmlFor={id}>{paramLabel(spec)}</FieldLabel>}
         <Control
           spec={spec}
           id={id}
           value={params[spec.key]}
           onChange={(value) => onChange(setParam(params, spec.key, value))}
         />
+        {!isInline && spec.description && (
+          <FieldDescription>{spec.description}</FieldDescription>
+        )}
         {error && <FieldError>{error}</FieldError>}
       </Field>
     );
