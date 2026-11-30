@@ -650,6 +650,9 @@ group, severity, recognizer, `has_stats`), independent of license and devices. T
 `speed_violation`, `dust_spreading`, `face_recognition`, `face_visitor_attendance`, `face_attribute`, `license_plate_recognition`,
 `vehicle_license_plate_recognition`, `people_reidentification`, `people_pose` (bbox only: no alarm, no recognition event).
 
+- The parameter form is built from the edge: each analytic announces `params_schema` in `edge.state` (`type`, `enum`,
+  `minimum`, `maximum`, `default`, `title`, `description`; `format: "time"` for HH:MM:SS and `x-widget: "slider"` are display
+  hints). The VMS keeps no parameter list of its own.
 - `analyticParams` (JSON): flat object of bool, number, string or list of strings. Unknown keys are rejected by the edge.
   Every parameter has a default, so none is required. `max_stay_seconds` (integer 0..1000000000, default 0 = off) is one stay
   limit per camera and exists only on `people_counting_dwelling` and `vehicle_counting_dwelling`; any other analytic rejects it.

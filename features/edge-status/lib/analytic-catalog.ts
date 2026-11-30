@@ -11,13 +11,18 @@ const kindOf = (spec: Announced): ParamKind => {
     case "boolean":
       return "boolean";
     case "integer":
-      return "integer";
+      return spec["x-widget"] === "slider" &&
+        spec.minimum !== undefined &&
+        spec.maximum !== undefined
+        ? "range"
+        : "integer";
     case "number":
       return "number";
     case "array":
       return "list";
     default:
       if (spec.enum?.length) return "choice";
+      if (spec.format === "time") return "time";
       if (spec.format === "date") return "date";
       if (spec.format === "date-time") return "datetime";
       return "text";

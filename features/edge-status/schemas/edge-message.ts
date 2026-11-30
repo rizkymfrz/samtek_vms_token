@@ -31,6 +31,7 @@ const paramSpecSchema = z.object({
   enum: z.array(z.string()).optional(),
   items: z.object({ enum: z.array(z.string()).optional() }).optional(),
   format: z.string().optional(),
+  "x-widget": z.string().optional(),
   minimum: z.number().optional(),
   maximum: z.number().optional(),
   default: z.unknown().optional(),
