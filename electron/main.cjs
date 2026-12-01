@@ -5,18 +5,21 @@ const { app, BrowserWindow, dialog, ipcMain, shell } = require("electron");
 
 const DEV_URL = process.env.SAMTEK_DESKTOP_URL || "http://localhost:3000";
 const READY_TIMEOUT_MS = 30_000;
+const SERVER_PORT = Number(process.env.SAMTEK_DESKTOP_PORT) || 7231;
 let server = null;
 let mainWindow = null;
 
-const freePort = () =>
+const listenOn = (port) =>
   new Promise((resolve, reject) => {
     const probe = net.createServer();
     probe.once("error", reject);
-    probe.listen(0, "127.0.0.1", () => {
-      const { port } = probe.address();
-      probe.close(() => resolve(port));
+    probe.listen(port, "127.0.0.1", () => {
+      const { port: bound } = probe.address();
+      probe.close(() => resolve(bound));
     });
   });
+
+const serverPort = () => listenOn(SERVER_PORT).catch(() => listenOn(0));
 
 const waitForServer = async (url, isDead) => {
   const deadline = Date.now() + READY_TIMEOUT_MS;
@@ -34,7 +37,7 @@ const waitForServer = async (url, isDead) => {
 
 const startServer = async () => {
   const root = path.join(process.resourcesPath, "app-server");
-  const port = await freePort();
+  const port = await serverPort();
   server = spawn(process.execPath, [path.join(root, "server.js")], {
     cwd: root,
     env: {

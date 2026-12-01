@@ -261,7 +261,7 @@
   --scrollbar-track: transparent;
 }
 
-/* Frameless desktop window: the header drags it, controls inside stay clickable. */
+/* Frameless desktop window: only the header spacer drags it, so controls never sit in a drag region. */
 @utility app-drag {
   -webkit-app-region: drag;
 

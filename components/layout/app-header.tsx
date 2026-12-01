@@ -32,7 +32,7 @@ export const AppHeader = ({
   const labels = useBreadcrumbLabels();
   const crumbs = getBreadcrumbs(pathname, labels);
   return (
-    <header className="app-drag sticky top-0 z-20 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background px-4">
+    <header className="sticky top-0 z-20 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background px-4">
       <SidebarTrigger />
       <Separator orientation="vertical" />
       <Breadcrumb>
@@ -60,7 +60,8 @@ export const AppHeader = ({
           })}
         </BreadcrumbList>
       </Breadcrumb>
-      <div className="ml-auto flex items-center gap-4">
+      <div className="app-drag h-full min-w-4 flex-1" />
+      <div className="flex items-center gap-4">
         {status}
         <HeaderClock />
         {search}
