@@ -16,7 +16,7 @@ export const WindowControls = () => {
           variant="ghost"
           size="icon-sm"
           aria-label="Minimize"
-          onClick={desktop.minimize}
+          onClick={() => desktop.minimize()}
         >
           <MinusIcon />
         </Button>
@@ -24,7 +24,7 @@ export const WindowControls = () => {
           variant="ghost"
           size="icon-sm"
           aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-          onClick={desktop.toggleFullscreen}
+          onClick={() => desktop.toggleFullscreen()}
         >
           {fullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
         </Button>
@@ -33,7 +33,7 @@ export const WindowControls = () => {
           size="icon-sm"
           aria-label="Close"
           className="hover:bg-destructive hover:text-destructive-foreground"
-          onClick={desktop.close}
+          onClick={() => desktop.close()}
         >
           <XIcon />
         </Button>
