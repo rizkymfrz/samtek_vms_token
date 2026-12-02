@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { ToggleRightIcon, UserCheckIcon, UserXIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { MultiSelect } from "@/components/shared/multi-select";
@@ -36,18 +39,38 @@ const ListControl = ({
       <MultiSelect options={spec.options} value={value} onChange={onChange} />
     );
   }
+  return <FreeList value={value} onChange={onChange} />;
+};
+
+const parseList = (text: string) =>
+  text
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+// Keeps the raw text while typing; parsing on every keystroke would trim the
+// spaces and drop the trailing comma, so a phrase like "cat on a shelf" or a
+// second item could never be typed.
+const FreeList = ({
+  value,
+  onChange,
+}: {
+  value: string[];
+  onChange: (value: ParamValue | undefined) => void;
+}) => {
+  const [draft, setDraft] = useState(value.join(", "));
+  const current = parseList(draft);
+  const inSync =
+    current.length === value.length &&
+    current.every((item, index) => item === value[index]);
   return (
     <Input
       placeholder="Comma separated"
-      value={value.join(", ")}
-      onChange={(event) =>
-        onChange(
-          event.target.value
-            .split(",")
-            .map((item) => item.trim())
-            .filter(Boolean),
-        )
-      }
+      value={inSync ? draft : value.join(", ")}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        onChange(parseList(event.target.value));
+      }}
     />
   );
 };
