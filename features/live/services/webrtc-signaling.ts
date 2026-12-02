@@ -8,9 +8,10 @@ export const requestAnswer = async (
   signal: AbortSignal,
 ) => {
   const response = await fetch(
-    `${baseUrl}/index/api/webrtc?app=${encodeURIComponent(app)}&stream=${encodeURIComponent(stream)}&type=play`,
+    `${baseUrl}/${encodeURIComponent(app)}/${encodeURIComponent(stream)}/whep`,
     {
       method: "POST",
+      headers: { "Content-Type": "application/sdp" },
       body: offer,
       signal: AbortSignal.any([
         signal,
@@ -18,7 +19,8 @@ export const requestAnswer = async (
       ]),
     },
   );
-  const body = (await response.json()) as { code?: number; sdp?: string };
-  if (body.code !== 0 || !body.sdp) throw new Error("stream not available");
-  return body.sdp;
+  if (response.status !== 201) throw new Error("stream not available");
+  const sdp = await response.text();
+  if (!sdp) throw new Error("stream not available");
+  return sdp;
 };
