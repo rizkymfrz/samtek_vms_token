@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { requestAnswer } from "../../features/live/services/webrtc-signaling.ts";
+import {
+  requestAnswer,
+  requestIceServers,
+} from "../../features/live/services/webrtc-signaling.ts";
 
 const realFetch = globalThis.fetch;
 
@@ -108,4 +111,53 @@ test("an abort stops the request", async () => {
   );
   controller.abort(new Error("closed"));
   await assert.rejects(pending, /closed/);
+});
+
+test("the ICE servers come from the Link headers of an OPTIONS request", async () => {
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, init });
+    return new Response(null, {
+      status: 204,
+      headers: { Link: '<stun:edge:3478>; rel="ice-server"' },
+    });
+  };
+  const servers = await requestIceServers(
+    "http://edge-a:7500",
+    "live",
+    "dev7_main",
+  );
+  assert.deepEqual(servers, [{ urls: "stun:edge:3478" }]);
+  assert.equal(calls[0].url, "http://edge-a:7500/live/dev7_main/whep");
+  assert.equal(calls[0].init.method, "OPTIONS");
+  await requestIceServers("http://edge-a:7500", "live", "dev8_main");
+  assert.equal(calls.length, 1);
+});
+
+test("a relay that fails or does not answer gives no ICE servers", async () => {
+  globalThis.fetch = async () => new Response("no", { status: 500 });
+  assert.deepEqual(
+    await requestIceServers("http://edge-b:7500", "live", "s"),
+    [],
+  );
+  globalThis.fetch = async () => {
+    throw new TypeError("network");
+  };
+  assert.deepEqual(
+    await requestIceServers("http://edge-c:7500", "live", "s"),
+    [],
+  );
+});
+
+test("a failed answer is not remembered", async () => {
+  globalThis.fetch = async () => new Response("no", { status: 500 });
+  await requestIceServers("http://edge-d:7500", "live", "s");
+  globalThis.fetch = async () =>
+    new Response(null, {
+      status: 204,
+      headers: { Link: '<stun:edge:3478>; rel="ice-server"' },
+    });
+  assert.deepEqual(await requestIceServers("http://edge-d:7500", "live", "s"), [
+    { urls: "stun:edge:3478" },
+  ]);
 });

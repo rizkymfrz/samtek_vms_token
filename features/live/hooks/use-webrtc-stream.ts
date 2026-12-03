@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pickRelayUrl } from "../lib/relay-url";
-import { requestAnswer } from "../services/webrtc-signaling";
+import { requestAnswer, requestIceServers } from "../services/webrtc-signaling";
 
 export type PlayerStatus =
   "connecting" | "playing" | "reconnecting" | "unavailable";
@@ -137,7 +137,13 @@ export const useWebrtcStream = (
         isLost = true;
         return;
       }
-      const current = new RTCPeerConnection();
+      const iceServers = await requestIceServers(baseUrl!, app, stream);
+      if (abort.signal.aborted) return;
+      if (isPausedRef.current) {
+        isLost = true;
+        return;
+      }
+      const current = new RTCPeerConnection({ iceServers });
       session = current;
       const videoTransceiver = current.addTransceiver("video", {
         direction: "recvonly",

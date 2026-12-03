@@ -457,7 +457,7 @@ model TicketLinkDelivery {
   `perimeters` are JSON blobs validated by the edge (see section 3).
 - **Streams per camera:** `sourceMain` (required), `sourceSub` and `sourceThird` (optional). Prefer the sub stream for grids
   and the main stream for a single large view. The frontend only uses main and sub.
-- **Live video** is delivered per edge server through `EdgeServer.webrtcUrl` (public) or `webrtcUrlLocal` (LAN), the address of the edge relay's HTTP port (`http://<host>:<relay HTTP port>`, 7500 in a deployment). The player POSTs its SDP offer to `<webrtcUrl>/<app>/<stream>/whep` (WHEP) and expects `201` with the answer.
+- **Live video** is delivered per edge server through `EdgeServer.webrtcUrl` (public) or `webrtcUrlLocal` (LAN), the address of the edge relay's HTTP port (`http://<host>:<relay HTTP port>`, 7500 in a deployment). The player POSTs its SDP offer to `<webrtcUrl>/<app>/<stream>/whep` (WHEP) and expects `201` with the answer. Before it builds the peer connection it sends an `OPTIONS` to the same address and uses the `Link: rel="ice-server"` headers of the answer as `iceServers` (the edge puts its STUN and TURN servers there when `SAMTEK_RELAY_ONLINE` is on); no answer or an error means no ICE servers and the player goes on. A page served over `https:` cannot call a `http:` relay (`pickRelayUrl` then gives no address), so behind TLS the relay address must be `https:` too.
 - **Online state:** `EdgeServer.isActive` is the switch, `EdgeServer.lastSeenAt` is the heartbeat. A camera is only
   watchable when `Device.isEnabled`, its server `isActive`, and `lastSeenAt` is recent.
 - **Soft delete:** most tables have `deletedAt`. Hide rows where it is not null.
