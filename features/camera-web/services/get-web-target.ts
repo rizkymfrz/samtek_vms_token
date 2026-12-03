@@ -1,3 +1,4 @@
+import { CAMERA_WEB_ENABLED } from "@/config/camera-web";
 import { getCameraDetail } from "@/features/camera-detail";
 import { requireAccessToken } from "@/lib/auth/session";
 import { type WebTarget, webTarget } from "../lib/web-target";
@@ -6,6 +7,7 @@ const TTL_MS = 60_000;
 const cache = new Map<string, { target: WebTarget | null; expires: number }>();
 
 export const getWebTarget = async (id: string) => {
+  if (!CAMERA_WEB_ENABLED) return null;
   const token = await requireAccessToken();
   const key = `${token}:${id}`;
   const hit = cache.get(key);

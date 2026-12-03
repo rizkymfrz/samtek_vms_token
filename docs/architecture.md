@@ -145,7 +145,10 @@ Rules:
   browser tidak boleh memanggilnya langsung.
   `app/api/cameras/[id]/web/` adalah reverse proxy ke halaman web kamera
   (`http://<host RTSP>`); logic-nya berada di `features/camera-web/`, handler hanya
-  mendelegasikan. Alamat dan kredensial diambil dari `Device.sourceMain` di server; header `Authorization`
+  mendelegasikan. Fitur ini mati secara default: `NEXT_PUBLIC_CAMERA_WEB` (`config/camera-web.ts`) harus `1|true|yes|on`.
+  Bila mati, `getWebTarget` mengembalikan `null` sehingga proxy membalas 404 tanpa menghubungi kamera,
+  halaman `/cameras/[id]/web` menampilkan `No web page`, dan tombol di Live view disembunyikan.
+  Alamat dan kredensial diambil dari `Device.sourceMain` di server; header `Authorization`
   dari browser diteruskan apa adanya karena web kamera melakukan handshake Digest sendiri.
   Pengecualian yang disengaja: pada halaman yang punya field password, proxy
   menyuntikkan skrip yang mengisi dan mengirim form login kamera, sehingga user dan password

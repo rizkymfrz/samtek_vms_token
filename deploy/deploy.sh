@@ -119,7 +119,7 @@ sudo deploy/deploy.sh install [options]
                           kept on later installs and upgrades, so --http-port and --server-name stay)
   --no-start              install and enable the unit without starting it
   --dry-run               print every action, change nothing, root not required
-  The browser values (MQTT address and account, scan logins) are in $PUBLICENV and are written into the
+  The browser values (MQTT address and account, scan logins, camera web page) are in $PUBLICENV and are written into the
   app at install time. They reach every browser: use an account that may only read.
 
 sudo deploy/deploy.sh upgrade [--from <folder>] [--version <name>] [--keep N] [--no-verify] [--dry-run]
@@ -150,6 +150,7 @@ const placeholders = {
   NEXT_PUBLIC_MQTT_USERNAME: "samtek-placeholder-mqtt-username",
   NEXT_PUBLIC_MQTT_PASSWORD: "samtek-placeholder-mqtt-password",
   NEXT_PUBLIC_SCAN_LOGINS: "samtek-placeholder-scan-logins",
+  NEXT_PUBLIC_CAMERA_WEB: "samtek-placeholder-camera-web",
 };
 
 const textExtensions = new Set([
@@ -506,6 +507,7 @@ NEXT_PUBLIC_MQTT_WS_URL=$ws_url
 NEXT_PUBLIC_MQTT_USERNAME=$mqtt_user
 NEXT_PUBLIC_MQTT_PASSWORD=$mqtt_pass
 NEXT_PUBLIC_SCAN_LOGINS=$scan_logins
+NEXT_PUBLIC_CAMERA_WEB=
 ENV
   umask 0022
   chmod 0640 "$ENVFILE" "$PUBLICENV"

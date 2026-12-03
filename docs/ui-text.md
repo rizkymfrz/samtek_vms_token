@@ -954,6 +954,9 @@ Catatan:
   memiliki halaman web tetapi tidak merespons masih menampilkan
   respons mentah di dalam iframe, karena kegagalan di dalam iframe
   tidak dapat dideteksi dari halaman induk. **[Pending]**
+- Bila fitur dimatikan (`NEXT_PUBLIC_CAMERA_WEB` kosong), tombol
+  `Open camera web page` tidak dirender, dan membuka alamat halamannya
+  langsung menampilkan empty state `No web page`.
 - Teks pada halaman web milik kamera (merek, firmware) adalah isi
   pihak ketiga dan di luar aturan ini.
 
