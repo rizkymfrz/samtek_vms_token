@@ -20,7 +20,7 @@ const answering = (status, body) => {
 test("the offer is posted as SDP to the WHEP address of the stream", async () => {
   const calls = answering(201, "v=0\r\nanswer");
   const sdp = await requestAnswer(
-    "http://edge:7510",
+    "http://edge:7500",
     "live",
     "dev7_main",
     "v=0\r\noffer",
@@ -28,7 +28,7 @@ test("the offer is posted as SDP to the WHEP address of the stream", async () =>
   );
   assert.equal(sdp, "v=0\r\nanswer");
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, "http://edge:7510/live/dev7_main/whep");
+  assert.equal(calls[0].url, "http://edge:7500/live/dev7_main/whep");
   assert.equal(calls[0].init.method, "POST");
   assert.equal(calls[0].init.headers["Content-Type"], "application/sdp");
   assert.equal(calls[0].init.body, "v=0\r\noffer");
@@ -37,32 +37,32 @@ test("the offer is posted as SDP to the WHEP address of the stream", async () =>
 test("a playback session uses the playback app", async () => {
   const calls = answering(201, "answer");
   await requestAnswer(
-    "http://edge:7510",
+    "http://edge:7500",
     "playback",
     "dash-1",
     "offer",
     new AbortController().signal,
   );
-  assert.equal(calls[0].url, "http://edge:7510/playback/dash-1/whep");
+  assert.equal(calls[0].url, "http://edge:7500/playback/dash-1/whep");
 });
 
 test("names are escaped in the path", async () => {
   const calls = answering(201, "answer");
   await requestAnswer(
-    "http://edge:7510",
+    "http://edge:7500",
     "live",
     "a b/c",
     "offer",
     new AbortController().signal,
   );
-  assert.equal(calls[0].url, "http://edge:7510/live/a%20b%2Fc/whep");
+  assert.equal(calls[0].url, "http://edge:7500/live/a%20b%2Fc/whep");
 });
 
 test("a stream the relay does not have is reported as unavailable", async () => {
   answering(404, '{"error":"no stream is available on path"}');
   await assert.rejects(
     requestAnswer(
-      "http://edge:7510",
+      "http://edge:7500",
       "live",
       "gone",
       "offer",
@@ -82,7 +82,7 @@ test("only a 201 with an answer counts", async () => {
     answering(status, body);
     await assert.rejects(
       requestAnswer(
-        "http://edge:7510",
+        "http://edge:7500",
         "live",
         "s",
         "offer",
@@ -100,7 +100,7 @@ test("an abort stops the request", async () => {
       init.signal.addEventListener("abort", () => reject(init.signal.reason));
     });
   const pending = requestAnswer(
-    "http://edge:7510",
+    "http://edge:7500",
     "live",
     "s",
     "offer",

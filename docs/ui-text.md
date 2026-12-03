@@ -1070,8 +1070,8 @@ Perilaku **[Keputusan produk]**:
   - Build development: `http://{host}:5000` (API) dan `ws://{host}:8040`
     (WebSocket).
   - Build production (skema K25, `samtek_edge_new/docs/deployment.md`
-    §6.10): API (7200) dan broker WebSocket (7111) hanya mendengarkan di
-    127.0.0.1, jadi browser tidak memakai `{host}:7200` atau `{host}:7111`.
+    §6.10): API (7200) dan broker WebSocket (7101) hanya mendengarkan di
+    127.0.0.1, jadi browser tidak memakai `{host}:7200` atau `{host}:7101`.
     MQTT lewat nginx di host yang sama: `ws://{host}/mqtt`
     (`wss://` bila halaman https), asalkan alamat bawaan instalasi
     berakhiran `/mqtt`; alamat bawaan lain dipakai apa adanya. Central API
