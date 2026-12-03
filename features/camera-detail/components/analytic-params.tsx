@@ -1,8 +1,6 @@
 "use client";
-
-import { useState } from "react";
 import { ToggleRightIcon, UserCheckIcon, UserXIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { MultiSelect } from "@/components/shared/multi-select";
 import { Pick } from "@/components/shared/pick";
 import { TimePicker } from "@/components/shared/time-picker";
@@ -48,9 +46,6 @@ const parseList = (text: string) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
-// Keeps the raw text while typing; parsing on every keystroke would trim the
-// spaces and drop the trailing comma, so a phrase like "cat on a shelf" or a
-// second item could never be typed.
 const FreeList = ({
   value,
   onChange,
