@@ -41,6 +41,7 @@ import {
   useLive,
   useLiveTiles,
 } from "@/features/live";
+import { ExportButton, useExportSelection } from "@/features/recording-export";
 import { useDeviceDrag } from "@/hooks/use-device-drag";
 import { useFailureToast } from "@/hooks/use-failure-toast";
 import { usePersistedStore } from "@/hooks/use-persisted-store";
@@ -79,6 +80,7 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
   const [quality, setQuality] = useState<StreamQuality>("sub");
   const [pageIndex, setPageIndex] = useState(0);
   const [day, setDay] = useState(() => new Date());
+  const picker = useExportSelection();
   const clock = usePlaybackClock();
   const stage = useRef<HTMLDivElement>(null);
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(stage);
@@ -124,6 +126,7 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
           applied={day}
           onApply={(next) => {
             clock.reset();
+            picker.stop();
             setDay(next);
           }}
         />
@@ -275,6 +278,20 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
                 ranges={ranges}
                 isDisabled={!hasOnline}
               />
+              <ExportButton
+                cameras={visible
+                  .filter((tile) => !isServerDown(tile.state))
+                  .map((tile) => ({
+                    edgeId: tile.serverId,
+                    deviceId: tile.id,
+                    deviceName: tile.name,
+                    stream: streamFor(tile),
+                    hasSubStream: tile.hasSubStream,
+                  }))}
+                day={day}
+                ranges={ranges}
+                picker={picker}
+              />
               <Pick
                 label="Alarm type"
                 icon={BellIcon}
@@ -291,6 +308,10 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
               dayStart={from.getTime()}
               dayEnd={to.getTime()}
               position={clock.position}
+              selection={picker.selection}
+              isSelecting={picker.isSelecting}
+              onSelect={picker.select}
+              onSelectEnd={picker.open}
               onSeek={(time) => {
                 const at = snapToRange(ranges, time);
                 if (hasOnline && at !== null) clock.seek(at);

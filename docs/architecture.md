@@ -121,7 +121,7 @@ Rules:
 - Pengecualian yang diterima: route handler di `app/api/auth/`,
   `app/api/alerts/`, `app/api/cameras/`, `app/api/edge-servers/`,
   `app/api/servers/`, `app/api/live/`, `app/api/layouts/`,
-  `app/api/map/`, `app/api/endpoints/`, `app/api/users/`, `app/api/speakers/`, `app/api/roles/`, `app/api/permissions/`, `app/api/tickets/`, `app/api/ticket-link/`, `app/api/analytics/`, `app/api/faces/`, `app/api/recognitions/`, `app/api/recording-exports/` (unduh rekaman per rentang; berkas MP4 diteruskan sebagai stream dari Edge), dan `app/api/stats/` dipakai sebagai lapisan tipis
+  `app/api/map/`, `app/api/endpoints/`, `app/api/users/`, `app/api/speakers/`, `app/api/roles/`, `app/api/permissions/`, `app/api/tickets/`, `app/api/ticket-link/`, `app/api/analytics/`, `app/api/faces/`, `app/api/recognitions/`, `app/api/recording-exports/` (unduh rekaman per rentang; berkas MP4 diteruskan sebagai stream dari Edge, dan `zip/` menyusun hingga 9 rekaman jadi satu zip dengan `fflate`, tanpa kompresi dan paling besar sekitar 4 GB karena `fflate` belum menulis Zip64), dan `app/api/stats/` dipakai sebagai lapisan tipis
   (BFF) di depan API central dan Edge.
   Alasannya: token disimpan di cookie `httpOnly` sehingga tidak dapat
   dibaca JavaScript browser, dan API central tidak mengaktifkan CORS.

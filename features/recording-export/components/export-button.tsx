@@ -1,52 +1,54 @@
 "use client";
 import { DownloadIcon } from "lucide-react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ExportDialog } from "./export-dialog";
-import type { ExportStream } from "../types";
+import type { useExportSelection } from "../hooks/use-export-selection";
+import type { ExportCamera } from "../types";
 
 export const ExportButton = ({
-  edgeId,
-  deviceId,
-  deviceName,
-  stream,
+  cameras,
   day,
   ranges,
+  picker,
   isDisabled = false,
-  size = "icon",
 }: {
-  edgeId: string;
-  deviceId: string;
-  deviceName: string;
-  stream: ExportStream;
+  cameras: ExportCamera[];
   day: Date;
   ranges: { from: number; to: number }[];
+  picker: ReturnType<typeof useExportSelection>;
   isDisabled?: boolean;
-  size?: "icon" | "icon-sm";
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const { isSelecting, selection } = picker;
   return (
     <>
       <Button
-        variant="secondary"
-        size={size}
+        variant={isSelecting ? "default" : "secondary"}
+        size="icon"
         aria-label="Export recording"
+        aria-pressed={isSelecting}
         title="Export recording"
-        disabled={isDisabled}
-        onClick={() => setIsOpen(true)}
+        disabled={isDisabled || cameras.length === 0}
+        aria-description={
+          isDisabled || cameras.length === 0
+            ? "Recordings cannot be exported while the camera is offline."
+            : undefined
+        }
+        onClick={isSelecting ? picker.stop : picker.start}
       >
         <DownloadIcon />
       </Button>
-      <ExportDialog
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        edgeId={edgeId}
-        deviceId={deviceId}
-        deviceName={deviceName}
-        stream={stream}
-        day={day}
-        ranges={ranges}
-      />
+      {picker.isOpen && (
+        <ExportDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) picker.stop();
+          }}
+          cameras={cameras}
+          day={day}
+          ranges={ranges}
+          selection={selection}
+        />
+      )}
     </>
   );
 };

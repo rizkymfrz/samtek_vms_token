@@ -22,6 +22,7 @@ import {
 const WHEEL_SENSITIVITY = 0.002;
 const DRAG_THRESHOLD_PX = 3;
 const EDGE_FRACTION = 0.03;
+const MIN_SELECTION_MS = 1000;
 
 const tickLabel = (time: number, dayEnd: number, step: number) =>
   time === dayEnd
@@ -49,6 +50,10 @@ export const PlaybackTimeline = ({
   dayEnd,
   position,
   onSeek,
+  selection = null,
+  isSelecting = false,
+  onSelect,
+  onSelectEnd,
 }: {
   ranges: RecordingRange[];
   dayStart: number;
@@ -56,13 +61,21 @@ export const PlaybackTimeline = ({
   position: number | null;
   markers?: TimelineMarker[];
   onSeek: (time: number) => void;
+  selection?: TimeWindow | null;
+  isSelecting?: boolean;
+  onSelectEnd?: () => void;
+  onSelect?: (selection: TimeWindow | null) => void;
 }) => {
   const day: TimeWindow = { start: dayStart, end: dayEnd };
   const [window, setWindow] = useState(day);
   const track = useRef<HTMLButtonElement>(null);
-  const drag = useRef<{ x: number; window: TimeWindow; moved: boolean } | null>(
-    null,
-  );
+  const drag = useRef<{
+    x: number;
+    window: TimeWindow;
+    moved: boolean;
+    anchor: number;
+    end: number;
+  } | null>(null);
   const latest = useRef(window);
   const previous = useRef<number | null>(null);
   const length = window.end - window.start;
@@ -109,7 +122,14 @@ export const PlaybackTimeline = ({
     }
   }, [position, dayStart, dayEnd]);
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    drag.current = { x: event.clientX, window, moved: false };
+    const time = timeAt(event.clientX);
+    drag.current = {
+      x: event.clientX,
+      window,
+      moved: false,
+      anchor: time,
+      end: time,
+    };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
@@ -119,12 +139,27 @@ export const PlaybackTimeline = ({
     const dx = event.clientX - start.x;
     if (!start.moved && Math.abs(dx) < DRAG_THRESHOLD_PX) return;
     start.moved = true;
+    if (isSelecting && onSelect) {
+      const here = Math.min(Math.max(timeAt(event.clientX), dayStart), dayEnd);
+      start.end = here;
+      onSelect({
+        start: Math.min(start.anchor, here),
+        end: Math.max(start.anchor, here),
+      });
+      return;
+    }
     setWindow(panWindow(start.window, day, (-dx / rect.width) * length));
   };
   const onClick = (event: MouseEvent<HTMLButtonElement>) => {
-    const wasDrag = drag.current?.moved;
+    const held = drag.current;
     drag.current = null;
-    if (!wasDrag) onSeek(timeAt(event.clientX));
+    if (!held?.moved) {
+      onSeek(timeAt(event.clientX));
+      return;
+    }
+    if (!isSelecting || !onSelect) return;
+    if (Math.abs(held.end - held.anchor) < MIN_SELECTION_MS) onSelect(null);
+    else onSelectEnd?.();
   };
   return (
     <div className="flex flex-col gap-2">
@@ -135,7 +170,10 @@ export const PlaybackTimeline = ({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onClick={onClick}
-        className="relative h-8 w-full cursor-pointer touch-none overflow-hidden border bg-muted"
+        className={cn(
+          "relative h-8 w-full touch-none overflow-hidden border bg-muted",
+          isSelecting ? "cursor-crosshair" : "cursor-pointer",
+        )}
       >
         {ranges.map((range) => {
           const clip = clipRange(range, window);
@@ -165,6 +203,21 @@ export const PlaybackTimeline = ({
             )
           );
         })}
+        {selection &&
+          (() => {
+            const clip = clipRange(
+              { from: selection.start, to: selection.end },
+              window,
+            );
+            return (
+              clip && (
+                <span
+                  className="pointer-events-none absolute inset-y-0 border-x-2 border-primary bg-primary/25"
+                  style={{ left: `${clip.left}%`, width: `${clip.width}%` }}
+                />
+              )
+            );
+          })()}
         {position !== null &&
           position >= window.start &&
           position <= window.end && (

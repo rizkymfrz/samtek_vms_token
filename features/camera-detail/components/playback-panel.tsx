@@ -22,7 +22,7 @@ import {
   useRecordingDevice,
 } from "@/features/edge-status";
 import { SpeakerToggle, WebrtcPlayer } from "@/features/live";
-import { ExportButton } from "@/features/recording-export";
+import { ExportButton, useExportSelection } from "@/features/recording-export";
 import { PlaybackTimeline } from "./playback-timeline";
 import { usePlaybackSession } from "../hooks/use-playback-session";
 import { useRecordingRanges } from "../hooks/use-recording-ranges";
@@ -95,6 +95,7 @@ export const PlaybackPanel = ({
   isOnline: boolean;
 }) => {
   const [applied, setApplied] = useState(() => new Date());
+  const picker = useExportSelection();
   const [selected, setSelected] = useState<Date | undefined>(applied);
   const canApply = selected !== undefined && !isSameDay(selected, applied);
   const device = useRecordingDevice(detail.edgeServerId, detail.id);
@@ -158,6 +159,7 @@ export const PlaybackPanel = ({
                 onClick={() => {
                   if (!selected) return;
                   void playback.stop();
+                  picker.stop();
                   setApplied(selected);
                 }}
               >
@@ -223,12 +225,18 @@ export const PlaybackPanel = ({
         </div>
         <div className="ml-auto flex items-center gap-2">
           <ExportButton
-            edgeId={detail.edgeServerId}
-            deviceId={detail.id}
-            deviceName={detail.name}
-            stream={stream}
+            cameras={[
+              {
+                edgeId: detail.edgeServerId,
+                deviceId: detail.id,
+                deviceName: detail.name,
+                stream,
+                hasSubStream: detail.hasSubStream,
+              },
+            ]}
             day={applied}
             ranges={ranges}
+            picker={picker}
             isDisabled={!isOnline}
           />
           {detail.hasSubStream && (
@@ -259,6 +267,10 @@ export const PlaybackPanel = ({
         dayStart={from.getTime()}
         dayEnd={to.getTime()}
         position={position}
+        selection={picker.selection}
+        isSelecting={picker.isSelecting}
+        onSelect={picker.select}
+        onSelectEnd={picker.open}
         onSeek={(time) => playFrom(isOnline ? snapToRange(ranges, time) : null)}
       />
     </div>

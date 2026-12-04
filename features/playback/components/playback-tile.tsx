@@ -24,7 +24,6 @@ import {
   useFullscreen,
   WebrtcPlayer,
 } from "@/features/live";
-import { ExportButton } from "@/features/recording-export";
 import { isServerDown } from "@/lib/device-state";
 import { cn } from "@/lib/utils";
 import { PlaybackControls } from "./playback-controls";
@@ -204,15 +203,6 @@ export const PlaybackTile = ({
             }
           >
             <SpeakerToggle audioId={`${tile.id}:playback`} />
-            <ExportButton
-              size="icon-sm"
-              edgeId={tile.serverId}
-              deviceId={tile.id}
-              deviceName={tile.name}
-              stream={stream}
-              day={new Date(dayStart)}
-              ranges={ranges}
-            />
             <CameraDetailToggle id={tile.id} tab="playback" />
             <CameraWebToggle id={tile.id} />
           </StreamDetections>

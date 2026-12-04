@@ -26,3 +26,8 @@ export const cancelExport = async (edgeId: string, exportId: string) => {
 
 export const exportFileUrl = (edgeId: string, exportId: string) =>
   `/api/recording-exports/${edgeId}/${exportId}/file`;
+
+export const exportZipUrl = (
+  items: { edgeId: string; exportId: string; name: string }[],
+) =>
+  `/api/recording-exports/zip?items=${encodeURIComponent(JSON.stringify(items))}`;
