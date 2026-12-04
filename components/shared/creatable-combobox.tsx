@@ -1,4 +1,5 @@
 "use client";
+import type { ComponentProps } from "react";
 import {
   Combobox,
   ComboboxContent,
@@ -18,6 +19,7 @@ export const CreatableCombobox = ({
   placeholder,
   maxLength,
   emptyLabel = (typed) => `Use "${typed}"`,
+  size,
   "aria-invalid": ariaInvalid,
 }: {
   id?: string;
@@ -27,6 +29,7 @@ export const CreatableCombobox = ({
   placeholder?: string;
   maxLength?: number;
   emptyLabel?: (typed: string) => string;
+  size?: ComponentProps<typeof ComboboxInput>["size"];
   "aria-invalid"?: boolean;
 }) => {
   return (
@@ -44,9 +47,10 @@ export const CreatableCombobox = ({
         maxLength={maxLength}
         aria-invalid={ariaInvalid}
         autoComplete="off"
+        size={size}
         className="w-full"
       />
-      <ComboboxContent>
+      <ComboboxContent size={size}>
         <ComboboxEmpty>{emptyLabel(value.trim())}</ComboboxEmpty>
         <ComboboxList>
           {(item: string) => (

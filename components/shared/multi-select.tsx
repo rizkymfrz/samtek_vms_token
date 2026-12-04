@@ -1,4 +1,5 @@
 "use client";
+import type { ComponentProps } from "react";
 import {
   Combobox,
   ComboboxChip,
@@ -19,6 +20,7 @@ export const MultiSelect = ({
   onChange,
   placeholder = "Add…",
   format = (item) => item,
+  size,
   className,
 }: {
   options: string[];
@@ -26,6 +28,7 @@ export const MultiSelect = ({
   onChange: (value: string[]) => void;
   placeholder?: string;
   format?: (item: string) => string;
+  size?: ComponentProps<typeof ComboboxChips>["size"];
   className?: string;
 }) => {
   const anchor = useComboboxAnchor();
@@ -37,19 +40,28 @@ export const MultiSelect = ({
       value={value}
       onValueChange={(next) => onChange(next)}
     >
-      <ComboboxChips ref={anchor} className={cn("w-full", className)}>
+      <ComboboxChips
+        ref={anchor}
+        size={size}
+        className={cn(
+          "w-full flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          className,
+        )}
+      >
         <ComboboxValue>
           {(selected: string[]) => (
             <>
               {selected.map((item) => (
-                <ComboboxChip key={item}>{format(item)}</ComboboxChip>
+                <ComboboxChip key={item} className="shrink-0">
+                  {format(item)}
+                </ComboboxChip>
               ))}
               <ComboboxChipsInput placeholder={placeholder} />
             </>
           )}
         </ComboboxValue>
       </ComboboxChips>
-      <ComboboxContent anchor={anchor}>
+      <ComboboxContent anchor={anchor} size={size}>
         <ComboboxEmpty>No items found.</ComboboxEmpty>
         <ComboboxList>
           {(item: string) => (

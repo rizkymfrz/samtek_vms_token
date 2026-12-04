@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  audioFileProblem,
-  formatBytes,
-} from "../../features/speakers/lib/audio-files.ts";
+import { audioFileProblem } from "../../features/speakers/lib/audio-files.ts";
 import { statusOf } from "../../features/speakers/lib/calls.ts";
+import { formatBytes } from "../../lib/format-bytes.ts";
 
 const file = (name, size) => ({ name, size });
 

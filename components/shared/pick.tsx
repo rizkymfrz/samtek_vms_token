@@ -21,6 +21,7 @@ export const Pick = ({
   onChange,
   className,
   size,
+  isDisabled,
 }: {
   label: string;
   icon?: LucideIcon;
@@ -29,10 +30,12 @@ export const Pick = ({
   onChange: (value: string) => void;
   className?: string;
   size?: ComponentProps<typeof SelectTrigger>["size"];
+  isDisabled?: boolean;
 }) => {
   return (
     <Select
       items={items}
+      disabled={isDisabled}
       value={value}
       onValueChange={(next) => onChange(String(next))}
     >
@@ -44,7 +47,7 @@ export const Pick = ({
       >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent size={size}>
         <SelectGroup>
           {items.map((item) => (
             <SelectItem key={item.value} value={item.value}>

@@ -1,7 +1,7 @@
 "use client";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import type { Matcher } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -18,6 +18,8 @@ export const DatePicker = ({
   onChange,
   placeholder = "Pick a date",
   disabled,
+  isDisabled = false,
+  size,
   className,
 }: {
   label: string;
@@ -25,6 +27,8 @@ export const DatePicker = ({
   onChange: (date: Date | undefined) => void;
   placeholder?: string;
   disabled?: Matcher | Matcher[];
+  isDisabled?: boolean;
+  size?: ComponentProps<typeof Button>["size"];
   className?: string;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,6 +38,8 @@ export const DatePicker = ({
         render={
           <Button
             variant="secondary"
+            size={size}
+            disabled={isDisabled}
             aria-label={label}
             className={cn("w-full justify-start", className)}
           />
@@ -46,9 +52,10 @@ export const DatePicker = ({
           <span className="text-muted-foreground">{placeholder}</span>
         )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent align="start" className="w-(--anchor-width) min-w-60 p-0">
         <Calendar
           mode="single"
+          classNames={{ root: "w-full" }}
           selected={value}
           defaultMonth={value}
           disabled={disabled}

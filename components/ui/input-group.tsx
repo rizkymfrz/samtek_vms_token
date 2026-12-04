@@ -6,13 +6,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-const InputGroup = ({ className, ...props }: ComponentProps<"div">) => {
+const inputGroupSizes = {
+  xs: "h-6",
+  sm: "h-7",
+  md: "h-10",
+  lg: "h-12",
+} as const;
+
+const InputGroup = ({
+  className,
+  size = "md",
+  ...props
+}: ComponentProps<"div"> & { size?: keyof typeof inputGroupSizes }) => {
   return (
     <div
       data-slot="input-group"
       role="group"
+      data-size={size}
       className={cn(
-        "group/input-group relative flex h-10 w-full min-w-0 items-center rounded border border-border bg-secondary text-secondary-foreground transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit has-disabled:bg-secondary-disabled has-disabled:text-secondary-foreground-disabled has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-4 has-[>[data-align=block-start]]:[&>input]:pb-4 has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=inline-start]]:[&>input]:pl-2",
+        "group/input-group relative flex w-full min-w-0 items-center rounded border border-border bg-secondary text-secondary-foreground transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit has-disabled:bg-secondary-disabled has-disabled:text-secondary-foreground-disabled has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-4 has-[>[data-align=block-start]]:[&>input]:pb-4 has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=inline-start]]:[&>input]:pl-2",
+        inputGroupSizes[size],
         className,
       )}
       {...props}
@@ -118,7 +131,7 @@ const InputGroupInput = ({
     <Input
       data-slot="input-group-control"
       className={cn(
-        "flex-1 rounded border-0 bg-transparent disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
+        "h-full flex-1 rounded border-0 bg-transparent disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
         className,
       )}
       {...props}

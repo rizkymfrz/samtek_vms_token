@@ -1,5 +1,8 @@
+import type { ComponentProps } from "react";
 import { Pick, type PickItem } from "@/components/shared/pick";
 import { cn } from "@/lib/utils";
+
+type PickSize = ComponentProps<typeof Pick>["size"];
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -22,12 +25,16 @@ export const TimePicker = ({
   value,
   onChange,
   hasSeconds = true,
+  isDisabled = false,
+  size,
   className,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   hasSeconds?: boolean;
+  isDisabled?: boolean;
+  size?: PickSize;
   className?: string;
 }) => {
   const [hour, minute, second] = parts(value);
@@ -41,6 +48,8 @@ export const TimePicker = ({
         items={HOURS}
         value={hour}
         onChange={(next) => onChange(join(next, minute, second))}
+        size={size}
+        isDisabled={isDisabled}
         className={field}
       />
       <span className="text-xs text-muted-foreground">:</span>
@@ -49,6 +58,8 @@ export const TimePicker = ({
         items={SIXTIES}
         value={minute}
         onChange={(next) => onChange(join(hour, next, second))}
+        size={size}
+        isDisabled={isDisabled}
         className={field}
       />
       {hasSeconds && (
@@ -59,6 +70,8 @@ export const TimePicker = ({
             items={SIXTIES}
             value={second}
             onChange={(next) => onChange(join(hour, minute, next))}
+            size={size}
+            isDisabled={isDisabled}
             className={field}
           />
         </>

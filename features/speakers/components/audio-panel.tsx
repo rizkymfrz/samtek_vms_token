@@ -21,12 +21,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useFailureToast } from "@/hooks/use-failure-toast";
+import { formatBytes } from "@/lib/format-bytes";
 import { AudioDialog } from "./audio-dialog";
 import {
   useSpeakerAudio,
   useSpeakerAudioActions,
 } from "../hooks/use-speaker-audio";
-import { formatBytes } from "../lib/audio-files";
 import type { ServerOption, SpeakerAudio } from "../types";
 
 const ALL = "all";
