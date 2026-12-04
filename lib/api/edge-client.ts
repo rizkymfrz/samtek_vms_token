@@ -1,3 +1,4 @@
+import type { Readable } from "node:stream";
 import axios, { isAxiosError } from "axios";
 import type { z } from "zod";
 import { env } from "@/config/env";
@@ -80,6 +81,34 @@ export const getBinaryFromEdge = async (edge: EdgeTarget, path: string) => {
       responseType: "arraybuffer",
     });
     return data;
+  } catch (error) {
+    throw toEdgeError(edge, error);
+  }
+};
+
+export const postJsonToEdge = async <S extends z.ZodType>(
+  edge: EdgeTarget,
+  path: string,
+  body: unknown,
+  schema: S,
+): Promise<z.output<S>> => {
+  try {
+    const { data } = await http.post<unknown>(path, body, {
+      baseURL: baseUrl(edge),
+    });
+    return schema.parse(data);
+  } catch (error) {
+    throw toEdgeError(edge, error, true);
+  }
+};
+
+export const getStreamFromEdge = async (edge: EdgeTarget, path: string) => {
+  try {
+    const { data, headers } = await http.get<Readable>(path, {
+      baseURL: baseUrl(edge),
+      responseType: "stream",
+    });
+    return { stream: data, headers };
   } catch (error) {
     throw toEdgeError(edge, error);
   }

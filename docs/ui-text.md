@@ -544,6 +544,7 @@ Belum diterapkan:
 | Alarm marker    | Penanda alarm pada timeline. Isinya judul alarm dan dapat difilter per tipe.                                 | Filter di bawah timeline.                                                 | Alert marker, event marker | `Alarm type`, `All alarms`   |
 | Playback speed  | Pengali kecepatan putar: 0.25, 0.5, 1, 2, 4, 8 (`SPEEDS`).                                                   | Ditulis dengan `x`.                                                       | Rate, tanpa unit           | `1x`, `0.25x`                |
 | Slower / Faster | Menurunkan dan menaikkan satu langkah pada daftar kecepatan. Bukan lompat waktu.                             | Tombol kontrol.                                                           | Rewind, Fast forward       | `Slower`, `Faster`           |
+| Export          | Mengunduh rekaman satu kamera pada rentang waktu bebas sebagai satu berkas MP4 (`features/recording-export`). | Tombol ikon dan dialog di tile Playback dan tab Playback camera detail.   | Download clip, Save video  | `Export recording`           |
 
 Catatan kode:
 

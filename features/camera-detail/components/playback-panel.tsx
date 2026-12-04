@@ -22,6 +22,7 @@ import {
   useRecordingDevice,
 } from "@/features/edge-status";
 import { SpeakerToggle, WebrtcPlayer } from "@/features/live";
+import { ExportButton } from "@/features/recording-export";
 import { PlaybackTimeline } from "./playback-timeline";
 import { usePlaybackSession } from "../hooks/use-playback-session";
 import { useRecordingRanges } from "../hooks/use-recording-ranges";
@@ -221,6 +222,15 @@ export const PlaybackPanel = ({
           </Button>
         </div>
         <div className="ml-auto flex items-center gap-2">
+          <ExportButton
+            edgeId={detail.edgeServerId}
+            deviceId={detail.id}
+            deviceName={detail.name}
+            stream={stream}
+            day={applied}
+            ranges={ranges}
+            isDisabled={!isOnline}
+          />
           {detail.hasSubStream && (
             <Pick
               label="Stream quality"
