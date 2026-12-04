@@ -31,12 +31,10 @@ model User {
   id                 BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
   username           String    @db.VarChar(100)
   email              String    @db.VarChar(255)
-  whatsapp           String?   @db.VarChar(20)
   password           String    @db.VarChar(255)
   avatar             String?   @db.Text
   platformRoleId     BigInt?   @map("platform_role_id") @db.UnsignedBigInt
   emailVerifiedAt    DateTime? @map("email_verified_at") @db.Timestamp(0)
-  whatsappVerifiedAt DateTime? @map("whatsapp_verified_at") @db.Timestamp(0)
   isActive           Boolean   @default(true) @map("is_active")
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt          DateTime? @updatedAt @map("updated_at") @db.Timestamp(0)
@@ -545,6 +543,71 @@ straight from the edge, tickets live in the central database.
 **UI types** are in `features/tickets/types.ts`, parsed from `features/tickets/schemas/ticket.ts`. BFF routes:
 `/api/tickets` (with `/{id}`, `/{id}/{action}`, `/{id}/image`, `/{id}/evidence`, `/{id}/link-deliveries`),
 `/api/edge-servers/{serverId}/ticket-rules` and the public `/api/ticket-link/ticket/*`.
+
+### Contacts
+
+A user has no phone number. The numbers and addresses the system writes to
+live in contacts, and the WhatsApp number of a user is a channel of the contact
+of that user. Notifications (`/v1/contacts`) and the ticket link of an officer
+both read it from there.
+
+```prisma
+model Contact {
+  id        BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  userId    BigInt?   @map("user_id") @db.UnsignedBigInt // at most one contact per user
+  name      String    @db.VarChar(100)
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamp(0)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(0)
+
+  @@unique([userId], map: "uq_contacts_user_id")
+  @@map("contacts")
+}
+
+model ContactChannel {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  contactId  BigInt    @map("contact_id") @db.UnsignedBigInt
+  channel    String    @db.VarChar(16) // whatsapp | telegram | email
+  address    String    @db.VarChar(255) // normalized; unique with channel
+  isActive   Boolean   @default(true) @map("is_active")
+  verifiedAt DateTime? @map("verified_at") @db.Timestamp(0)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt  DateTime? @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@unique([channel, address], map: "uq_contact_channels_channel_address")
+  @@map("contact_channels")
+}
+```
+
+The page `/notifications` (`features/contacts`) edits contacts and their
+channels through `/api/contacts` and `/api/contacts/{id}/channels`. The Users
+table shows the first active WhatsApp channel of the contact of each user (or
+`No number`), and hides the column when the signed-in user cannot read contacts.
+
+### Notification routes and alarm notifications
+
+A route chooses which alarms go to which contact channels. The API stores them
+in `notification_routes` and `notification_route_targets`; the alarms that were
+sent, with one delivery per channel, in `alarm_notifications` and
+`notification_deliveries`. They live in the central database and are read only
+through the API (`features/notification-routes`, `features/alarm-notifications`).
+
+- **Scope** is fixed at creation: `device`, `server`, `group` (with its
+  subgroups) or `global`. `server` and `device` routes live under
+  `/v1/edge-servers/{serverId}/notification-routes` (permission per server);
+  `group` and `global` routes live under `/v1/notification-routes` (platform
+  permission). The BFF mirrors both families under `/api/edge-servers/{serverId}/notification-routes`
+  and `/api/notification-routes`, each with `/{id}` and `/{id}/targets` (`PUT`).
+- **Filters** are optional and empty means all: `analyticId`, `kind` and
+  `minRiskLevel` (`low`, `medium`, `high`, and anything higher).
+  `cooldownSeconds` is 0 to 86400. `PATCH` with `null` clears a filter.
+- **Recipients** are contact channels (not contacts), at most 50 per route,
+  replaced as a whole.
+- **History** (`GET /v1/edge-servers/{serverId}/alarm-notifications`, through
+  `/api/edge-servers/{serverId}/alarm-notifications`) keeps 7 days. A delivery is
+  `pending`, `sent` (accepted by the dispatcher, not necessarily received),
+  `skipped`, `failed` or `expired`.
 
 ## 2. Analytics database (DuckDB, written by the edge)
 

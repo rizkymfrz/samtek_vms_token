@@ -5,7 +5,6 @@ import type { UserRecord } from "../types";
 export type Draft = {
   username: string;
   email: string;
-  whatsapp: string;
   password: string;
   isActive: boolean;
   platformRoleId: string | null;
@@ -16,7 +15,6 @@ export type Draft = {
 export const emptyDraft = (): Draft => ({
   username: "",
   email: "",
-  whatsapp: "",
   password: "",
   isActive: true,
   platformRoleId: null,
@@ -27,7 +25,6 @@ export const emptyDraft = (): Draft => ({
 export const toDraft = (user: UserRecord): Draft => ({
   username: user.username,
   email: user.email,
-  whatsapp: user.whatsapp ?? "",
   password: "",
   isActive: user.isActive,
   platformRoleId: user.platformRoleId,
@@ -36,7 +33,6 @@ export const toDraft = (user: UserRecord): Draft => ({
 });
 
 const USERNAME = /^[A-Za-z0-9._-]+$/;
-const WHATSAPP = /^\+?\d{8,15}$/;
 
 export const userDraftSchema = (
   users: UserRecord[],
@@ -75,12 +71,6 @@ export const userDraftSchema = (
           ),
         "This email is already registered.",
       ),
-    whatsapp: z
-      .string()
-      .refine(
-        (value) => !value.trim() || WHATSAPP.test(value.trim()),
-        'Use 8-15 digits, optionally starting with "+".',
-      ),
     password: z
       .string()
       .refine(
@@ -109,22 +99,15 @@ export const userDraftSchema = (
       ),
   });
 
-const orNull = (value: string) => value.trim() || null;
-
 export const toCreatePayload = (draft: Draft) => ({
   username: draft.username.trim(),
   email: draft.email.trim(),
-  whatsapp: orNull(draft.whatsapp) ?? undefined,
   password: draft.password,
   isActive: draft.isActive,
 });
 
 export const toUpdatePayload = (draft: Draft, original: UserRecord) => ({
   email: draft.email.trim() !== original.email ? draft.email.trim() : undefined,
-  whatsapp:
-    draft.whatsapp.trim() !== (original.whatsapp ?? "")
-      ? orNull(draft.whatsapp)
-      : undefined,
   isActive: draft.isActive !== original.isActive ? draft.isActive : undefined,
 });
 

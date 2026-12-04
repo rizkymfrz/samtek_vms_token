@@ -37,6 +37,9 @@ kecuali bagian bertanda **[Keputusan produk]**.
   - **Users** (`/users`, `features/users`): diaudit teksnya (§3.20).
   - **Speakers** (`/speakers`, `features/speakers`): teksnya ditulis
     mengikuti Users (§3.30).
+  - **Notifications** (`/notifications`, `features/contacts`,
+    `features/notification-routes`, `features/alarm-notifications`): teksnya
+    ditulis mengikuti Speakers (§3.31).
   - **Analytics** (`/analytics`, `features/analytics`): diaudit
     teksnya (§3.19). Halaman kelola wajah (`faces`) belum diaudit.
   - **Edge servers** (`/servers`, `features/servers`): diaudit
@@ -872,8 +875,8 @@ Menu dan page title: `Users`.
 | Platform role     | Role satu per user yang berlaku di seluruh platform (`platformRoleId`). Diubah saat edit.                                                     | Kolom tabel, filter, dialog ubah.                                           | Role (di konteks yang membingungkan) | `Platform role`       |
 | Edge server role  | Role user pada satu edge server (`UserServerRole`, satu per pasangan user dan edge server). Dipilih saat user dibuat, bersama edge servernya. | Dialog tambah user.                                                         | Server role                          | `Edge server role`    |
 | Permission        | Izin bernama, diberikan lewat role. Kodenya (misalnya `floorplans.read`) tampil apa adanya.                                                   | Daftar permission pada dialog role.                                         | Right, access                        | `Permissions`         |
+| WhatsApp          | Nomor WhatsApp user. Bukan field user: dibaca dari channel WhatsApp aktif pada contact milik user itu (§3.31). Kolom hanya tampil bila pengguna boleh membaca contact; nilai kosong `No number`. | Kolom tabel. Tidak ada di dialog user. | Phone | `No number` |
 | Active / Inactive | Status akun. Akun tidak aktif tidak dapat masuk.                                                                                              | Toggle, tabel, filter. Berbeda dari `Disabled` pada kamera dan edge server. | Disabled (untuk user)                | `Inactive`            |
-| WhatsApp          | Nomor WhatsApp user, dipakai untuk notifikasi tiket. Opsional.                                                                                | Kolom dan field.                                                            | Phone                                | `WhatsApp (optional)` |
 
 Catatan:
 
@@ -1104,7 +1107,7 @@ Tampil di semua halaman aplikasi.
 
 | Canonical     | Definition                                                                                                                | Context & preferred wording                                                               | Avoid           | Example                       |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------- | ----------------------------- |
-| Sidebar group | Pengelompokan menu: `Monitoring`, `Locations`, `Devices`, `Reports`, `Administration`.                                    | Label grup. `Devices` memuat `Cameras` dan `Edge servers`, sesuai definisi device (§3.2). |                 | `Devices`                     |
+| Sidebar group | Pengelompokan menu: `Monitoring`, `Locations`, `Devices`, `Reports`, `Administration` (memuat `Users` dan `Notifications`).                                    | Label grup. `Devices` memuat `Cameras` dan `Edge servers`, sesuai definisi device (§3.2). |                 | `Devices`                     |
 | Global search | Pencarian cepat halaman, kamera, floor plan, dan edge server (`Ctrl K`).                                                  | Tombol, dialog, placeholder.                                                              | Command palette | `Search`                      |
 | Status bar    | Ringkasan jumlah kamera dan edge server yang online di header.                                                            | Tooltip `{label}: {n} of {total} online`.                                                 |                 | `Edge servers: 2 of 3 online` |
 | Notification  | Popover berisi alert (§3.1) terbaru.                                                                                      | Judul `Alerts`, aksi `Mark all as read`, tautan `View all alarms`.                        |                 | `Alerts`                      |
@@ -1284,6 +1287,64 @@ Catatan:
 - Aturan speaker kamera ada di `/cameras/[id]` (bagian `Speaker` di
   `Camera setup`, §3.21): `speakerRule` API, tampil hanya bila API
   mengirim field itu.
+
+### 3.31 Notifications
+
+Menu dan page title: `Notifications` (rute `/notifications`). Halaman
+punya tiga tab di panel samping, seperti Speakers: `Contacts`
+(`/notifications`), `Routes` (`/notifications/routes`), dan
+`History` (`/notifications/history`). Page title mengikuti label menu
+(§2): `Notifications` untuk `/notifications` (tab `Contacts`), lalu `Routes`
+dan `History`. Menu ini
+berbeda dari popover `Alerts` di header (§3.26): popover memberi tahu pengguna
+VMS, halaman ini mengatur pesan yang dikirim ke contact lewat WhatsApp,
+Telegram, dan email.
+
+| Canonical | Definition                                                                                                                                                            | Context & preferred wording                                                 | Avoid                 | Example                       |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------- | ----------------------------- |
+| Contact   | Orang atau pos penerima notifikasi (`/v1/contacts`). Boleh milik satu user (`userId`), paling banyak satu contact per user.                                           | Tab `Contacts`, kolom `Contact`.                                            | Recipient (untuk entitas ini), Person | `Add contact`   |
+| Channel   | Satu alamat milik contact: `WhatsApp`, `Telegram`, atau `Email`. Paling banyak 10 per contact, alamat unik di seluruh direktori.                                      | Kolom `Channels`, baris di dialog contact.                                  | Account, Medium       | `WhatsApp`                    |
+| Route     | Aturan yang memilih alarm mana yang dikirim ke channel mana (`/v1/notification-routes`). Berdiri sendiri dari ticket rule.                                            | Tab `Routes`. Jangan dicampur dengan `Ticket rules` (§3.14).                | Rule                  | `Add route`                   |
+| Applies to | Cakupan route, tetap setelah dibuat: `All edge servers`, `Group`, `Edge server`, `Camera`.                                                                           | Field dialog route, ditampilkan sebagai badge di tabel.                     | Scope                 | `Edge server`                 |
+| Recipient | Channel yang menerima alarm dari satu route (bukan contact). Paling banyak 50 per route.                                                                              | Field `Recipients`, kolom `Recipients`.                                     | Target                | `2 recipients`                |
+| Cooldown  | `cooldownSeconds`: jeda antar alarm bertipe sama ke penerima yang sama. `0` mengirim setiap alarm. Kolom menulis `None`, `{n}s`, `{n}m`, atau `{n}h`.                  | Field `Cooldown (seconds)`, kolom `Cooldown`.                               | Throttle, Delay       | `5m`                          |
+| Delivery  | Satu pesan ke satu channel untuk satu alarm. Status: `Pending`, `Sent` (diterima dispatcher, belum tentu sampai), `Skipped`, `Failed`, `Expired`. Alasan ada di tooltip. | Kolom `Deliveries` pada tab `History`.                                      | Message               | `Sent`                        |
+
+Catatan:
+
+- Tab `Contacts`: tombol `Add contact`, dialog `Add contact` / `Add a person
+  or a post that receives alarm notifications.`, `Edit contact` / `Change the
+  details of this contact.` Field: `Contact name`, `User (optional)` (hanya
+  user yang belum punya contact), `Channels` dengan tombol `Add channel`
+  (jenis, `Address`, switch aktif, `Remove channel`), toggle `Active` /
+  `An inactive contact receives no notifications.` Placeholder alamat:
+  `e.g. +628123456789`, `e.g. -1001234567890`, `e.g. pos@company.com`.
+  Galat alamat: `Enter a number with a country code, 8 to 15 digits.`,
+  `Enter the numeric chat ID, not a username.`, `Enter a valid email
+  address.`, `This address is already listed.`
+- Hapus contact: `Delete this contact?` / `Delete contact`. Channel yang
+  sudah punya riwayat tidak bisa dihapus; API menolaknya dan pesannya
+  tampil di dialog, nonaktifkan lewat switch. Simpan contact baru yang
+  sebagian channelnya gagal memunculkan toast `Saved with a problem`.
+- Tab `Routes`: tombol `Add route`, dialog `Add route` / `Choose which
+  alarms are sent to which contacts.`, `Edit route` / `Change the details of
+  this route.` Field: `Route name`, `Applies to` (terkunci saat ubah:
+  `The scope of a route cannot be changed.`), `Group` / `Edge server` /
+  `Camera` sesuai cakupan, `Analytic` (`All analytics`), `Alarm type` (`All
+  alarm types`, label kanonik §6.3), `Risk level` (`Any risk`, `Low or
+  higher`, `Medium or higher`, `High`), `Cooldown (seconds)`, `Recipients`
+  (`Up to 50 channels.`), toggle `Active` / `An inactive route sends no
+  notifications.` Kolom tabel: `Route`, `Alarms` (ringkasan filter, `All
+  alarms` bila kosong), `Recipients`, `Cooldown`, `Active`.
+- Hapus route: `Delete this route?` / `Delete route`. Switch `Active` di
+  tabel gagal: toast `Failed to update the route`.
+- Tab `History`: filter `Edge server`, kolom `Time`, `Alarm`, `Risk level`,
+  `Deliveries`. Empty state: `No notifications` / `Alarms sent to contacts
+  appear here for 7 days.` Gagal memuat: `Failed to load the history`.
+- Pesan tanpa izin: `You do not have permission to view contacts.`, `...
+  view routes.`, `... view the notification history.`
+- Izin: `contacts.*` dan `notification-routes.read` / `.manage`. UI tidak
+  menyembunyikan tombol menurut izin; API yang menjawab `403`.
 
 ## 4. Quality rules
 

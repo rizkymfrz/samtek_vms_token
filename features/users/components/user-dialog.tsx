@@ -126,20 +126,6 @@ const Form = ({
               />
               {errors.email && <FieldError>{errors.email.message}</FieldError>}
             </Field>
-            <Field data-invalid={!!errors.whatsapp}>
-              <FieldLabel htmlFor={`${formId}-whatsapp`}>
-                WhatsApp (optional)
-              </FieldLabel>
-              <Input
-                id={`${formId}-whatsapp`}
-                placeholder="e.g. +628123456789"
-                {...register("whatsapp")}
-                aria-invalid={!!errors.whatsapp}
-              />
-              {errors.whatsapp && (
-                <FieldError>{errors.whatsapp.message}</FieldError>
-              )}
-            </Field>
           </DialogSection>
           <DialogDivider />
           <DialogSection>

@@ -23,11 +23,13 @@ import type { RoleOption, UserRecord } from "../types";
 export const UserTable = ({
   users,
   roles,
+  whatsappByUser,
   onSelect,
   onDelete,
 }: {
   users: UserRecord[];
   roles: RoleOption[];
+  whatsappByUser: Record<string, string> | null;
   onSelect: (id: string) => void;
   onDelete: (user: UserRecord) => void;
 }) => {
@@ -38,7 +40,9 @@ export const UserTable = ({
         <TableRow>
           <TableHead icon={UserIcon}>User</TableHead>
           <TableHead icon={ShieldIcon}>Platform role</TableHead>
-          <TableHead icon={MessageCircleIcon}>WhatsApp</TableHead>
+          {whatsappByUser && (
+            <TableHead icon={MessageCircleIcon}>WhatsApp</TableHead>
+          )}
           <TableHead icon={ActivityIcon}>Status</TableHead>
           <TableHead icon={CalendarIcon}>Created</TableHead>
           <TableHead icon={EllipsisIcon} className="text-right">
@@ -74,9 +78,13 @@ export const UserTable = ({
                 <span className="text-muted-foreground">No role</span>
               )}
             </TableCell>
-            <TableCell className="text-muted-foreground">
-              {user.whatsapp ?? "—"}
-            </TableCell>
+            {whatsappByUser && (
+              <TableCell className="tabular-nums">
+                {whatsappByUser[user.id] ?? (
+                  <span className="text-muted-foreground">No number</span>
+                )}
+              </TableCell>
+            )}
             <TableCell>
               <Badge variant={user.isActive ? "default" : "secondary"}>
                 {user.isActive ? "Active" : "Inactive"}

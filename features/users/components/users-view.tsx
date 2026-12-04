@@ -97,6 +97,7 @@ export const UsersView = ({ data }: { data: UsersData }) => {
             <UserTable
               users={visible}
               roles={roles}
+              whatsappByUser={current.whatsappByUser}
               onSelect={(id) =>
                 setDialog(users.find((user) => user.id === id) ?? null)
               }

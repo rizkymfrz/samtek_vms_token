@@ -2,7 +2,6 @@ export type UserRecord = {
   id: string;
   username: string;
   email: string;
-  whatsapp: string | null;
   avatar: string | null;
   platformRoleId: string | null;
   isActive: boolean;
@@ -25,5 +24,6 @@ export type UsersData = {
   users: UserRecord[];
   roles: RoleOption[];
   servers: ServerOption[];
+  whatsappByUser: Record<string, string> | null;
   failures: UserFailure[];
 };

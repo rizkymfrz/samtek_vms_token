@@ -1,8 +1,10 @@
 import {
   BarChart3Icon,
   BellIcon,
+  BellRingIcon,
   Building2Icon,
   CctvIcon,
+  ContactIcon,
   FileAudioIcon,
   HistoryIcon,
   LayoutDashboardIcon,
@@ -10,7 +12,9 @@ import {
   MapIcon,
   RadioIcon,
   RewindIcon,
+  RouteIcon,
   ScanSearchIcon,
+  SendIcon,
   ServerIcon,
   SettingsIcon,
   TicketIcon,
@@ -77,7 +81,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Administration",
-    items: [{ href: "/users", title: "Users", icon: UsersIcon }],
+    items: [
+      { href: "/users", title: "Users", icon: UsersIcon },
+      { href: "/notifications", title: "Notifications", icon: BellRingIcon },
+    ],
   },
 ];
 
@@ -85,6 +92,12 @@ export const SPEAKER_NAV_ITEMS: NavItem[] = [
   { href: "/speakers", title: "Speakers", icon: Volume2Icon },
   { href: "/speakers/audio", title: "Audio", icon: FileAudioIcon },
   { href: "/speakers/history", title: "Play history", icon: HistoryIcon },
+];
+
+export const NOTIFICATION_NAV_ITEMS: NavItem[] = [
+  { href: "/notifications", title: "Contacts", icon: ContactIcon },
+  { href: "/notifications/routes", title: "Routes", icon: RouteIcon },
+  { href: "/notifications/history", title: "History", icon: SendIcon },
 ];
 
 export const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
