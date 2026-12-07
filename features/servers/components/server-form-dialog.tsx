@@ -18,12 +18,7 @@ import {
   DialogSection,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { GroupFormDialog } from "./group-form-dialog";
@@ -57,7 +52,6 @@ const FIELDS: {
   key: TextField;
   label: string;
   placeholder?: string;
-  hint?: string;
 }[] = [
   { key: "name", label: "Name" },
   {
@@ -135,9 +129,6 @@ const Form = ({
         placeholder={field.placeholder}
         aria-invalid={!!errors[field.key]}
       />
-      {field.hint && !errors[field.key] && (
-        <FieldDescription>{field.hint}</FieldDescription>
-      )}
       {errors[field.key] && (
         <FieldError>{errors[field.key]?.message}</FieldError>
       )}

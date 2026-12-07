@@ -30,7 +30,6 @@ import {
   cameraDraftSchema,
   type Draft,
   emptyDraft,
-  maskSource,
   toDraft,
 } from "../lib/edit-camera";
 import type { CameraRecord, ServerOption } from "../types";
@@ -207,12 +206,6 @@ const Form = ({
                 {editing.applyError.message}
                 {editing.applyError.field && ` (${editing.applyError.field})`}
               </FieldError>
-            )}
-            {editing && (
-              <p className="text-xs text-muted-foreground">
-                Currently {maskSource(editing.sourceMain)}. Analytic parameters
-                and perimeters are not editable here yet.
-              </p>
             )}
           </DialogSection>
         </form>

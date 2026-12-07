@@ -12,12 +12,7 @@ import {
   DialogSection,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 
@@ -88,14 +83,10 @@ const Form = ({
                 aria-invalid={codeInvalid}
                 onChange={(event) => setCode(event.target.value)}
               />
-              {codeInvalid ? (
+              {codeInvalid && (
                 <FieldError>
                   Use letters, digits, dot, underscore or dash only.
                 </FieldError>
-              ) : (
-                <FieldDescription>
-                  Must be unique and cannot be changed later.
-                </FieldDescription>
               )}
             </Field>
             {error && <FieldError>{error}</FieldError>}

@@ -19,12 +19,7 @@ import {
   DialogSection,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { ALARM_KIND_LABEL, alarmKindLabel } from "@/config/display-labels";
@@ -35,7 +30,6 @@ import {
 import {
   type Draft,
   emptyDraft,
-  MAX_TARGETS,
   routeDraftSchema,
   SCOPE_LABEL,
   toDraft,
@@ -205,11 +199,6 @@ const Form = ({
                   />
                 )}
               />
-              {locked && (
-                <FieldDescription>
-                  The scope of a route cannot be changed.
-                </FieldDescription>
-              )}
             </Field>
             {scope === "group" && (
               <Field data-invalid={!!errors.groupId}>
@@ -362,10 +351,6 @@ const Form = ({
                 {...register("cooldownSeconds")}
                 aria-invalid={!!errors.cooldownSeconds}
               />
-              <FieldDescription>
-                Hold back repeated alarms of the same kind for a recipient. 0
-                sends every alarm.
-              </FieldDescription>
               {errors.cooldownSeconds && (
                 <FieldError>{errors.cooldownSeconds.message}</FieldError>
               )}
@@ -388,9 +373,6 @@ const Form = ({
                   />
                 )}
               />
-              <FieldDescription>
-                {`Up to ${MAX_TARGETS} channels. Add contacts on the Contacts tab.`}
-              </FieldDescription>
               {errors.targetIds && (
                 <FieldError>{errors.targetIds.message}</FieldError>
               )}
@@ -445,7 +427,7 @@ export const RouteDialog = ({
 }) => {
   return (
     <Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent size="md">
+      <DialogContent size="lg">
         {target && (
           <Form
             key={target === "new" ? "new" : target.id}

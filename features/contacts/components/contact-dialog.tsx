@@ -2,7 +2,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ContactIcon, PlusIcon, PowerIcon, Trash2Icon } from "lucide-react";
 import { useId } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { DialogToggles } from "@/components/shared/dialog-toggles";
 import { Pick } from "@/components/shared/pick";
 import { ToggleCard } from "@/components/shared/toggle-card";
@@ -79,6 +79,7 @@ const Form = ({
     name: "channels",
     keyName: "rowKey",
   });
+  const channels = useWatch({ control, name: "channels" });
   const userItems = [
     { value: NO_USER, label: "No user" },
     ...users
@@ -142,12 +143,13 @@ const Form = ({
               <FieldLabel>Channels</FieldLabel>
               <Button
                 type="button"
-                variant="secondary"
+                size="icon"
+                aria-label="Add channel"
+                title="Add channel"
                 disabled={fields.length >= MAX_CHANNELS}
                 onClick={() => append(emptyChannel())}
               >
                 <PlusIcon />
-                Add channel
               </Button>
             </div>
             {fields.length === 0 && (
@@ -185,7 +187,9 @@ const Form = ({
                     <Input
                       aria-label="Address"
                       autoComplete="off"
-                      placeholder={ADDRESS_HINT[row.channel]}
+                      placeholder={
+                        ADDRESS_HINT[channels[index]?.channel ?? row.channel]
+                      }
                       {...register(`channels.${index}.address`)}
                       aria-invalid={!!rowError}
                     />
@@ -273,7 +277,7 @@ export const ContactDialog = ({
 }) => {
   return (
     <Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent size="md">
+      <DialogContent size="lg">
         {target && (
           <Form
             key={target === "new" ? "new" : target.id}
