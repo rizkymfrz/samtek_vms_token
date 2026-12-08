@@ -1,3 +1,4 @@
+import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import type { PreviewResult } from "../types";
 
@@ -16,9 +17,7 @@ export const TemplatePreview = ({
       </div>
       {result ? (
         <>
-          <p className="truncate rounded border bg-secondary px-2 py-2 text-xs">
-            {result.subject}
-          </p>
+          <Input readOnly aria-label="Subject preview" value={result.subject} />
           <iframe
             sandbox=""
             title="Email preview"
