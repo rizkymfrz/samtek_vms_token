@@ -43,6 +43,17 @@ const announcedAnalyticSchema = z.object({
   id: z.string(),
   name: z.string(),
   supports_search_index: z.boolean().optional().catch(undefined),
+  event_schemas: z
+    .record(
+      z.string(),
+      z.object({
+        properties: z
+          .record(z.string(), z.object({ type: z.string().optional() }))
+          .optional(),
+      }),
+    )
+    .optional()
+    .catch(undefined),
   params_schema: z
     .object({ properties: z.record(z.string(), paramSpecSchema).optional() })
     .optional(),

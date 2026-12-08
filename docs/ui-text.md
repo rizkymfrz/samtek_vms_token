@@ -1291,11 +1291,11 @@ after a camera rule or a test.` Memuat paling banyak 200 entri terbaru.
 ### 3.31 Notifications
 
 Menu dan page title: `Notifications` (rute `/notifications`). Halaman
-punya tiga tab di panel samping, seperti Speakers: `Contacts`
-(`/notifications`), `Routes` (`/notifications/routes`), dan
-`History` (`/notifications/history`). Page title mengikuti label menu
-(§2): `Notifications` untuk `/notifications` (tab `Contacts`), lalu `Routes`
-dan `History`. Menu ini
+punya empat tab di panel samping, seperti Speakers: `Contacts`
+(`/notifications`), `Routes` (`/notifications/routes`), `Templates`
+(`/notifications/templates`), dan `History` (`/notifications/history`).
+Page title mengikuti label menu (§2): `Notifications` untuk
+`/notifications` (tab `Contacts`), lalu `Routes`, `Templates`, dan `History`. Menu ini
 berbeda dari popover `Alerts` di header (§3.26): popover memberi tahu pengguna
 VMS, halaman ini mengatur pesan yang dikirim ke contact lewat WhatsApp,
 Telegram, dan email.
@@ -1309,6 +1309,8 @@ Telegram, dan email.
 | Recipient  | Channel yang menerima alarm dari satu route (bukan contact). Paling banyak 50 per route.                                                                                 | Field `Recipients`, kolom `Recipients`.                      | Target                                | `2 recipients` |
 | Cooldown   | `cooldownSeconds`: jeda antar alarm bertipe sama ke penerima yang sama. `0` mengirim setiap alarm. Kolom menulis `None`, `{n}s`, `{n}m`, atau `{n}h`.                    | Field `Cooldown (seconds)`, kolom `Cooldown`.                | Throttle, Delay                       | `5m`           |
 | Delivery   | Satu pesan ke satu channel untuk satu alarm. Status: `Pending`, `Sent` (diterima dispatcher, belum tentu sampai), `Skipped`, `Failed`, `Expired`. Alasan ada di tooltip. | Kolom `Deliveries` pada tab `History`.                       | Message                               | `Sent`         |
+| Template   | Isi email alarm untuk satu analytic, dengan `Alarm type` opsional (`/v1/email-templates`). Tanpa template, email bawaan yang dikirim. Template tidak memilih penerima; itu tugas route. | Tab `Templates`, kolom `Template`. | Layout, Theme | `Add template` |
+| Placeholder | Penanda `{{name}}` di subject atau isi template yang diganti data alarm saat email dikirim. `{{detail.name}}` mengambil isi detail alarm dari edge. | Field `Subject` dan `Body`, daftar `Placeholders`. | Variable, Tag | `{{camera}}` |
 
 Catatan:
 
@@ -1340,9 +1342,27 @@ alarms` bila kosong), `Recipients`, `Cooldown`, `Active`.
 - Tab `History`: filter `Edge server`, kolom `Time`, `Alarm`, `Risk level`,
   `Deliveries`. Empty state: `No notifications` / `Alarms sent to contacts
 appear here for 7 days.` Gagal memuat: `Failed to load the history`.
+- Tab `Templates`: tombol `Add template`, dialog `Add template` / `Write
+  the email sent for the alarms of one analytic.`, `Edit template` / `Change
+  the email of this template.` Field: `Analytic`, `Alarm type` (`All alarm
+  types`, label kanonik §6.3), `Subject`, `Body (HTML)`, toggle `Active` /
+  `An inactive template is ignored and the default email is sent.` `Analytic`
+  dan `Alarm type` terkunci saat ubah; untuk memindahkannya, hapus lalu buat
+  template baru. Kolom tabel: `Template`, `Subject`, `Active`. Daftar
+  `Placeholders` punya kelompok `Alarm`, `Detail` (field detail alarm dari
+  edge sesuai `Alarm type`), dan `Images`. Pratinjau
+  bernama `Preview`, memakai data contoh dan tidak mengirim email. Galat
+  422 dari API tampil di bawah field `Subject` atau `Body (HTML)` sesuai
+  awalan pesannya (`Subject:` atau `Body:`), tanpa toast.
+- Hapus template: `Delete this template?` / `Delete template`; jelaskan di
+  isi dialog bahwa alarm berikutnya memakai email bawaan. Pasangan
+  `Analytic` dan `Alarm type` yang sudah punya template ditolak API (409);
+  pesannya tampil di dialog. Switch `Active` di tabel gagal: toast `Failed
+  to update the template`.
 - Pesan tanpa izin: `You do not have permission to view contacts.`, `...
 view routes.`, `... view the notification history.`
-- Izin: `contacts.*` dan `notification-routes.read` / `.manage`. UI tidak
+- Izin: `contacts.*`, `notification-routes.read` / `.manage`, dan
+  `email-templates.read` / `.manage`. UI tidak
   menyembunyikan tombol menurut izin; API yang menjawab `403`.
 
 ## 4. Quality rules

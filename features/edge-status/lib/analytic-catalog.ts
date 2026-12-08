@@ -1,6 +1,13 @@
 import type { ParamValue } from "@/lib/api/analytic-params";
 import type { AnnouncedAnalytic } from "../schemas/edge-message";
-import type { AnalyticDescriptor, ParamKind, ParamSpec } from "../types";
+import type {
+  AlarmEventSpec,
+  AnalyticDescriptor,
+  DetailField,
+  DetailFieldType,
+  ParamKind,
+  ParamSpec,
+} from "../types";
 
 type Announced = NonNullable<
   NonNullable<AnnouncedAnalytic["params_schema"]>["properties"]
@@ -54,6 +61,28 @@ const toSpec = (key: string, spec: Announced): ParamSpec => ({
   fallback: fallbackOf(spec.default),
 });
 
+const DETAIL_TYPES: ReadonlySet<string> = new Set([
+  "string",
+  "integer",
+  "number",
+  "boolean",
+]);
+
+const DETAIL_NAME = /^[a-z][a-z0-9_]*$/i;
+
+const toEvents = (
+  schemas: NonNullable<AnnouncedAnalytic["event_schemas"]>,
+): AlarmEventSpec[] =>
+  Object.entries(schemas).map(([kind, schema]) => ({
+    kind,
+    fields: Object.entries(schema.properties ?? {}).flatMap(
+      ([name, spec]): DetailField[] =>
+        DETAIL_NAME.test(name) && spec.type && DETAIL_TYPES.has(spec.type)
+          ? [{ name, type: spec.type as DetailFieldType }]
+          : [],
+    ),
+  }));
+
 export const toDescriptors = (
   analytics: AnnouncedAnalytic[],
 ): AnalyticDescriptor[] =>
@@ -64,4 +93,33 @@ export const toDescriptors = (
     params: Object.entries(analytic.params_schema?.properties ?? {}).map(
       ([key, spec]) => toSpec(key, spec),
     ),
+    events: toEvents(analytic.event_schemas ?? {}),
   }));
+
+export const mergeEvents = (
+  catalogs: Iterable<AnalyticDescriptor[]>,
+): ReadonlyMap<string, AlarmEventSpec[]> => {
+  const merged = new Map<string, Map<string, Map<string, DetailField>>>();
+  for (const descriptors of catalogs) {
+    for (const { id, events } of descriptors) {
+      const kinds = merged.get(id) ?? new Map();
+      merged.set(id, kinds);
+      for (const { kind, fields } of events) {
+        const known = kinds.get(kind) ?? new Map();
+        kinds.set(kind, known);
+        for (const field of fields) {
+          if (!known.has(field.name)) known.set(field.name, field);
+        }
+      }
+    }
+  }
+  return new Map(
+    [...merged].map(([id, kinds]) => [
+      id,
+      [...kinds].map(([kind, fields]) => ({
+        kind,
+        fields: [...fields.values()],
+      })),
+    ]),
+  );
+};

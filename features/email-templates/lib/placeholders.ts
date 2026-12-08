@@ -1,0 +1,115 @@
+import type { AlarmEventSpec, DetailField } from "@/features/edge-status";
+
+export type PlaceholderItem = {
+  name: string;
+  label: string;
+  snippet: string;
+};
+
+const value = (name: string, label: string): PlaceholderItem => ({
+  name,
+  label,
+  snippet: `{{${name}}}`,
+});
+
+export const ALARM_PLACEHOLDERS: PlaceholderItem[] = [
+  value("title", "Title"),
+  value("description", "Description"),
+  value("object", "Object"),
+  value("risk", "Risk"),
+  value("riskLevel", "Risk level"),
+  value("camera", "Camera"),
+  value("area", "Area"),
+  value("time", "Time"),
+  value("analyticId", "Analytic ID"),
+  value("kind", "Alarm type"),
+];
+
+export const BLOCK_PLACEHOLDERS: PlaceholderItem[] = [
+  {
+    name: "hasImage",
+    label: "Scene image",
+    snippet:
+      '{{#if hasImage}}<img src="cid:image" alt="scene" style="max-width:100%">{{/if}}',
+  },
+  {
+    name: "hasPlateImage",
+    label: "Plate image",
+    snippet: '{{#if hasPlateImage}}<img src="cid:plate" alt="plate">{{/if}}',
+  },
+];
+
+export const BUILT_IN_EVENTS: AlarmEventSpec[] = [
+  { kind: "area_dwell", fields: [{ name: "stay_seconds", type: "integer" }] },
+  { kind: "line_cross", fields: [{ name: "direction", type: "string" }] },
+];
+
+export const detailFieldsFor = (
+  announced: AlarmEventSpec[],
+  kind: string | null,
+): DetailField[] => {
+  const fields = new Map<string, DetailField>();
+  for (const event of [...BUILT_IN_EVENTS, ...announced]) {
+    if (kind !== null && event.kind !== kind) continue;
+    for (const field of event.fields) {
+      if (!fields.has(field.name)) fields.set(field.name, field);
+    }
+  }
+  return [...fields.values()];
+};
+
+export const announcedKinds = (announced: AlarmEventSpec[]) =>
+  announced.map((event) => event.kind);
+
+export const detailPlaceholder = (name: string) =>
+  value(`detail.${name}`, name);
+
+const SAMPLE_DETAIL: Record<string, string | number> = {
+  stay_seconds: 34,
+  plate_number: "B1234CD",
+};
+
+const sampleOf = (name: string, field: DetailField | undefined) => {
+  const known = SAMPLE_DETAIL[name];
+  if (known !== undefined) return known;
+  switch (field?.type) {
+    case "integer":
+      return 1;
+    case "number":
+      return 1.5;
+    case "boolean":
+      return true;
+    default:
+      return "sample";
+  }
+};
+
+const DETAIL_PATTERN = /\{\{\s*(?:#if\s+)?detail\.([a-z0-9_]+)\s*\}\}/gi;
+
+export const previewDetail = (
+  fields: DetailField[],
+  ...sources: string[]
+): Record<string, string | number | boolean> | undefined => {
+  const detail: Record<string, string | number | boolean> = {};
+  for (const source of sources) {
+    for (const match of source.matchAll(DETAIL_PATTERN)) {
+      const name = match[1];
+      if (!name) continue;
+      detail[name] = sampleOf(
+        name,
+        fields.find((field) => field.name === name),
+      );
+    }
+  }
+  return Object.keys(detail).length > 0 ? detail : undefined;
+};
+
+export const insertAt = (
+  text: string,
+  snippet: string,
+  start: number,
+  end: number,
+) => ({
+  text: text.slice(0, start) + snippet + text.slice(end),
+  cursor: start + snippet.length,
+});

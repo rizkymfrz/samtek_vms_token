@@ -135,11 +135,16 @@ export type ParamSpec = {
   fallback: ParamValue | null;
 };
 
+export type DetailFieldType = "string" | "integer" | "number" | "boolean";
+export type DetailField = { name: string; type: DetailFieldType };
+export type AlarmEventSpec = { kind: string; fields: DetailField[] };
+
 export type AnalyticDescriptor = {
   id: string;
   name: string;
   supportsSearchIndex: boolean;
   params: ParamSpec[];
+  events: AlarmEventSpec[];
 };
 
 export type PtzPreset = { token: string; name: string };

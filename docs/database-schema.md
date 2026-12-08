@@ -609,6 +609,46 @@ through the API (`features/notification-routes`, `features/alarm-notifications`)
   `pending`, `sent` (accepted by the dispatcher, not necessarily received),
   `skipped`, `failed` or `expired`.
 
+### Email templates
+
+The alarm email is rendered by the API from a stored template, or from a default
+in the API code when none matches. The VMS only edits templates and shows a
+preview (`features/email-templates`, through `/api/email-templates`, which
+mirrors `/v1/email-templates` with `/{id}` and `/preview`). Permissions are
+`email-templates.read` (list, get, preview) and `email-templates.manage`
+(create, update, delete).
+
+| Field | Type |
+|---|---|
+| `id` | BIGINT, a string in the API |
+| `analyticId` | slug `^[a-z0-9][a-z0-9_.-]{0,63}$` |
+| `kind` | slug or `null`: `null` applies to every kind of the analytic |
+| `subjectTemplate` | string, at most 255 characters |
+| `bodyHtml` | string, at most 60,000 characters |
+| `isActive` | boolean |
+| `createdAt`, `updatedAt` | ISO date, `updatedAt` may be `null` |
+
+- One template at most per (`analyticId`, `kind`). `analyticId` and `kind` are
+  fixed after creation (`PATCH` takes `subjectTemplate`, `bodyHtml`, `isActive`
+  and rejects `null`).
+- An alarm uses the active template with the same analytic and kind, then the
+  active one of the analytic without a kind, then the default. Deleting or
+  deactivating a template falls back, it is not an error.
+- Syntax: `{{name}}`, `{{detail.name}}` and `{{#if name}}...{{/if}}` (8 levels).
+  Unknown names are empty. Body values are HTML-escaped. Pictures only through
+  `cid:image` (alarm scene) and `cid:plate`, wrapped in `hasImage` and
+  `hasPlateImage`. `422 EMAIL_TEMPLATE_INVALID` messages start with `Subject:`
+  or `Body:`.
+- The `detail.*` fields are not served by the API. The edge announces them in
+  `edge.state.analytics[].event_schemas` (kind to JSON Schema of `detail`, over
+  MQTT only; `GET /v1/analytics` on the edge does not carry them). The built-in
+  kinds are not in `event_schemas`: `area_dwell` has `stay_seconds` and
+  `line_cross` has `direction`. Only scalar properties are offered. The VMS
+  keeps them per analytic in the edge status store (`useAlarmEvents`), merged
+  over all edges: a template belongs to an analytic, not to an edge, so the
+  fields of every edge version are listed and the first type seen for a name
+  wins. With no kind chosen the list holds the fields of every kind.
+
 ## 2. Analytics database (DuckDB, written by the edge)
 
 Source of truth for the shape is the edge's DDL (`src/adapters/outbound/external/duckdb/duckdb_database.cpp` in

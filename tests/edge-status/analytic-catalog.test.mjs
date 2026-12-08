@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toDescriptors } from "../../features/edge-status/lib/analytic-catalog.ts";
+import {
+  mergeEvents,
+  toDescriptors,
+} from "../../features/edge-status/lib/analytic-catalog.ts";
 
 const paramsOf = (properties) =>
   toDescriptors([{ id: "a", name: "A", params_schema: { properties } }])[0]
@@ -62,4 +65,58 @@ test("title and description are kept, empty ones are dropped", () => {
   assert.equal(titled.description, "Report each recognized face.");
   assert.equal(bare.title, null);
   assert.equal(bare.description, null);
+});
+
+test("event_schemas keep scalar detail fields only", () => {
+  const [descriptor] = toDescriptors([
+    {
+      id: "ppe_enforcement",
+      name: "PPE",
+      event_schemas: {
+        ppe_missing: {
+          properties: {
+            count: { type: "integer" },
+            plate_number: { type: "string" },
+            missing_items: { type: "array" },
+            box: { type: "object" },
+            "bad name": { type: "string" },
+          },
+        },
+      },
+    },
+  ]);
+  assert.deepEqual(descriptor.events, [
+    {
+      kind: "ppe_missing",
+      fields: [
+        { name: "count", type: "integer" },
+        { name: "plate_number", type: "string" },
+      ],
+    },
+  ]);
+});
+
+test("events of several edges are merged, the first type wins", () => {
+  const edge = (type, extra) => [
+    {
+      id: "a",
+      name: "A",
+      supportsSearchIndex: false,
+      params: [],
+      events: [{ kind: "k", fields: [{ name: "x", type }, ...extra] }],
+    },
+  ];
+  const merged = mergeEvents([
+    edge("string", []),
+    edge("integer", [{ name: "y", type: "number" }]),
+  ]);
+  assert.deepEqual(merged.get("a"), [
+    {
+      kind: "k",
+      fields: [
+        { name: "x", type: "string" },
+        { name: "y", type: "number" },
+      ],
+    },
+  ]);
 });

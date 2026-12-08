@@ -9,6 +9,7 @@ import {
   HistoryIcon,
   LayoutDashboardIcon,
   type LucideIcon,
+  MailIcon,
   MapIcon,
   RadioIcon,
   RewindIcon,
@@ -97,6 +98,7 @@ export const SPEAKER_NAV_ITEMS: NavItem[] = [
 export const NOTIFICATION_NAV_ITEMS: NavItem[] = [
   { href: "/notifications", title: "Contacts", icon: ContactIcon },
   { href: "/notifications/routes", title: "Routes", icon: RouteIcon },
+  { href: "/notifications/templates", title: "Templates", icon: MailIcon },
   { href: "/notifications/history", title: "History", icon: SendIcon },
 ];
 

@@ -12,6 +12,7 @@ export { useRecognitions } from "./hooks/use-recognitions";
 export type { RecognitionEntry } from "./lib/recognition-store";
 
 export {
+  useAlarmEvents,
   useAnalyticCatalog,
   useBodyworn,
   useDeviceFault,
@@ -25,7 +26,10 @@ export {
 } from "./hooks/use-edge-status";
 
 export type {
+  AlarmEventSpec,
   BodywornState,
+  DetailField,
+  DetailFieldType,
   EdgeEntry,
   EdgeRecording,
   ParamSpec,

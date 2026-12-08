@@ -4,6 +4,7 @@ import { mqttConfig } from "@/config/mqtt";
 import type { DeviceFault } from "@/lib/device-state";
 import {
   faultKey,
+  getAllAlarmEvents,
   getBodyworn,
   getEdgeCatalog,
   getEdgeRecording,
@@ -12,6 +13,7 @@ import {
   getFaultyDevices,
   getOnlineEdges,
   getRecordingDevice,
+  getServerAlarmEvents,
   getServerBodyworn,
   getServerEdgeCatalog,
   getServerEdgeRecording,
@@ -122,3 +124,10 @@ export const useBodyworn = () => {
     [bodyworn],
   );
 };
+
+export const useAlarmEvents = () =>
+  useSyncExternalStore(
+    subscribeEdgeStatus,
+    getAllAlarmEvents,
+    getServerAlarmEvents,
+  );

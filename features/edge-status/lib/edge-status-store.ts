@@ -4,7 +4,7 @@ import { EDGE_UP_TOPIC, mqttConfig } from "@/config/mqtt";
 import { EDGE_STATUS_TIMEOUT_MS } from "@/config/server-status";
 import type { DeviceFault } from "@/lib/device-state";
 import { connectMqtt } from "@/lib/mqtt/browser-client";
-import { toDescriptors } from "./analytic-catalog";
+import { mergeEvents, toDescriptors } from "./analytic-catalog";
 import { toDetectionObject } from "./detection-object";
 import { ingestDetections } from "./detection-store";
 import {
@@ -30,6 +30,7 @@ import {
   recordingStatusSchema,
 } from "../schemas/edge-message";
 import type {
+  AlarmEventSpec,
   AnalyticDescriptor,
   BodywornState,
   EdgeEntry,
@@ -586,6 +587,20 @@ export const getServerTalkDevices = () => EMPTY.talk;
 export const getEdgeCatalog = (edgeId: string) =>
   state.catalog.get(edgeId) ?? NO_CATALOG;
 
+const NO_EVENTS: ReadonlyMap<string, AlarmEventSpec[]> = new Map();
+
+let eventsOf: ReadonlyMap<string, AlarmEventSpec[]> = NO_EVENTS;
+let eventsFrom: EdgeStatusState["catalog"] | null = null;
+
+export const getAllAlarmEvents = () => {
+  if (eventsFrom !== state.catalog) {
+    eventsFrom = state.catalog;
+    eventsOf = mergeEvents(state.catalog.values());
+  }
+  return eventsOf;
+};
+
+export const getServerAlarmEvents = () => NO_EVENTS;
 const NO_DEVICE: RecordingDevice | null = null;
 
 export const getRecordingDevice = (edgeId: string, deviceId: string) =>
