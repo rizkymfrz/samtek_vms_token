@@ -1,6 +1,7 @@
 import { http } from "@/lib/axios/browser-client";
 import type {
   CreateTemplateInput,
+  DefaultTemplate,
   PreviewInput,
   PreviewResult,
   TemplateRecord,
@@ -24,3 +25,6 @@ export const deleteTemplate = async (id: string) => {
 export const previewTemplate = async (payload: PreviewInput) =>
   (await http.post<PreviewResult>("/api/email-templates/preview", payload))
     .data;
+
+export const fetchDefaultTemplate = async () =>
+  (await http.get<DefaultTemplate>("/api/email-templates/default")).data;

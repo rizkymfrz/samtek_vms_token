@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   createTemplateInputSchema,
+  defaultResponseSchema,
   previewInputSchema,
   templateSchema,
   updateTemplateInputSchema,
@@ -67,6 +68,18 @@ test("preview takes scalar detail only", () => {
   );
   assert.equal(
     previewInputSchema.safeParse({ ...base, detail: { a: { b: 1 } } }).success,
+    false,
+  );
+});
+
+test("the default template answer carries a subject and a body", () => {
+  assert.ok(
+    defaultResponseSchema.safeParse({
+      data: { subjectTemplate: "Alarm {{risk}}", bodyHtml: "<!doctype html>" },
+    }).success,
+  );
+  assert.equal(
+    defaultResponseSchema.safeParse({ data: { subjectTemplate: "x" } }).success,
     false,
   );
 });

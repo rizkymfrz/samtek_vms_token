@@ -628,6 +628,10 @@ mirrors `/v1/email-templates` with `/{id}` and `/preview`). Permissions are
 | `isActive` | boolean |
 | `createdAt`, `updatedAt` | ISO date, `updatedAt` may be `null` |
 
+- `GET /v1/email-templates/default` (`email-templates.read`) gives the
+  `subjectTemplate` and `bodyHtml` an alarm gets without a template; the
+  `Start from default` button fills a new template with it, through
+  `/api/email-templates/default`.
 - One template at most per (`analyticId`, `kind`). `analyticId` and `kind` are
   fixed after creation (`PATCH` takes `subjectTemplate`, `bodyHtml`, `isActive`
   and rejects `null`).

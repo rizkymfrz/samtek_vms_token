@@ -20,6 +20,10 @@ export const templateSchema = z.object({
 
 export const templateResponseSchema = z.object({ data: templateSchema });
 
+export const defaultResponseSchema = z.object({
+  data: z.object({ subjectTemplate: z.string(), bodyHtml: z.string() }),
+});
+
 export const previewResponseSchema = z.object({
   data: z.object({ subject: z.string(), html: z.string() }),
 });

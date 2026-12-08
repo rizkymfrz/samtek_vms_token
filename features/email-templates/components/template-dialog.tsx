@@ -1,6 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailIcon, PowerIcon } from "lucide-react";
+import { FileTextIcon, MailIcon, PowerIcon } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { DialogToggles } from "@/components/shared/dialog-toggles";
@@ -31,6 +31,7 @@ import {
 import { useAlarmEvents } from "@/features/edge-status";
 import { PlaceholderPicker } from "./placeholder-picker";
 import { TemplatePreview } from "./template-preview";
+import { useDefaultTemplate } from "../hooks/use-default-template";
 import { useTemplatePreview } from "../hooks/use-template-preview";
 import {
   type Draft,
@@ -128,6 +129,7 @@ const Form = ({
     ];
   }, [kind, announced]);
   const { preview, previewError } = useTemplatePreview();
+  const { load, loadError } = useDefaultTemplate();
   const [result, setResult] = useState<PreviewResult | null>(null);
   const sequence = useRef(0);
   const { mutate } = preview;
@@ -165,7 +167,15 @@ const Form = ({
       element?.setSelectionRange(next.cursor, next.cursor);
     });
   };
-  const issue = error ?? previewError;
+  const startFromDefault = () =>
+    load.mutate(undefined, {
+      onSuccess: (template) => {
+        const options = { shouldDirty: true, shouldValidate: true };
+        setValue("subjectTemplate", template.subjectTemplate, options);
+        setValue("bodyHtml", template.bodyHtml, options);
+      },
+    });
+  const issue = error ?? previewError ?? loadError;
   const apiError = issue ? splitTemplateError(issue) : null;
   return (
     <>
@@ -257,7 +267,21 @@ const Form = ({
             <Field
               data-invalid={!!errors.bodyHtml || apiError?.field === "body"}
             >
-              <FieldLabel htmlFor={`${formId}-body`}>Body (HTML)</FieldLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor={`${formId}-body`}>Body (HTML)</FieldLabel>
+                {!editing && !subject.trim() && !body.trim() && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={load.isPending}
+                    onClick={startFromDefault}
+                  >
+                    <FileTextIcon />
+                    Start from default
+                  </Button>
+                )}
+              </div>
               <Textarea
                 id={`${formId}-body`}
                 spellCheck={false}

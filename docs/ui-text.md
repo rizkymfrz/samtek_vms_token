@@ -1348,7 +1348,9 @@ appear here for 7 days.` Gagal memuat: `Failed to load the history`.
   types`, label kanonik §6.3), `Subject`, `Body (HTML)`, toggle `Active` /
   `An inactive template is ignored and the default email is sent.` `Analytic`
   dan `Alarm type` terkunci saat ubah; untuk memindahkannya, hapus lalu buat
-  template baru. Kolom tabel: `Template`, `Subject`, `Active`. Daftar
+  template baru. Kolom tabel: `Template`, `Subject`, `Active`. Tombol
+  `Start from default` (hanya pada template baru yang subject dan body-nya
+  masih kosong) mengisi keduanya dengan email bawaan API. Daftar
   `Placeholders` punya kelompok `Alarm`, `Detail` (field detail alarm dari
   edge sesuai `Alarm type`), dan `Images`. Pratinjau
   bernama `Preview`, memakai data contoh dan tidak mengirim email. Galat
