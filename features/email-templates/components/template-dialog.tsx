@@ -282,12 +282,13 @@ const Form = ({
                     <Button
                       type="button"
                       variant="secondary"
-                      size="sm"
+                      size="icon"
+                      aria-label="Start from default"
+                      title="Start from default"
                       disabled={load.isPending}
                       onClick={startFromDefault}
                     >
                       <FileTextIcon />
-                      Start from default
                     </Button>
                   )}
                   <PlaceholderPicker

@@ -68,10 +68,16 @@ export const PlaceholderPicker = ({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger
-        render={<Button type="button" variant="secondary" size="sm" />}
+        render={
+          <Button
+            type="button"
+            size="icon"
+            aria-label="Insert placeholder"
+            title="Insert placeholder"
+          />
+        }
       >
         <BracesIcon />
-        Insert placeholder
       </PopoverTrigger>
       <PopoverContent align="end" finalFocus={false} className="w-80 p-0">
         <Command label="Placeholders">

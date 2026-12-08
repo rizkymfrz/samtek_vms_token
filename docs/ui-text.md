@@ -1349,9 +1349,11 @@ appear here for 7 days.` Gagal memuat: `Failed to load the history`.
   `An inactive template is ignored and the default email is sent.` `Analytic`
   dan `Alarm type` terkunci saat ubah; untuk memindahkannya, hapus lalu buat
   template baru. Kolom tabel: `Template`, `Subject`, `Active`. Tombol
-  `Start from default` (hanya pada template baru yang subject dan body-nya
-  masih kosong) mengisi keduanya dengan email bawaan API. Tombol
-  `Insert placeholder` ada di baris label `Subject` dan `Body (HTML)`,
+  ikon `Start from default` (`secondary`, hanya pada template baru yang
+  subject dan body-nya masih kosong) mengisi keduanya dengan email bawaan
+  API. Tombol ikon `Insert placeholder` (`default`) ada di baris label
+  `Subject` dan `Body (HTML)`; keduanya tanpa teks, dengan `aria-label` dan
+  `title` yang sama (§2.1),
   membuka popover (komponen `Command` yang sama dengan Global search, tetapi
   berupa popover karena dialog ini sudah modal; tiap item memakai ikon
   kelompoknya, dan `Command` diberi label `Placeholders`) dengan kolom cari (`Search placeholders…`, kosong:
