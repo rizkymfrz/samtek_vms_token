@@ -1354,7 +1354,7 @@ appear here for 7 days.` Gagal memuat: `Failed to load the history`.
   `Placeholders` punya kelompok `Alarm` (nama field mengikuti dialog detail
   alarm: `Perimeter`, `Analytic`), `Detail` (field detail alarm dari edge
   sesuai `Alarm type`), `By risk level` (blok `High risk`, `Medium risk`,
-  `Low risk`), dan `Images`. Pratinjau
+  `Low risk`), dan `Images` (`Logo`, `Scene image`, `Plate image`). Pratinjau
   bernama `Preview`, dengan catatan `The preview shows a sample alarm with
   high risk and both images.` di bawahnya, memakai data contoh dan tidak mengirim email. Galat
   422 dari API tampil di bawah field `Subject` atau `Body (HTML)` sesuai

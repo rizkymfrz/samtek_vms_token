@@ -156,7 +156,10 @@ const Form = ({
     return () => clearTimeout(timer);
   }, [subject, body, analyticId, kind, detailFields, mutate]);
   const insert = ({ snippet, cursorBack }: PlaceholderItem) => {
-    const field: FormField = snippet.startsWith("{{#if") ? "bodyHtml" : active;
+    const field: FormField =
+      snippet.startsWith("{{#if") || snippet.startsWith("<")
+        ? "bodyHtml"
+        : active;
     const element = refs.current[field];
     const text = getValues(field);
     const start = element?.selectionStart ?? text.length;

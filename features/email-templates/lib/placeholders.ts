@@ -44,6 +44,12 @@ export const RISK_PLACEHOLDERS: PlaceholderItem[] = [
 
 export const BLOCK_PLACEHOLDERS: PlaceholderItem[] = [
   {
+    name: "logo",
+    label: "Logo",
+    snippet:
+      '<img src="cid:logo" alt="Samtek" height="32" style="display:block;height:32px;width:auto;">',
+  },
+  {
     name: "hasImage",
     label: "Scene image",
     snippet:
