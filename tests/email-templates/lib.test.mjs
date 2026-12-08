@@ -101,3 +101,15 @@ test("a snippet replaces the selection and moves the cursor after it", () => {
     cursor: 15,
   });
 });
+
+test("a block chip leaves the cursor between its tags", () => {
+  const { text, cursor } = insertAt(
+    "<p></p>",
+    "{{#if isHighRisk}}{{/if}}",
+    3,
+    3,
+    7,
+  );
+  assert.equal(text, "<p>{{#if isHighRisk}}{{/if}}</p>");
+  assert.equal(text.slice(cursor, cursor + 7), "{{/if}}");
+});

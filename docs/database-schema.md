@@ -641,8 +641,11 @@ mirrors `/v1/email-templates` with `/{id}` and `/preview`). Permissions are
 - Syntax: `{{name}}`, `{{detail.name}}` and `{{#if name}}...{{/if}}` (8 levels).
   Unknown names are empty. Body values are HTML-escaped. Pictures only through
   `cid:image` (alarm scene) and `cid:plate`, wrapped in `hasImage` and
-  `hasPlateImage`. `422 EMAIL_TEMPLATE_INVALID` messages start with `Subject:`
-  or `Body:`.
+  `hasPlateImage`. `isHighRisk`, `isMediumRisk` and `isLowRisk` are booleans,
+  exactly one true, because a template has no else; `analytic` is the name of
+  the analytic and `object` starts with a capital. `422
+  EMAIL_TEMPLATE_INVALID` messages start with `Subject:` or `Body:`. The
+  preview always renders a sample alarm with high risk and both images.
 - The `detail.*` fields are not served by the API. The edge announces them in
   `edge.state.analytics[].event_schemas` (kind to JSON Schema of `detail`, over
   MQTT only; `GET /v1/analytics` on the edge does not carry them). The built-in

@@ -1351,9 +1351,12 @@ appear here for 7 days.` Gagal memuat: `Failed to load the history`.
   template baru. Kolom tabel: `Template`, `Subject`, `Active`. Tombol
   `Start from default` (hanya pada template baru yang subject dan body-nya
   masih kosong) mengisi keduanya dengan email bawaan API. Daftar
-  `Placeholders` punya kelompok `Alarm`, `Detail` (field detail alarm dari
-  edge sesuai `Alarm type`), dan `Images`. Pratinjau
-  bernama `Preview`, memakai data contoh dan tidak mengirim email. Galat
+  `Placeholders` punya kelompok `Alarm` (nama field mengikuti dialog detail
+  alarm: `Perimeter`, `Analytic`), `Detail` (field detail alarm dari edge
+  sesuai `Alarm type`), `By risk level` (blok `High risk`, `Medium risk`,
+  `Low risk`), dan `Images`. Pratinjau
+  bernama `Preview`, dengan catatan `The preview shows a sample alarm with
+  high risk and both images.` di bawahnya, memakai data contoh dan tidak mengirim email. Galat
   422 dari API tampil di bawah field `Subject` atau `Body (HTML)` sesuai
   awalan pesannya (`Subject:` atau `Body:`), tanpa toast.
 - Hapus template: `Delete this template?` / `Delete template`; jelaskan di

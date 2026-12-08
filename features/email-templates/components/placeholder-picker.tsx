@@ -5,6 +5,7 @@ import {
   BLOCK_PLACEHOLDERS,
   detailPlaceholder,
   type PlaceholderItem,
+  RISK_PLACEHOLDERS,
 } from "../lib/placeholders";
 
 const Group = ({
@@ -14,7 +15,7 @@ const Group = ({
 }: {
   label: string;
   items: PlaceholderItem[];
-  onInsert: (snippet: string) => void;
+  onInsert: (item: PlaceholderItem) => void;
 }) => {
   if (items.length === 0) return null;
   return (
@@ -28,7 +29,7 @@ const Group = ({
             variant="secondary"
             size="sm"
             title={item.snippet}
-            onClick={() => onInsert(item.snippet)}
+            onClick={() => onInsert(item)}
           >
             {item.label}
           </Button>
@@ -43,7 +44,7 @@ export const PlaceholderPicker = ({
   onInsert,
 }: {
   detailNames: string[];
-  onInsert: (snippet: string) => void;
+  onInsert: (item: PlaceholderItem) => void;
 }) => {
   return (
     <div className="flex flex-col gap-2">
@@ -52,6 +53,11 @@ export const PlaceholderPicker = ({
       <Group
         label="Detail"
         items={detailNames.map(detailPlaceholder)}
+        onInsert={onInsert}
+      />
+      <Group
+        label="By risk level"
+        items={RISK_PLACEHOLDERS}
         onInsert={onInsert}
       />
       <Group label="Images" items={BLOCK_PLACEHOLDERS} onInsert={onInsert} />

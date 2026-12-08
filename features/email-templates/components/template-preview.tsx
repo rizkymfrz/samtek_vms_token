@@ -25,6 +25,9 @@ export const TemplatePreview = ({
             srcDoc={result.html}
             className="min-h-80 w-full flex-1 rounded border bg-card"
           />
+          <p className="text-xs text-muted-foreground">
+            The preview shows a sample alarm with high risk and both images.
+          </p>
         </>
       ) : (
         <p className="flex flex-1 items-center justify-center rounded border p-4 text-center text-xs text-muted-foreground">

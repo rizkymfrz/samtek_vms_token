@@ -44,6 +44,7 @@ import {
   announcedKinds,
   detailFieldsFor,
   insertAt,
+  type PlaceholderItem,
   previewDetail,
 } from "../lib/placeholders";
 import type { PreviewResult, TemplateRecord } from "../types";
@@ -154,13 +155,13 @@ const Form = ({
     }, PREVIEW_DELAY_MS);
     return () => clearTimeout(timer);
   }, [subject, body, analyticId, kind, detailFields, mutate]);
-  const insert = (snippet: string) => {
+  const insert = ({ snippet, cursorBack }: PlaceholderItem) => {
     const field: FormField = snippet.startsWith("{{#if") ? "bodyHtml" : active;
     const element = refs.current[field];
     const text = getValues(field);
     const start = element?.selectionStart ?? text.length;
     const end = element?.selectionEnd ?? text.length;
-    const next = insertAt(text, snippet, start, end);
+    const next = insertAt(text, snippet, start, end, cursorBack);
     setValue(field, next.text, { shouldDirty: true, shouldValidate: true });
     requestAnimationFrame(() => {
       element?.focus();

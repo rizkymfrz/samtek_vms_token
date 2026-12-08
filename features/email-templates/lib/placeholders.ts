@@ -4,6 +4,7 @@ export type PlaceholderItem = {
   name: string;
   label: string;
   snippet: string;
+  cursorBack?: number;
 };
 
 const value = (name: string, label: string): PlaceholderItem => ({
@@ -19,10 +20,26 @@ export const ALARM_PLACEHOLDERS: PlaceholderItem[] = [
   value("risk", "Risk"),
   value("riskLevel", "Risk level"),
   value("camera", "Camera"),
-  value("area", "Area"),
+  value("area", "Perimeter"),
   value("time", "Time"),
+  value("analytic", "Analytic"),
   value("analyticId", "Analytic ID"),
   value("kind", "Alarm type"),
+];
+
+const RISK_CLOSE = "{{/if}}";
+
+const riskBlock = (flag: string, label: string): PlaceholderItem => ({
+  name: flag,
+  label,
+  snippet: `{{#if ${flag}}}${RISK_CLOSE}`,
+  cursorBack: RISK_CLOSE.length,
+});
+
+export const RISK_PLACEHOLDERS: PlaceholderItem[] = [
+  riskBlock("isHighRisk", "High risk"),
+  riskBlock("isMediumRisk", "Medium risk"),
+  riskBlock("isLowRisk", "Low risk"),
 ];
 
 export const BLOCK_PLACEHOLDERS: PlaceholderItem[] = [
@@ -109,7 +126,8 @@ export const insertAt = (
   snippet: string,
   start: number,
   end: number,
+  cursorBack = 0,
 ) => ({
   text: text.slice(0, start) + snippet + text.slice(end),
-  cursor: start + snippet.length,
+  cursor: start + snippet.length - cursorBack,
 });
