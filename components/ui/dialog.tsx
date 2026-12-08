@@ -127,16 +127,19 @@ const DialogHeader = ({
   );
 };
 
-const DialogBody = ({ className, ...props }: ComponentProps<"div">) => {
+const DialogBody = ({
+  className,
+  children,
+  ...props
+}: ComponentProps<"div">) => {
   return (
     <div
       data-slot="dialog-body"
-      className={cn(
-        "flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row",
-        className,
-      )}
+      className={cn("min-h-0 flex-1 overflow-y-auto", className)}
       {...props}
-    />
+    >
+      <div className="flex min-h-full flex-col md:flex-row">{children}</div>
+    </div>
   );
 };
 
