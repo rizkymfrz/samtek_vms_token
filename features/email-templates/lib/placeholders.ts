@@ -4,6 +4,7 @@ export type PlaceholderItem = {
   name: string;
   label: string;
   snippet: string;
+  hint?: string;
   cursorBack?: number;
 };
 
@@ -33,6 +34,7 @@ const riskBlock = (flag: string, label: string): PlaceholderItem => ({
   name: flag,
   label,
   snippet: `{{#if ${flag}}}${RISK_CLOSE}`,
+  hint: `{{#if ${flag}}}`,
   cursorBack: RISK_CLOSE.length,
 });
 
@@ -46,19 +48,22 @@ export const BLOCK_PLACEHOLDERS: PlaceholderItem[] = [
   {
     name: "logo",
     label: "Logo",
+    hint: "cid:logo",
     snippet:
       '<img src="cid:logo" alt="Samtek" height="32" style="display:block;height:32px;width:auto;">',
   },
   {
     name: "hasImage",
-    label: "Scene image",
+    label: "Snapshot",
+    hint: "cid:image",
     snippet:
-      '{{#if hasImage}}<img src="cid:image" alt="scene" style="max-width:100%">{{/if}}',
+      '{{#if hasImage}}<img src="cid:image" alt="Snapshot" style="max-width:100%">{{/if}}',
   },
   {
     name: "hasPlateImage",
-    label: "Plate image",
-    snippet: '{{#if hasPlateImage}}<img src="cid:plate" alt="plate">{{/if}}',
+    label: "Plate",
+    hint: "cid:plate",
+    snippet: '{{#if hasPlateImage}}<img src="cid:plate" alt="Plate">{{/if}}',
   },
 ];
 

@@ -96,7 +96,6 @@ const Form = ({
     subjectTemplate: null,
     bodyHtml: null,
   });
-  const [active, setActive] = useState<FormField>("bodyHtml");
   const subjectField = register("subjectTemplate");
   const bodyField = register("bodyHtml");
   const analytics = useMemo<PickItem[]>(() => {
@@ -155,11 +154,10 @@ const Form = ({
     }, PREVIEW_DELAY_MS);
     return () => clearTimeout(timer);
   }, [subject, body, analyticId, kind, detailFields, mutate]);
-  const insert = ({ snippet, cursorBack }: PlaceholderItem) => {
-    const field: FormField =
-      snippet.startsWith("{{#if") || snippet.startsWith("<")
-        ? "bodyHtml"
-        : active;
+  const insert = (
+    field: FormField,
+    { snippet, cursorBack }: PlaceholderItem,
+  ) => {
     const element = refs.current[field];
     const text = getValues(field);
     const start = element?.selectionStart ?? text.length;
@@ -246,7 +244,14 @@ const Form = ({
                 !!errors.subjectTemplate || apiError?.field === "subject"
               }
             >
-              <FieldLabel htmlFor={`${formId}-subject`}>Subject</FieldLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor={`${formId}-subject`}>Subject</FieldLabel>
+                <PlaceholderPicker
+                  detailNames={detailFields.map((field) => field.name)}
+                  hasBlocks={false}
+                  onInsert={(item) => insert("subjectTemplate", item)}
+                />
+              </div>
               <Input
                 id={`${formId}-subject`}
                 autoComplete="off"
@@ -256,7 +261,6 @@ const Form = ({
                   subjectField.ref(element);
                   refs.current.subjectTemplate = element;
                 }}
-                onFocus={() => setActive("subjectTemplate")}
                 aria-invalid={
                   !!errors.subjectTemplate || apiError?.field === "subject"
                 }
@@ -273,18 +277,25 @@ const Form = ({
             >
               <div className="flex items-center justify-between gap-2">
                 <FieldLabel htmlFor={`${formId}-body`}>Body (HTML)</FieldLabel>
-                {!editing && !subject.trim() && !body.trim() && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    disabled={load.isPending}
-                    onClick={startFromDefault}
-                  >
-                    <FileTextIcon />
-                    Start from default
-                  </Button>
-                )}
+                <div className="flex items-center gap-2">
+                  {!editing && !subject.trim() && !body.trim() && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={load.isPending}
+                      onClick={startFromDefault}
+                    >
+                      <FileTextIcon />
+                      Start from default
+                    </Button>
+                  )}
+                  <PlaceholderPicker
+                    detailNames={detailFields.map((field) => field.name)}
+                    hasBlocks
+                    onInsert={(item) => insert("bodyHtml", item)}
+                  />
+                </div>
               </div>
               <Textarea
                 id={`${formId}-body`}
@@ -296,7 +307,6 @@ const Form = ({
                   bodyField.ref(element);
                   refs.current.bodyHtml = element;
                 }}
-                onFocus={() => setActive("bodyHtml")}
                 aria-invalid={!!errors.bodyHtml || apiError?.field === "body"}
               />
               {errors.bodyHtml && (
@@ -306,10 +316,6 @@ const Form = ({
                 <FieldError>{apiError.text}</FieldError>
               )}
             </Field>
-            <PlaceholderPicker
-              detailNames={detailFields.map((field) => field.name)}
-              onInsert={insert}
-            />
             {apiError && apiError.field === null && (
               <FieldError>{apiError.text}</FieldError>
             )}

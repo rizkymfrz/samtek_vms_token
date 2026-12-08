@@ -1,5 +1,28 @@
+"use client";
+import {
+  BracesIcon,
+  GaugeIcon,
+  ImageIcon,
+  ListIcon,
+  type LucideIcon,
+  ShieldAlertIcon,
+} from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { FieldLabel } from "@/components/ui/field";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   ALARM_PLACEHOLDERS,
   BLOCK_PLACEHOLDERS,
@@ -8,59 +31,78 @@ import {
   RISK_PLACEHOLDERS,
 } from "../lib/placeholders";
 
-const Group = ({
-  label,
-  items,
-  onInsert,
-}: {
-  label: string;
+type Section = {
+  heading: string;
+  icon: LucideIcon;
   items: PlaceholderItem[];
-  onInsert: (item: PlaceholderItem) => void;
-}) => {
-  if (items.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <div className="flex flex-wrap gap-1">
-        {items.map((item) => (
-          <Button
-            key={item.name}
-            type="button"
-            variant="secondary"
-            size="sm"
-            title={item.snippet}
-            onClick={() => onInsert(item)}
-          >
-            {item.label}
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
 };
 
 export const PlaceholderPicker = ({
   detailNames,
+  hasBlocks,
   onInsert,
 }: {
   detailNames: string[];
+  hasBlocks: boolean;
   onInsert: (item: PlaceholderItem) => void;
 }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const sections: Section[] = [
+    { heading: "Alarm", icon: ShieldAlertIcon, items: ALARM_PLACEHOLDERS },
+    {
+      heading: "Detail",
+      icon: ListIcon,
+      items: detailNames.map(detailPlaceholder),
+    },
+    ...(hasBlocks
+      ? [
+          {
+            heading: "By risk level",
+            icon: GaugeIcon,
+            items: RISK_PLACEHOLDERS,
+          },
+          { heading: "Images", icon: ImageIcon, items: BLOCK_PLACEHOLDERS },
+        ]
+      : []),
+  ];
   return (
-    <div className="flex flex-col gap-2">
-      <FieldLabel>Placeholders</FieldLabel>
-      <Group label="Alarm" items={ALARM_PLACEHOLDERS} onInsert={onInsert} />
-      <Group
-        label="Detail"
-        items={detailNames.map(detailPlaceholder)}
-        onInsert={onInsert}
-      />
-      <Group
-        label="By risk level"
-        items={RISK_PLACEHOLDERS}
-        onInsert={onInsert}
-      />
-      <Group label="Images" items={BLOCK_PLACEHOLDERS} onInsert={onInsert} />
-    </div>
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger
+        render={<Button type="button" variant="secondary" size="sm" />}
+      >
+        <BracesIcon />
+        Insert placeholder
+      </PopoverTrigger>
+      <PopoverContent align="end" finalFocus={false} className="w-80 p-0">
+        <Command label="Placeholders">
+          <CommandInput placeholder="Search placeholders…" />
+          <CommandList>
+            <CommandEmpty>No placeholders found.</CommandEmpty>
+            {sections
+              .filter((section) => section.items.length > 0)
+              .map((section) => (
+                <CommandGroup key={section.heading} heading={section.heading}>
+                  {section.items.map((item) => (
+                    <CommandItem
+                      key={item.name}
+                      value={`${section.heading} ${item.label} ${item.hint ?? item.snippet}`}
+                      onSelect={() => {
+                        setIsOpen(false);
+                        onInsert(item);
+                      }}
+                    >
+                      <section.icon />
+                      {item.label}
+                      <CommandShortcut className="truncate font-mono text-[11px] tracking-normal">
+                        {item.hint ?? item.snippet}
+                      </CommandShortcut>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 };

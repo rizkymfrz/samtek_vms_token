@@ -1310,7 +1310,7 @@ Telegram, dan email.
 | Cooldown   | `cooldownSeconds`: jeda antar alarm bertipe sama ke penerima yang sama. `0` mengirim setiap alarm. Kolom menulis `None`, `{n}s`, `{n}m`, atau `{n}h`.                    | Field `Cooldown (seconds)`, kolom `Cooldown`.                | Throttle, Delay                       | `5m`           |
 | Delivery   | Satu pesan ke satu channel untuk satu alarm. Status: `Pending`, `Sent` (diterima dispatcher, belum tentu sampai), `Skipped`, `Failed`, `Expired`. Alasan ada di tooltip. | Kolom `Deliveries` pada tab `History`.                       | Message                               | `Sent`         |
 | Template   | Isi email alarm untuk satu analytic, dengan `Alarm type` opsional (`/v1/email-templates`). Tanpa template, email bawaan yang dikirim. Template tidak memilih penerima; itu tugas route. | Tab `Templates`, kolom `Template`. | Layout, Theme | `Add template` |
-| Placeholder | Penanda `{{name}}` di subject atau isi template yang diganti data alarm saat email dikirim. `{{detail.name}}` mengambil isi detail alarm dari edge. | Field `Subject` dan `Body`, daftar `Placeholders`. | Variable, Tag | `{{camera}}` |
+| Placeholder | Penanda `{{name}}` di subject atau isi template yang diganti data alarm saat email dikirim. `{{detail.name}}` mengambil isi detail alarm dari edge. | Field `Subject` dan `Body`, tombol `Insert placeholder`. | Variable, Tag | `{{camera}}` |
 
 Catatan:
 
@@ -1350,11 +1350,17 @@ appear here for 7 days.` Gagal memuat: `Failed to load the history`.
   dan `Alarm type` terkunci saat ubah; untuk memindahkannya, hapus lalu buat
   template baru. Kolom tabel: `Template`, `Subject`, `Active`. Tombol
   `Start from default` (hanya pada template baru yang subject dan body-nya
-  masih kosong) mengisi keduanya dengan email bawaan API. Daftar
-  `Placeholders` punya kelompok `Alarm` (nama field mengikuti dialog detail
+  masih kosong) mengisi keduanya dengan email bawaan API. Tombol
+  `Insert placeholder` ada di baris label `Subject` dan `Body (HTML)`,
+  membuka popover (komponen `Command` yang sama dengan Global search, tetapi
+  berupa popover karena dialog ini sudah modal; tiap item memakai ikon
+  kelompoknya, dan `Command` diberi label `Placeholders`) dengan kolom cari (`Search placeholders…`, kosong:
+  `No placeholders found.`) yang menyisipkan placeholder di posisi kursor
+  field itu, bukan deretan chip. Yang di `Subject` hanya memuat placeholder
+  nilai; blok `By risk level` dan `Images` hanya ada di `Body (HTML)`. Daftarnya punya kelompok `Alarm` (nama field mengikuti dialog detail
   alarm: `Perimeter`, `Analytic`), `Detail` (field detail alarm dari edge
   sesuai `Alarm type`), `By risk level` (blok `High risk`, `Medium risk`,
-  `Low risk`), dan `Images` (`Logo`, `Scene image`, `Plate image`). Pratinjau
+  `Low risk`), dan `Images` (`Logo`, `Snapshot`, `Plate`, istilah resmi di §3.12). Pratinjau
   bernama `Preview`, dengan catatan `The preview shows a sample alarm with
   high risk and both images.` di bawahnya, memakai data contoh dan tidak mengirim email. Galat
   422 dari API tampil di bawah field `Subject` atau `Body (HTML)` sesuai
