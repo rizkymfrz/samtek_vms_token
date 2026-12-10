@@ -6,6 +6,7 @@ import {
   CctvIcon,
   ContactIcon,
   FileAudioIcon,
+  HardDriveIcon,
   HistoryIcon,
   LayoutDashboardIcon,
   type LucideIcon,
@@ -74,6 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
         children: "servers",
       },
       { href: "/speakers", title: "Speakers", icon: Volume2Icon },
+      { href: "/nvrs", title: "NVRs", icon: HardDriveIcon },
     ],
   },
   {

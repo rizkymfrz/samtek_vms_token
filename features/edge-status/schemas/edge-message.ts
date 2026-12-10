@@ -119,6 +119,17 @@ export const edgeStateSchema = z.object({
       })
       .optional()
       .catch(undefined),
+    nvrs: z
+      .array(
+        z.object({
+          nvr_id: z.string(),
+          enabled: z.boolean(),
+          status: z.enum(["online", "offline", "unknown"]).catch("unknown"),
+          reason: z.string().optional().catch(undefined),
+        }),
+      )
+      .optional()
+      .catch(undefined),
   }),
 });
 

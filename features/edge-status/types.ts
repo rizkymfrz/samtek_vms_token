@@ -40,6 +40,11 @@ export type EdgeSearchIndex = {
   devices: ReadonlyMap<string, SearchIndexStatus>;
 };
 
+export type NvrHealth = {
+  status: "online" | "offline" | "unknown";
+  reason: string | null;
+};
+
 export type BodywornState = {
   isOnline: boolean | null;
   network: string | null;
@@ -89,6 +94,7 @@ export type EdgeStatusState = {
   recording: ReadonlyMap<string, EdgeRecording>;
   searchIndex: ReadonlyMap<string, EdgeSearchIndex>;
   recordingStatus: ReadonlyMap<string, ReadonlyMap<string, RecordingDevice>>;
+  nvrs: ReadonlyMap<string, ReadonlyMap<string, NvrHealth>>;
 };
 
 export type DetectionStatus = "unknown" | "ok" | "warning" | "alert";

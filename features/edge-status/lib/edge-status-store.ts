@@ -38,6 +38,7 @@ import type {
   EdgeSample,
   EdgeSearchIndex,
   EdgeStatusState,
+  NvrHealth,
   RecordingDevice,
 } from "../types";
 
@@ -63,6 +64,7 @@ const EMPTY: EdgeStatusState = {
   recording: new Map(),
   searchIndex: new Map(),
   recordingStatus: new Map(),
+  nvrs: new Map(),
 };
 
 let state = EMPTY;
@@ -285,6 +287,27 @@ const setBodyworn = (
   setState({ bodyworn });
 };
 
+const setNvrs = (
+  edgeId: string,
+  next: z.infer<typeof edgeStateSchema>["data"]["nvrs"] | null,
+) => {
+  if (!next && !state.nvrs.has(edgeId)) return;
+  const nvrs = new Map(state.nvrs);
+  if (!next) nvrs.delete(edgeId);
+  else {
+    nvrs.set(
+      edgeId,
+      new Map<string, NvrHealth>(
+        next.map((nvr) => [
+          nvr.nvr_id,
+          { status: nvr.status, reason: nvr.reason ?? null },
+        ]),
+      ),
+    );
+  }
+  setState({ nvrs });
+};
+
 const toTime = (value: string | undefined) =>
   value === undefined ? null : Date.parse(value);
 
@@ -460,6 +483,7 @@ const receive = (topic: string, payload: Uint8Array) => {
           : null,
       );
     }
+    setNvrs(topicEdge, online ? announced.data.data.nvrs : null);
     if (!online) {
       setSearchIndex(topicEdge, null);
       setCatalog(topicEdge, null);
@@ -612,6 +636,12 @@ export const getEdgeRecording = (edgeId: string) =>
   state.recording.get(edgeId) ?? NO_RECORDING;
 
 export const getServerEdgeRecording = () => NO_RECORDING;
+const NO_NVR: NvrHealth | null = null;
+
+export const getNvrHealth = (edgeId: string, nvrId: string) =>
+  state.nvrs.get(edgeId)?.get(nvrId) ?? NO_NVR;
+
+export const getServerNvrHealth = () => NO_NVR;
 const NO_SEARCH_INDEX: EdgeSearchIndex | null = null;
 
 export const getEdgeSearchIndex = (edgeId: string) =>

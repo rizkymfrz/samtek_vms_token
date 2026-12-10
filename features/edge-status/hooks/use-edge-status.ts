@@ -11,6 +11,7 @@ import {
   getEdgeSearchIndex,
   getEdgeStatus,
   getFaultyDevices,
+  getNvrHealth,
   getOnlineEdges,
   getRecordingDevice,
   getServerAlarmEvents,
@@ -20,6 +21,7 @@ import {
   getServerEdgeSearchIndex,
   getServerEdgeStatus,
   getServerFaultyDevices,
+  getServerNvrHealth,
   getServerOnlineEdges,
   getServerRecordingDevice,
   getServerTalkDevices,
@@ -110,6 +112,13 @@ export const useRecordingDevice = (edgeId: string, deviceId: string) =>
     subscribeEdgeStatus,
     () => getRecordingDevice(edgeId, deviceId),
     getServerRecordingDevice,
+  );
+
+export const useNvrHealth = (edgeId: string, nvrId: string) =>
+  useSyncExternalStore(
+    subscribeEdgeStatus,
+    () => getNvrHealth(edgeId, nvrId),
+    getServerNvrHealth,
   );
 
 export const useBodyworn = () => {

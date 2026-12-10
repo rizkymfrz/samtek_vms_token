@@ -10,6 +10,7 @@ export const QUERY_KEYS = {
   faces: ["faces"],
   users: ["users"],
   speakers: ["speakers"],
+  nvrs: ["nvrs"],
   speakerAudio: ["speaker-audio"],
   speakerCalls: ["speaker-calls"],
   contacts: ["contacts"],

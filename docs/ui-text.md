@@ -40,6 +40,8 @@ kecuali bagian bertanda **[Keputusan produk]**.
   - **Notifications** (`/notifications`, `features/contacts`,
     `features/notification-routes`, `features/alarm-notifications`): teksnya
     ditulis mengikuti Speakers (§3.31).
+  - **NVRs** (`/nvrs`, `features/nvrs`): teksnya ditulis mengikuti
+    Speakers (§3.32).
   - **Analytics** (`/analytics`, `features/analytics`): diaudit
     teksnya (§3.19). Halaman kelola wajah (`faces`) belum diaudit.
   - **Edge servers** (`/servers`, `features/servers`): diaudit
@@ -1377,6 +1379,42 @@ view routes.`, `... view the notification history.`
 - Izin: `contacts.*`, `notification-routes.read` / `.manage`, dan
   `email-templates.read` / `.manage`. UI tidak
   menyembunyikan tombol menurut izin; API yang menjawab `403`.
+
+### 3.32 NVRs
+
+Menu dan page title: `NVRs` (rute `/nvrs`, grup `Devices`). Satu halaman
+tanpa tab, mengikuti tab `Speakers` (§3.30): tabel, pagination, dialog
+`Add NVR` dan `Edit NVR`, dan hapus
+(`/v1/edge-servers/{serverId}/nvrs`).
+
+| Canonical     | Definition                                                                                                                  | Context & preferred wording                                  | Avoid             | Example             |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------- | ------------------- |
+| NVR           | Perekam video jaringan (saat ini Uniview) milik satu edge server. Kamera merekam ke sana lewat `recordingRemote`.            | Seluruh halaman NVRs.                                        | Recorder, DVR     | `NVRs`              |
+| Enabled       | `isEnabled`. NVR yang dinonaktifkan tetap tercatat, tetapi kamera yang menunjuknya diperlakukan seperti NVR tidak dikenal.   | Kolom `Status`. Sama dengan speaker.                         | Active            | `Disabled`          |
+| Connection    | `edge.state.nvrs[].status` (MQTT): `Online`, `Offline`, `Unknown` (belum diperiksa atau MQTT tidak tersambung).              | Kolom `Connection`. Tooltip memuat alasan `offline`.         | Reachable         | `Online`            |
+| Configuration | `applyStatus` terakhir yang dilaporkan edge: `Applied`, `Rejected`, `Pending`. `Applied` bukan berarti NVR menjawab.         | Kolom tabel. Tooltip memuat `applyError.message`.            |                   | `Applied`           |
+| Address       | `host:port` HTTP API NVR.                                                                                                   | Kolom tabel.                                                 | IP                | `192.168.77.6:80`   |
+| Channels      | `maxChannels`: jumlah channel yang dipindai edge untuk mencari channel kamera.                                              | Kolom tabel dan field dialog.                                | Max channels      | `64`                |
+
+Catatan:
+
+- Alasan `offline` di tooltip: `unreachable` menjadi `The NVR does not
+answer.`, `unauthorized` menjadi `The NVR refused the username or
+password.`
+- Password tidak pernah tampil (`hasPassword` saja). Kosong saat ubah
+  berarti tidak berubah.
+- Dialog: `Add NVR` / `Add a Uniview NVR to an edge server.`,
+  `Edit NVR` / `Change the details of this NVR.` Field: `Edge server`
+  (hanya saat tambah), `NVR name`, `Address` (IPv4), `Port` (default 80),
+  `Username (optional)`, `Password (optional)`, `Time zone (optional)`
+  (nama IANA, kosong berarti zona edge), `Channels` (default 64), toggle
+  `Enabled`.
+- Hapus: `Delete this NVR?` / `Delete NVR`. Ditolak API (`NVR_IN_USE`)
+  selama `recordingRemote` sebuah kamera masih menyebutnya.
+- Empty state: `No NVRs` / `Add the first one.`
+- Pesan tanpa izin: `You do not have permission to view NVRs.`
+- Edge yang belum melaporkan `nvrs` ditolak API (`NVRS_NOT_SUPPORTED`);
+  pesannya tampil apa adanya di dialog.
 
 ## 4. Quality rules
 
