@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import {
   clipRange,
   followWindow,
+  laneHeight,
   panWindow,
   ticksIn,
   tickStep,
@@ -43,8 +44,34 @@ export type TimelineMarker = {
   className: string;
 };
 
+export type TimelineLane = {
+  id: string;
+  ranges: RecordingRange[];
+};
+
+const RangeBars = ({
+  ranges,
+  window,
+}: {
+  ranges: RecordingRange[];
+  window: TimeWindow;
+}) =>
+  ranges.map((range) => {
+    const clip = clipRange(range, window);
+    return (
+      clip && (
+        <span
+          key={range.from}
+          className="absolute inset-y-0 min-w-px bg-chart-3"
+          style={{ left: `${clip.left}%`, width: `${clip.width}%` }}
+        />
+      )
+    );
+  });
+
 export const PlaybackTimeline = ({
   ranges,
+  lanes,
   markers = [],
   dayStart,
   dayEnd,
@@ -56,6 +83,7 @@ export const PlaybackTimeline = ({
   onSelectEnd,
 }: {
   ranges: RecordingRange[];
+  lanes?: TimelineLane[];
   dayStart: number;
   dayEnd: number;
   position: number | null;
@@ -80,6 +108,8 @@ export const PlaybackTimeline = ({
   const previous = useRef<number | null>(null);
   const length = window.end - window.start;
   const step = tickStep(length);
+  const stacked = lanes !== undefined && lanes.length > 1;
+  const laneClass = laneHeight(lanes?.length ?? 0);
   const timeAt = (clientX: number) => {
     const rect = track.current?.getBoundingClientRect();
     return rect
@@ -171,22 +201,26 @@ export const PlaybackTimeline = ({
         onPointerMove={onPointerMove}
         onClick={onClick}
         className={cn(
-          "relative h-8 w-full touch-none overflow-hidden border bg-muted",
+          "relative w-full touch-none overflow-hidden border bg-muted",
+          stacked ? "h-auto" : "h-8",
           isSelecting ? "cursor-crosshair" : "cursor-pointer",
         )}
       >
-        {ranges.map((range) => {
-          const clip = clipRange(range, window);
-          return (
-            clip && (
-              <span
-                key={range.from}
-                className="absolute inset-y-0 min-w-px bg-chart-3"
-                style={{ left: `${clip.left}%`, width: `${clip.width}%` }}
-              />
-            )
-          );
-        })}
+        {stacked ? (
+          lanes.map((lane) => (
+            <span
+              key={lane.id}
+              className={cn(
+                "relative block border-b border-background last:border-b-0",
+                laneClass,
+              )}
+            >
+              <RangeBars ranges={lane.ranges} window={window} />
+            </span>
+          ))
+        ) : (
+          <RangeBars ranges={ranges} window={window} />
+        )}
         {markers.map((marker) => {
           const fraction = (marker.at - window.start) / length;
           return (

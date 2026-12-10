@@ -19,6 +19,9 @@ export const extendToNewest = (
   return [...ranges.slice(0, -1), { from: last.from, to: newestAt }];
 };
 
+export const laneHeight = (count: number) =>
+  count <= 4 ? "h-6" : count <= 9 ? "h-4" : "h-3";
+
 export type TimeWindow = { start: number; end: number };
 
 export const MIN_WINDOW_MS = 10_000;
@@ -96,6 +99,7 @@ export const clipRange = (range: RecordingRange, window: TimeWindow) => {
   };
 };
 
+export const NVR_EXPORT_HINT = "A recording on an NVR cannot be exported yet.";
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 8];
 
 export const stepSpeed = (speed: number, direction: 1 | -1) => {

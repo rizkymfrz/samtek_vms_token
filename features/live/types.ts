@@ -12,6 +12,7 @@ export type Tile = {
   analyticId: string | null;
   perimeters: Perimeters | null;
   isRecordingEnabled: boolean;
+  isRemoteRecording: boolean;
   state: StreamState;
   isPartial?: boolean;
   hasSubStream: boolean;

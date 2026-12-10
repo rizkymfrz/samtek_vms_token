@@ -5,6 +5,7 @@ import { createCentralClient, toCentralError } from "@/lib/api/central-client";
 import { listCentralDevices } from "@/lib/api/central-devices";
 import { fetchAllPages } from "@/lib/api/central-pages";
 import { getCentralServers } from "@/lib/api/edge-registry";
+import { isRecordingOn } from "@/lib/api/recording-remote";
 import { requireAccessToken } from "@/lib/auth/session";
 import { deviceStateOf } from "@/lib/device-state";
 import { toLayout } from "./layout-mapper";
@@ -47,12 +48,16 @@ export const getLive = async (): Promise<LiveData> => {
       : null,
     analyticId: device.analyticId,
     perimeters: device.perimeters,
-    isRecordingEnabled: device.isRecordingEnabled,
+    isRecordingEnabled: isRecordingOn(
+      device.isRecordingEnabled,
+      device.recordingRemote,
+    ),
     state: deviceStateOf({
       isEnabled: device.isEnabled,
       isServerActive: serverById.get(device.edgeServerId)?.isActive ?? true,
       isServerOnline: online.get(device.edgeServerId) ?? false,
     }),
+    isRemoteRecording: device.recordingRemote != null,
     hasSubStream: device.sourceSub !== null,
     hasThirdStream: device.sourceThird !== null,
     webrtcUrl: serverById.get(device.edgeServerId)?.webrtcUrl ?? null,

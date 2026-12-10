@@ -542,7 +542,7 @@ Belum diterapkan:
 | Canonical       | Definition                                                                                                    | Context & preferred wording                                               | Avoid                      | Example                      |
 | --------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------- | ---------------------------- |
 | Playback        | Menonton rekaman kamera lewat sesi playback di Edge server.                                                   | Menu, page title, judul.                                                  | Replay, history            | `Playback`                   |
-| Recording       | Rekaman video yang disimpan Edge server, diaktifkan per kamera (`isRecordingEnabled`).                        | Teks tentang data rekaman. Indikator pada tile live memakai `REC` (§3.9). | Footage, video archive     | `No recording at this time.` |
+| Recording       | Rekaman video yang disimpan Edge server atau NVR, diaktifkan per kamera (`isRecordingEnabled` atau `recordingRemote`). | Teks tentang data rekaman. Indikator pada tile live memakai `REC` (§3.9). | Footage, video archive     | `No recording at this time.` |
 | Recording range | Rentang waktu yang tercakup rekaman (`RecordingRange`: `from`, `to`).                                         | Isi timeline. Istilah teknis, jarang tampil.                              | Segment                    |                              |
 | Clip            | Rentang rekaman yang menyambung. Pada Playback, rentang digabung dari semua kamera terpilih (`mergeRanges`).  | Tombol lompat antar rentang.                                              | Chapter                    | `Previous clip`, `Next clip` |
 | Timeline        | Garis waktu satu hari dengan rentang rekaman, posisi, dan penanda alarm.                                      | Accessible name dan deskripsi.                                            | Scrubber, seekbar          | `Seek recording timeline`    |
@@ -565,6 +565,14 @@ Catatan kode:
   memutar ulang otomatis dan tidak menampilkan teks akhir. Jika kelak
   ditampilkan, gunakan `End of clip`, dan bedakan dari `End of
 recording` lewat sumber sesi (`device_id` atau `event_id`).
+- Kamera yang merekam ke NVR (`recordingRemote`, §3.21) tetap diputar lewat
+  sesi playback yang sama, dengan batas dari Edge: kecepatan `0.25x`, `0.5x`, `1x`, `2x`, `4x`, `8x` (kelipatan dua; Edge menolak
+  nilai lain, jadi tombol `Slower` dan `Faster` tetap memakai daftar ini), stream selalu
+  `Main stream` (pilihan `Stream quality` disembunyikan di camera detail, dan
+  grid memutar kamera NVR dari `main` apa pun pilihannya), kotak deteksi tidak
+  diminta, dan export dinonaktifkan dengan tooltip `A recording on an NVR
+  cannot be exported yet.` (di grid, kamera NVR dikeluarkan dari export).
+  Dialog hasil Object search memakai aturan kecepatan dan stream yang sama.
 - Judul alarm pada penanda timeline memakai label kanonik kind alarm
   (§6.3), dengan judul Edge sebagai cadangan.
 - Pesan error sesi playback berasal dari dua sumber: teks kode
@@ -758,7 +766,7 @@ Menu dan page title: `Cameras`.
 | Camera        | Catatan kamera di Central: nama, edge server, satu analytic, sumber stream, enabled, dan recording.                      | Seluruh halaman Cameras.                           | Device (di teks UI, §3.2) | `Add camera`    |
 | Stream source | Alamat sumber video: `rtsp://host/path` atau `bodyworn://<device>?channel=<0-63>&stream=main\|sub&plate=<plate>`.        | Field `Main stream`, `Sub stream`, `Third stream`. | URL                       | `Main stream`   |
 | Enabled       | Kamera dinyalakan. Bila mati, stream dan analytic berhenti.                                                              | Kolom dan toggle. Lawannya status `Disabled`.      | Active                    | `Enabled`       |
-| Recording     | Edge server merekam kamera ini.                                                                                          | Kolom, filter, toggle.                             | Footage, archive          | `Recording on`  |
+| Recording     | Edge server atau satu NVR merekam kamera ini. `Recording on` berlaku untuk keduanya.                                     | Kolom, filter, toggle.                             | Footage, archive          | `Recording on`  |
 | Configuration | Hasil pengiriman konfigurasi kamera ke Edge: `Applied`, `Rejected` (dengan pesan Edge), `Pending`.                       | Kolom tabel.                                       | Config, apply status      | `Configuration` |
 | Scan          | Pencarian kamera ONVIF oleh Edge server pada jaringannya sendiri berdasarkan IP range dan port.                          | Dialog scan.                                       | Discover                  | `Scan cameras`  |
 | IP range      | Rentang alamat dalam bentuk CIDR (`192.168.1.0/24`).                                                                     | Field scan.                                        | Subnet                    | `IP range`      |
@@ -777,7 +785,12 @@ cameras`.
 - Judul `EmptyState`: `No cameras` (data kosong) dan `No cameras
 found` (filter) (aturan 21).
 - Deskripsi toggle Recording: `Record this camera on the edge
-server.`
+server.` Bila tujuannya NVR: `Record this camera on an NVR of this edge
+server.` Tujuan dipilih di field `Record to` (`Edge server` atau nama NVR)
+dan `Channel (optional)` (placeholder `e.g. 5`), tampil di dialog Add dan
+Edit camera setelah toggle nyala. Switch `Recording` di tabel ikut
+menyala untuk kamera NVR; mematikannya juga melepas NVR-nya. Badge `REC`
+di Live view (§3.9) tampil untuk kamera NVR juga.
 - Penghapusan memakai dialog konfirmasi yang menyebut dampak: kamera
   keluar dari semua layout dan berhenti streaming, sedangkan alarm
   lama tetap tersimpan.
@@ -906,6 +919,7 @@ Page title: nama kamera (fallback `Camera`). Tab: `Configuration`,
 | Analytic parameter        | Pengaturan per analytic (sensitivity, jam hitung, grup whitelist, dan sebagainya). Spesifikasinya dari katalog Edge; bila Edge offline, parameter belum dimuat. | Section parameter pada form. Label diturunkan dari kunci Edge.                                                                                                                                                                  | Setting                   | `Sensitivity`              |
 | Search index              | Pengaturan indeks untuk Object search (§3.13): label yang diindeks dan interval. Perubahannya me-restart analisis.                                              | Toggle `Object search`.                                                                                                                                                                                                         | Embedding index           | `Index status`             |
 | Speaker rule              | Aturan memutar audio di speaker SIP saat alarm kamera cocok (`speakerRule`). Toggle mati menghapus aturannya.                                                   | Toggle `Speaker`. Field: `Speakers`, `Audio file`, `Repeat`, `Maximum duration (seconds)`, `Alarm types`, `Labels`, `Cooldown (seconds)`, `Only play on a schedule` (`Days`, `From`, `Until`, `Time zone`), tombol `Test rule`. | Alarm sound, Horn rule    | `Test rule`                |
+| Recording target          | Tujuan rekaman kamera saat toggle `Recording` nyala: `Edge server` (`isRecordingEnabled`) atau satu NVR milik server yang sama (`recordingRemote`). Keduanya tidak pernah menyala bersamaan. | Field `Record to` (daftar: `Edge server` dan nama NVR; NVR nonaktif memakai akhiran `(disabled)`) dan `Channel (optional)` (hanya untuk NVR; kosong berarti edge mencarinya dari IP stream utama). | Remote recording, Storage | `Record to`                |
 | Index status              | Status indeks: `Off`, `Starting`, `Active`, `Unavailable`.                                                                                                      | Badge. `Off` berarti indeks mati, berbeda dari `Disabled` pada kamera.                                                                                                                                                          |                           | `Active`                   |
 | Labels to index           | Jenis objek yang diindeks (`person`, dan sebagainya).                                                                                                           | Field.                                                                                                                                                                                                                          |                           | `Labels to index`          |
 | Indexing                  | Proses membuat embedding teks-gambar untuk objek. Interval dalam detik.                                                                                         | Teks UI. Istilah teknis `embedding` tidak ditampilkan.                                                                                                                                                                          | Embedding                 | `Seconds between indexing` |
@@ -927,6 +941,28 @@ view`, `Pause live view`, `Restart camera`, `Pause analytics`.
 - Kontrol pemutar pada tab Playback sama dengan halaman Playback
   (§3.11): `Slower`, `Faster`, `Stream quality`, `End of recording.`,
   kecepatan `1x`.
+- Status pemetaan channel (`recording.status.devices[].remote`, MQTT) tampil
+  satu baris di bawah `Channel (optional)` bila NVR yang dipilih sama dengan
+  yang tersimpan: `Found on channel {n} of the NVR.` (`mapped`);
+  `No channel on the NVR has the IP address of this camera. Enter the
+  channel.`, `The main stream address is a name, not an IPv4 address. Enter
+  the channel.`, `The main stream is not an RTSP address. Enter the channel.`
+  (`not_found` menurut alasannya, cadangan `The edge server did not find
+  this camera on the NVR.`); `Several channels have the IP address of this
+  camera. Enter the channel.` (`ambiguous`); `The edge server does not know
+  this NVR yet.`, `This NVR is disabled.`, `This NVR is of another kind than
+  the camera expects.`, `The channels of this NVR cannot be read.`
+  (`nvr_unavailable` menurut alasannya, cadangan `The NVR is not
+  available.`). Titik status: hijau untuk `mapped`, kuning untuk
+  `not_found` dan `ambiguous`, merah untuk `nvr_unavailable`.
+- Toggle `Recording` pada tab Configuration: deskripsi `Record this camera
+  on the edge server.` (memuat masa simpan bila diketahui) atau `Record
+  this camera on an NVR of this edge server.` bila tujuannya NVR. Field
+  `Record to` dan `Channel (optional)` tampil hanya saat toggle nyala dan API
+  mengirim `recordingRemote`. Tanpa NVR: `This edge server has no NVRs. Add
+  one on the NVRs page.`; tanpa izin: `You do not have permission to view
+  NVRs.`; NVR yang tidak dikenal: `Unknown NVR (ID {id})`. Galat channel:
+  `Channel must be between 1 and 256.`
 - Label parameter analytic datang dari Edge: `title` tiap properti di
   `params_schema`; label dibuat dari kunci hanya bila `title` kosong.
   Keterangan (`description`) hanya dipakai untuk toggle; parameter lain
@@ -1383,9 +1419,14 @@ view routes.`, `... view the notification history.`
 ### 3.32 NVRs
 
 Menu dan page title: `NVRs` (rute `/nvrs`, grup `Devices`). Satu halaman
-tanpa tab, mengikuti tab `Speakers` (§3.30): tabel, pagination, dialog
-`Add NVR` dan `Edit NVR`, dan hapus
-(`/v1/edge-servers/{serverId}/nvrs`).
+tanpa tab, mengikuti `/users` (§3.20): panel samping dengan filter, tabel,
+pagination, dialog `Add NVR` dan `Edit NVR`, dan hapus
+(`/v1/edge-servers/{serverId}/nvrs`). Panel samping: section `Filters`
+(`Search NVRs…` pada nama dan alamat, `Status` dengan `All statuses`,
+`Enabled`, `Disabled`, tombol `Reset`) dan section `Edge servers` (baris
+`All edge servers` dan satu baris per server dengan jumlahnya; klik lagi
+untuk melepas pilihan). Status koneksi tidak jadi filter karena datang dari
+MQTT, bukan dari data tabel.
 
 | Canonical     | Definition                                                                                                                  | Context & preferred wording                                  | Avoid             | Example             |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------- | ------------------- |
@@ -1409,9 +1450,12 @@ password.`
   `Username (optional)`, `Password (optional)`, `Time zone (optional)`
   (nama IANA, kosong berarti zona edge), `Channels` (default 64), toggle
   `Enabled`.
-- Hapus: `Delete this NVR?` / `Delete NVR`. Ditolak API (`NVR_IN_USE`)
-  selama `recordingRemote` sebuah kamera masih menyebutnya.
-- Empty state: `No NVRs` / `Add the first one.`
+- Hapus: `Delete this NVR?` / `The NVR is removed from its edge server.` /
+  `Delete NVR`. Ditolak API (`NVR_IN_USE`) selama `recordingRemote` sebuah
+  kamera masih menyebutnya; pesan API tampil di toast `Failed to delete the
+  NVR`.
+- Empty state: `No NVRs` / `Add the first one.`;
+  `No NVRs found` / `No NVRs match the filters.`
 - Pesan tanpa izin: `You do not have permission to view NVRs.`
 - Edge yang belum melaporkan `nvrs` ditolak API (`NVRS_NOT_SUPPORTED`);
   pesannya tampil apa adanya di dialog.

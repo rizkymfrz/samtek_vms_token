@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { useAlertMarkers } from "@/features/alerts";
 import {
   dayBounds,
+  NVR_EXPORT_HINT,
   PlaybackTimeline,
   snapToRange,
 } from "@/features/camera-detail/playback";
@@ -64,7 +65,9 @@ const QUALITY_ITEMS = [
 ];
 
 const streamOf = (quality: StreamQuality) => (tile: Tile) =>
-  resolveQuality(undefined, quality, tile) === "main" ? "main" : "sub";
+  tile.isRemoteRecording || resolveQuality(undefined, quality, tile) === "main"
+    ? "main"
+    : "sub";
 
 export const PlaybackView = ({ data }: { data: LiveData }) => {
   const { data: live } = useLive(data);
@@ -106,6 +109,10 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
     visible.map((tile) => tile.name),
   );
   const hasOnline = visible.some((tile) => !isServerDown(tile.state));
+  const hasRemote = visible.some((tile) => tile.isRemoteRecording);
+  const exportable = visible.filter(
+    (tile) => !isServerDown(tile.state) && !tile.isRemoteRecording,
+  );
   return (
     <PageShell>
       <SidePanel>
@@ -279,18 +286,21 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
                 isDisabled={!hasOnline}
               />
               <ExportButton
-                cameras={visible
-                  .filter((tile) => !isServerDown(tile.state))
-                  .map((tile) => ({
-                    edgeId: tile.serverId,
-                    deviceId: tile.id,
-                    deviceName: tile.name,
-                    stream: streamFor(tile),
-                    hasSubStream: tile.hasSubStream,
-                  }))}
+                cameras={exportable.map((tile) => ({
+                  edgeId: tile.serverId,
+                  deviceId: tile.id,
+                  deviceName: tile.name,
+                  stream: streamFor(tile),
+                  hasSubStream: tile.hasSubStream,
+                }))}
                 day={day}
                 ranges={ranges}
                 picker={picker}
+                unsupportedReason={
+                  hasRemote && exportable.length === 0
+                    ? NVR_EXPORT_HINT
+                    : undefined
+                }
               />
               <Pick
                 label="Alarm type"
@@ -304,6 +314,10 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
             <PlaybackTimeline
               key={from.getTime()}
               ranges={ranges}
+              lanes={visible.map((tile) => ({
+                id: tile.id,
+                ranges: rangesById.get(tile.id) ?? [],
+              }))}
               markers={alertMarkers.markers}
               dayStart={from.getTime()}
               dayEnd={to.getTime()}

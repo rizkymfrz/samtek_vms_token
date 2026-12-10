@@ -19,6 +19,6 @@ export const useRecordingRanges = (
     queryFn: () => queryRecording(edgeId, deviceId, stream, from, to),
     enabled: mqttConfig !== null && isOnline,
     refetchInterval: REFRESH_MS,
-    retry: false,
+    retry: 1,
   });
 };

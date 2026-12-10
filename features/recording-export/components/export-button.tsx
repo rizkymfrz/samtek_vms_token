@@ -11,12 +11,14 @@ export const ExportButton = ({
   ranges,
   picker,
   isDisabled = false,
+  unsupportedReason,
 }: {
   cameras: ExportCamera[];
   day: Date;
   ranges: { from: number; to: number }[];
   picker: ReturnType<typeof useExportSelection>;
   isDisabled?: boolean;
+  unsupportedReason?: string;
 }) => {
   const { isSelecting, selection } = picker;
   return (
@@ -26,12 +28,13 @@ export const ExportButton = ({
         size="icon"
         aria-label="Export recording"
         aria-pressed={isSelecting}
-        title="Export recording"
+        title={unsupportedReason ?? "Export recording"}
         disabled={isDisabled || cameras.length === 0}
         aria-description={
-          isDisabled || cameras.length === 0
+          unsupportedReason ??
+          (isDisabled || cameras.length === 0
             ? "Recordings cannot be exported while the camera is offline."
-            : undefined
+            : undefined)
         }
         onClick={isSelecting ? picker.stop : picker.start}
       >

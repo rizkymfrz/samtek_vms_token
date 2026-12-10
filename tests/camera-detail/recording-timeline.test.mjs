@@ -4,6 +4,7 @@ import {
   clampWindow,
   clipRange,
   followWindow,
+  laneHeight,
   MIN_WINDOW_MS,
   panWindow,
   ticksIn,
@@ -75,4 +76,11 @@ test("a short gap between recordings shows once zoomed in", () => {
   assert.ok(first && second);
   assert.ok(second.left - (first.left + first.width) > 8);
   assert.equal(clipRange({ from: 70_000, to: 80_000 }, window), null);
+});
+
+test("the lanes of the stacked timeline shrink as cameras are added", () => {
+  assert.equal(laneHeight(2), "h-6");
+  assert.equal(laneHeight(4), "h-6");
+  assert.equal(laneHeight(6), "h-4");
+  assert.equal(laneHeight(16), "h-3");
 });

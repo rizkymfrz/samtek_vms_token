@@ -1,17 +1,16 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pickRelayUrl } from "../lib/relay-url";
+import { watchLimits } from "../lib/watch-limits";
 import { requestAnswer, requestIceServers } from "../services/webrtc-signaling";
 
 export type PlayerStatus =
   "connecting" | "playing" | "reconnecting" | "unavailable";
 
 const ICE_WAIT_MS = 2000;
-const FIRST_FRAME_MS = 8000;
-const STALL_MS = 4000;
-const SEAMLESS_STALL_MS = 1500;
 const RETRY_FIRST_MS = 1000;
 const RETRY_MS = 2000;
+const SEAMLESS_RETRY_MS = 500;
 const WATCH_MS = 500;
 const FRAME_TIME_LIMIT = 4000;
 
@@ -36,6 +35,7 @@ export const useWebrtcStream = (
   withAudio = false,
   onAudio?: (hasAudio: boolean) => void,
   isTimed = false,
+  isRemote = false,
 ) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const frameTimes = useRef(new Map<number, number>());
@@ -51,8 +51,9 @@ export const useWebrtcStream = (
   const resumeRef = useRef<(() => void) | null>(null);
   const [status, setStatus] = useState<PlayerStatus>("connecting");
   const { webrtcUrl, webrtcUrlLocal } = relay;
-  const stallMs = isSeamless ? SEAMLESS_STALL_MS : STALL_MS;
+  const { firstFrameMs, stallMs } = watchLimits(isSeamless, isRemote);
   const retryFirstMs = isSeamless ? 0 : RETRY_FIRST_MS;
+  const retryMs = isSeamless ? SEAMLESS_RETRY_MS : RETRY_MS;
   useEffect(() => {
     const wasPaused = isPausedRef.current;
     isPausedRef.current = isPaused;
@@ -95,12 +96,12 @@ export const useWebrtcStream = (
         return;
       }
       setStatus("reconnecting");
-      retryTimer = setTimeout(connect, attempt === 0 ? retryFirstMs : RETRY_MS);
+      retryTimer = setTimeout(connect, attempt === 0 ? retryFirstMs : retryMs);
       attempt += 1;
     };
     const resume = () => {
       if (abort.signal.aborted) return;
-      if (session?.connectionState === "connected" && !isLost) {
+      if (!isRemote && session?.connectionState === "connected" && !isLost) {
         lastMove = performance.now();
         hasFrame = false;
         return;
@@ -127,7 +128,7 @@ export const useWebrtcStream = (
             setStatus("playing");
           }
           const idle = performance.now() - lastMove;
-          if (idle > (hasFrame ? stallMs : FIRST_FRAME_MS)) retry();
+          if (idle > (hasFrame ? stallMs : firstFrameMs)) retry();
         });
       }, WATCH_MS);
     };
@@ -214,7 +215,10 @@ export const useWebrtcStream = (
     app,
     stream,
     stallMs,
+    firstFrameMs,
     retryFirstMs,
+    retryMs,
+    isRemote,
     withAudio,
     isTimed,
   ]);

@@ -78,6 +78,7 @@ const PlaybackScreen = ({
         isPaused={session.state === "paused"}
         audioId={`${tile.id}:playback`}
         isTimed={boxes.isTimed}
+        isRemote={tile.isRemoteRecording}
         onFrameTime={boxes.onFrameTime}
       />
     </>
@@ -104,7 +105,12 @@ export const PlaybackTile = ({
   const root = useRef<HTMLDivElement>(null);
   const { isFullscreen, toggle } = useFullscreen(root);
   const local = usePlaybackClock();
-  const playback = usePlaybackSession(tile.serverId, tile.id, stream);
+  const playback = usePlaybackSession(
+    tile.serverId,
+    tile.id,
+    stream,
+    tile.isRemoteRecording,
+  );
   const boxes = usePlaybackBoxes(playback.session?.sessionId ?? null);
   const { seek, pause, resume, changeSpeed, stop } = playback;
   const latest = useRef({ ranges, session: playback.session });

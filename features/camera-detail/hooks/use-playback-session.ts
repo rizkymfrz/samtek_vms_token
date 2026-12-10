@@ -19,6 +19,7 @@ export const usePlaybackSession = (
   edgeId: string,
   deviceId: string,
   stream: RecordingStream,
+  isRemote = false,
 ) => {
   const [sessionId] = useState(newSessionId);
   const [session, setSession] = useState<PlaybackSession | null>(null);
@@ -57,7 +58,7 @@ export const usePlaybackSession = (
             deviceId,
             stream,
             at,
-            isFrameTimeSupported(),
+            isFrameTimeSupported() && !isRemote,
           ),
         );
         return;
@@ -69,7 +70,7 @@ export const usePlaybackSession = (
         await run(controlPlayback(edgeId, sessionId, "resume"));
       }
     },
-    [edgeId, sessionId, deviceId, stream, run],
+    [edgeId, sessionId, deviceId, stream, isRemote, run],
   );
   const pause = useCallback(
     () => run(controlPlayback(edgeId, sessionId, "pause")),

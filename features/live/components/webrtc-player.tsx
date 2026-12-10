@@ -35,6 +35,7 @@ export const WebrtcPlayer = ({
   thumbnailId,
   onFrame,
   isTimed = false,
+  isRemote = false,
   onFrameTime,
 }: {
   relay: { webrtcUrl: string | null; webrtcUrlLocal: string | null };
@@ -48,6 +49,7 @@ export const WebrtcPlayer = ({
   thumbnailId?: string;
   onFrame?: (at: number) => void;
   isTimed?: boolean;
+  isRemote?: boolean;
   onFrameTime?: (wallMs: number | null) => void;
 }) => {
   const { activeId } = useAudioFocus();
@@ -66,6 +68,7 @@ export const WebrtcPlayer = ({
     withAudio || audioId !== undefined,
     onAudio,
     isTimed,
+    isRemote,
   );
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isFrozen, setIsFrozen] = useState(false);
@@ -114,9 +117,17 @@ export const WebrtcPlayer = ({
       setIsFrozen(false);
       return;
     }
-    const handle = video.requestVideoFrameCallback(() => setIsFrozen(false));
+    const before = video.srcObject;
+    const onResumed = () => {
+      if (isRemote && video.srcObject === before) {
+        handle = video.requestVideoFrameCallback(onResumed);
+        return;
+      }
+      setIsFrozen(false);
+    };
+    let handle = video.requestVideoFrameCallback(onResumed);
     return () => video.cancelVideoFrameCallback(handle);
-  }, [isPaused, videoRef]);
+  }, [isPaused, isRemote, videoRef]);
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.muted =

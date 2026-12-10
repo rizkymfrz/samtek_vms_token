@@ -79,7 +79,8 @@ export const ObjectSearchView = () => {
     setTarget({
       row,
       camera: camera?.name ?? row.deviceId,
-      stream: camera?.sourceSub ? "sub" : "main",
+      isRemote: camera?.recordingRemote != null,
+      stream: camera?.sourceSub && !camera.recordingRemote ? "sub" : "main",
       analyticId: camera?.analyticId ?? null,
     });
   };

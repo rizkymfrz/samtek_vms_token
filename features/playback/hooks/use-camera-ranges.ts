@@ -32,7 +32,7 @@ export const useCameraRanges = (
         queryRecording(tile.serverId, tile.id, stream(tile), from, to),
       enabled: mqttConfig !== null && !isServerDown(tile.state),
       refetchInterval: REFRESH_MS,
-      retry: false,
+      retry: 1,
     })),
   });
   const byId = new Map<string, RecordingRange[]>();

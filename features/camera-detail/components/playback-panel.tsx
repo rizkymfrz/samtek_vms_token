@@ -30,6 +30,7 @@ import {
   dayBounds,
   extendToNewest,
   nextRangeStart,
+  NVR_EXPORT_HINT,
   previousRangeStart,
   snapToRange,
   stepSpeed,
@@ -69,6 +70,7 @@ const PlaybackScreen = ({
         isPaused={isPaused}
         audioId={`${detail.id}:playback`}
         isTimed={boxes.isTimed}
+        isRemote={detail.recordingRemote != null}
         onFrameTime={boxes.onFrameTime}
       />
       <PlaybackBoxLayer
@@ -100,7 +102,8 @@ export const PlaybackPanel = ({
   const canApply = selected !== undefined && !isSameDay(selected, applied);
   const device = useRecordingDevice(detail.edgeServerId, detail.id);
   const [preferred, setPreferred] = useState<"sub" | "main">("sub");
-  const stream = detail.hasSubStream ? preferred : "main";
+  const isRemote = detail.recordingRemote != null;
+  const stream = detail.hasSubStream && !isRemote ? preferred : "main";
   const query = useRecordingRanges(
     detail.edgeServerId,
     detail.id,
@@ -108,7 +111,12 @@ export const PlaybackPanel = ({
     applied,
     isOnline,
   );
-  const playback = usePlaybackSession(detail.edgeServerId, detail.id, stream);
+  const playback = usePlaybackSession(
+    detail.edgeServerId,
+    detail.id,
+    stream,
+    isRemote,
+  );
   const alertMarkers = useAlertMarkers(applied, [detail.name]);
   const { from, to } = dayBounds(applied);
   const ranges = extendToNewest(
@@ -237,9 +245,10 @@ export const PlaybackPanel = ({
             day={applied}
             ranges={ranges}
             picker={picker}
-            isDisabled={!isOnline}
+            isDisabled={!isOnline || isRemote}
+            unsupportedReason={isRemote ? NVR_EXPORT_HINT : undefined}
           />
-          {detail.hasSubStream && (
+          {detail.hasSubStream && !isRemote && (
             <Pick
               label="Stream quality"
               icon={SignalIcon}

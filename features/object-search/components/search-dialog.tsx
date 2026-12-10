@@ -51,6 +51,7 @@ export type SearchTarget = {
   row: SearchRow;
   camera: string;
   stream: RecordingStream;
+  isRemote: boolean;
   analyticId: string | null;
 };
 
@@ -61,8 +62,13 @@ const SearchPlayer = ({
   target: SearchTarget;
   relay: SearchData["relays"][string];
 }) => {
-  const { row, stream } = target;
-  const playback = usePlaybackSession(row.edgeId, row.deviceId, stream);
+  const { row, stream, isRemote } = target;
+  const playback = usePlaybackSession(
+    row.edgeId,
+    row.deviceId,
+    stream,
+    isRemote,
+  );
   const { seek } = playback;
   useEffect(() => {
     void seek(new Date(row.seenAt - PRE_ROLL_MS));
@@ -91,6 +97,7 @@ const SearchPlayer = ({
               isQuiet
               isPaused={isPaused}
               isTimed={boxes.isTimed}
+              isRemote={isRemote}
               onFrameTime={boxes.onFrameTime}
             />
             <PlaybackBoxLayer
