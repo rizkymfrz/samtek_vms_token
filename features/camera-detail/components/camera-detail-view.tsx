@@ -14,6 +14,7 @@ import {
 } from "@/features/analytic-catalog";
 import { useDeviceFault, useServerOnline } from "@/features/edge-status";
 import { useFailureToast } from "@/hooks/use-failure-toast";
+import { isRecordingOn } from "@/lib/api/recording-remote";
 import { deviceStateOf, isServerDown } from "@/lib/device-state";
 import { CameraForm } from "./camera-form";
 import { LivePanel } from "./live-panel";
@@ -40,7 +41,11 @@ const toRecord = (detail: CameraDetail) => ({
   sourceSub: detail.sourceSub,
   sourceThird: detail.sourceThird,
   analyticId: detail.analyticId,
-  isRecordingEnabled: detail.isRecordingEnabled,
+  isRecordingEnabled: isRecordingOn(
+    detail.isRecordingEnabled,
+    detail.recordingRemote,
+  ),
+  recordingRemote: detail.recordingRemote,
   applyStatus: detail.applyStatus,
   applyError: detail.applyError,
 });

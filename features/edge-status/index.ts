@@ -38,6 +38,7 @@ export type {
   PlaybackSession,
   PtzPreset,
   RecordingRange,
+  RecordingRemoteStatus,
   RecordingStream,
   SearchIndexStatus,
 } from "./types";

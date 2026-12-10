@@ -60,12 +60,23 @@ export type BodywornState = {
 
 type RecordingState = "off" | "idle" | "recording" | "stalled";
 
+export type RecordingChannelState =
+  "mapped" | "not_found" | "ambiguous" | "nvr_unavailable";
+
+export type RecordingRemoteStatus = {
+  nvrId: string;
+  channelState: RecordingChannelState;
+  channel: number | null;
+  reason: string | null;
+};
+
 export type RecordingDevice = {
   isEnabled: boolean;
   state: RecordingState;
   oldestAt: number | null;
   newestAt: number | null;
   bytes: number | null;
+  remote: RecordingRemoteStatus | null;
 };
 
 export type PlaybackSession = {

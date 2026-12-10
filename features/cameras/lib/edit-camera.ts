@@ -1,5 +1,13 @@
 import { z } from "zod";
 import { requiredText } from "@/lib/forms/required-text";
+import {
+  OFF_RECORDING,
+  type RecordingDraft,
+  recordingDraftSchema,
+  type RecordingPayload,
+  toRecordingDraft,
+  toRecordingPayload,
+} from "./edit-recording";
 import { isStreamSource, STREAM_MESSAGE } from "./stream-source";
 import type { CameraRecord, ServerOption } from "../types";
 
@@ -12,6 +20,7 @@ export type Draft = {
   analyticId: string | null;
   isEnabled: boolean;
   isRecordingEnabled: boolean;
+  recording: RecordingDraft;
 };
 
 export const emptyDraft = (servers: ServerOption[]): Draft => ({
@@ -23,6 +32,7 @@ export const emptyDraft = (servers: ServerOption[]): Draft => ({
   analyticId: null,
   isEnabled: true,
   isRecordingEnabled: false,
+  recording: OFF_RECORDING,
 });
 
 export const toDraft = (camera: CameraRecord): Draft => ({
@@ -34,6 +44,7 @@ export const toDraft = (camera: CameraRecord): Draft => ({
   analyticId: camera.analyticId,
   isEnabled: camera.isEnabled,
   isRecordingEnabled: camera.isRecordingEnabled,
+  recording: toRecordingDraft(camera.recordingRemote),
 });
 
 const optionalSource = z
@@ -56,6 +67,7 @@ export const cameraDraftSchema = z
     analyticId: z.string().nullable(),
     isEnabled: z.boolean(),
     isRecordingEnabled: z.boolean(),
+    recording: recordingDraftSchema,
   })
   .refine(
     (draft) =>
@@ -72,15 +84,43 @@ export const maskSource = (url: string | null): string => {
   return url.replace(/^([a-z]+:\/\/)[^/@\s]*@/i, "$1");
 };
 
-export const toCreatePayload = (draft: Draft) => ({
-  name: draft.name.trim(),
-  isEnabled: draft.isEnabled,
-  sourceMain: draft.sourceMain.trim(),
-  sourceSub: draft.sourceSub.trim() || undefined,
-  sourceThird: draft.sourceThird.trim() || undefined,
-  analyticId: draft.analyticId ?? undefined,
-  isRecordingEnabled: draft.isRecordingEnabled,
-});
+export const toCreatePayload = (draft: Draft) => {
+  const { isRecordingEnabled, recordingRemote } = toRecordingPayload(
+    draft.isRecordingEnabled,
+    draft.recording,
+  );
+  return {
+    name: draft.name.trim(),
+    isEnabled: draft.isEnabled,
+    sourceMain: draft.sourceMain.trim(),
+    sourceSub: draft.sourceSub.trim() || undefined,
+    sourceThird: draft.sourceThird.trim() || undefined,
+    analyticId: draft.analyticId ?? undefined,
+    isRecordingEnabled,
+    recordingRemote: recordingRemote ?? undefined,
+  };
+};
+
+const sameRecording = (a: RecordingDraft, b: RecordingDraft) =>
+  a.destination === b.destination && a.channel.trim() === b.channel.trim();
+
+const recordingPatch = (
+  draft: Draft,
+  original: CameraRecord,
+): Partial<RecordingPayload> => {
+  const isChanged =
+    draft.isRecordingEnabled !== original.isRecordingEnabled ||
+    (original.recordingRemote !== undefined &&
+      !sameRecording(
+        draft.recording,
+        toRecordingDraft(original.recordingRemote),
+      ));
+  if (!isChanged) return {};
+  if (original.recordingRemote === undefined) {
+    return { isRecordingEnabled: draft.isRecordingEnabled };
+  }
+  return toRecordingPayload(draft.isRecordingEnabled, draft.recording);
+};
 
 export const toUpdatePayload = (draft: Draft, original: CameraRecord) => {
   const sourceSub = draft.sourceSub.trim();
@@ -89,10 +129,7 @@ export const toUpdatePayload = (draft: Draft, original: CameraRecord) => {
     name: draft.name.trim() !== original.name ? draft.name.trim() : undefined,
     isEnabled:
       draft.isEnabled !== original.isEnabled ? draft.isEnabled : undefined,
-    isRecordingEnabled:
-      draft.isRecordingEnabled !== original.isRecordingEnabled
-        ? draft.isRecordingEnabled
-        : undefined,
+    ...recordingPatch(draft, original),
     sourceMain:
       draft.sourceMain.trim() !== original.sourceMain
         ? draft.sourceMain.trim()

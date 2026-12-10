@@ -1,5 +1,6 @@
 import type { AnalyticParams } from "@/lib/api/analytic-params";
 import type { Perimeters } from "@/lib/api/perimeters";
+import type { RecordingRemoteInput } from "@/lib/api/recording-remote";
 import type { SearchIndexConfig } from "@/lib/api/search-index";
 import type { SpeakerRuleInput } from "@/lib/api/speaker-rule";
 import { http } from "@/lib/axios/browser-client";
@@ -13,6 +14,7 @@ type CreatePayload = {
   sourceThird?: string;
   analyticId?: string;
   isRecordingEnabled: boolean;
+  recordingRemote?: RecordingRemoteInput;
 };
 
 type UpdatePayload = {
@@ -23,6 +25,7 @@ type UpdatePayload = {
   sourceThird?: string | null;
   analyticId?: string | null;
   isRecordingEnabled?: boolean;
+  recordingRemote?: RecordingRemoteInput | null;
   analyticParams?: AnalyticParams;
   perimeters?: Perimeters;
   searchIndex?: SearchIndexConfig | null;

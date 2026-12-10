@@ -1,5 +1,5 @@
 "use client";
-import { CctvIcon, CircleDotIcon, PowerIcon, Trash2Icon } from "lucide-react";
+import { CctvIcon, PowerIcon, Trash2Icon } from "lucide-react";
 import { useId, useState } from "react";
 import { Controller, type UseFormReturn, useWatch } from "react-hook-form";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -10,33 +10,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { mqttConfig } from "@/config/mqtt";
 import {
   analyticItems,
   useAnalyticDirectory,
 } from "@/features/analytic-catalog";
-import {
-  type EdgeRecording,
-  type ParamSpec,
-  useEdgeRecording,
-} from "@/features/edge-status";
+import type { ParamSpec } from "@/features/edge-status";
 import { LicenseHint, useLicense, withLicenseMark } from "@/features/license";
 import { OFF_SEARCH_INDEX } from "@/lib/api/search-index";
 import { AnalyticParamFields } from "./analytic-params";
+import { RecordingFields } from "./recording-fields";
 import { SearchIndexFields } from "./search-index-fields";
 import { SpeakerRuleFields } from "./speaker-rule-fields";
 import type { DetailDraft } from "../lib/detail-draft";
 import type { CameraDetail } from "../types";
-
-const recordingHint = (recording: EdgeRecording, isLive: boolean) => {
-  const base = "Record this camera on the edge server.";
-  if (!isLive) return base;
-  if (!recording.isAvailable)
-    return `${base} Recording is not available on this edge server.`;
-  return recording.retentionDays === null
-    ? base
-    : `${base} Kept for ${recording.retentionDays} ${recording.retentionDays === 1 ? "day" : "days"}.`;
-};
 
 export const CameraForm = ({
   detail,
@@ -62,7 +48,6 @@ export const CameraForm = ({
     formState: { errors },
   } = form;
   const analyticId = useWatch({ control, name: "analyticId" });
-  const recording = useEdgeRecording(detail.edgeServerId);
   const { data: license } = useLicense(detail.edgeServerId);
   return (
     <Card>
@@ -162,20 +147,7 @@ export const CameraForm = ({
                 />
               )}
             />
-            <Controller
-              control={control}
-              name="isRecordingEnabled"
-              render={({ field }) => (
-                <ToggleCard
-                  id={`${formId}-recording`}
-                  icon={<CircleDotIcon />}
-                  label="Recording"
-                  description={recordingHint(recording, mqttConfig !== null)}
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              )}
-            />
+            <RecordingFields detail={detail} form={form} />
             <SearchIndexFields detail={detail} form={form} specs={specs} />
             <SpeakerRuleFields detail={detail} form={form} specs={specs} />
           </div>

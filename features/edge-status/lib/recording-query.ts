@@ -3,6 +3,8 @@ import { sendEdgeCommand } from "./edge-status-store";
 import { recordingResultSchema } from "../schemas/edge-message";
 import type { RecordingRange, RecordingStream } from "../types";
 
+const QUERY_TIMEOUT_MS = 30_000;
+
 export type RecordingRanges = {
   segmentSeconds: number;
   ranges: RecordingRange[];
@@ -24,6 +26,7 @@ export const queryRecording = async (
       from: from.toISOString(),
       to: to.toISOString(),
     },
+    QUERY_TIMEOUT_MS,
   );
   const parsed = recordingResultSchema.safeParse(result.recording);
   if (!parsed.success)

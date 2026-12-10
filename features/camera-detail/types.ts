@@ -1,6 +1,7 @@
 import type { CameraRecord } from "@/features/cameras";
 import type { AnalyticParams } from "@/lib/api/analytic-params";
 import type { Perimeters } from "@/lib/api/perimeters";
+import type { RecordingRemote } from "@/lib/api/recording-remote";
 import type { SearchIndexConfig } from "@/lib/api/search-index";
 import type { SpeakerRule } from "@/lib/api/speaker-rule";
 import type { DeviceState } from "@/lib/device-state";
@@ -16,6 +17,7 @@ export type CameraDetail = {
   sourceSub: string | null;
   sourceThird: string | null;
   isRecordingEnabled: boolean;
+  recordingRemote: RecordingRemote | null | undefined;
   applyStatus: CameraRecord["applyStatus"];
   applyError: CameraRecord["applyError"];
   analyticId: string | null;

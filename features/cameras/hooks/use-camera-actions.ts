@@ -8,6 +8,7 @@ import {
   toCreatePayload,
   toUpdatePayload,
 } from "../lib/edit-camera";
+import { OFF_RECORDING, toRecordingPayload } from "../lib/edit-recording";
 import {
   createCamera,
   deleteCamera,
@@ -48,14 +49,30 @@ export const useCameraActions = () => {
   const toggle = useMutation({
     mutationFn: async ({ id, patch }: { id: string; patch: Flags }) => {
       const original = read().find((camera) => camera.id === id);
-      if (original) await updateCamera(original, patch);
+      if (!original) return;
+      await updateCamera(original, {
+        ...patch,
+        ...(patch.isRecordingEnabled !== undefined &&
+        original.recordingRemote !== undefined
+          ? toRecordingPayload(patch.isRecordingEnabled, OFF_RECORDING)
+          : {}),
+      });
     },
     onMutate: async ({ id, patch }) => {
       await queryClient.cancelQueries({ queryKey: CAMERAS_QUERY_KEY });
       const previous = queryClient.getQueryData<CameraData>(CAMERAS_QUERY_KEY);
       edit((all) =>
         all.map((camera) =>
-          camera.id === id ? { ...camera, ...patch } : camera,
+          camera.id === id
+            ? {
+                ...camera,
+                ...patch,
+                ...(patch.isRecordingEnabled !== undefined &&
+                camera.recordingRemote
+                  ? { recordingRemote: null }
+                  : {}),
+              }
+            : camera,
         ),
       );
       return { previous };

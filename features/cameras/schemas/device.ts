@@ -2,6 +2,7 @@ import { z } from "zod";
 import { analyticParamsSchema } from "@/lib/api/analytic-params";
 import { deviceSchema } from "@/lib/api/central-devices";
 import { perimetersSchema } from "@/lib/api/perimeters";
+import { recordingRemoteInputSchema } from "@/lib/api/recording-remote";
 import { searchIndexSchema } from "@/lib/api/search-index";
 import { speakerRuleInputSchema } from "@/lib/api/speaker-rule";
 
@@ -15,6 +16,7 @@ export const createDeviceInputSchema = z.object({
   sourceThird: z.string().optional(),
   analyticId: z.string().optional(),
   isRecordingEnabled: z.boolean().optional(),
+  recordingRemote: recordingRemoteInputSchema.optional(),
 });
 
 export const updateDeviceInputSchema = z.strictObject({
@@ -29,4 +31,5 @@ export const updateDeviceInputSchema = z.strictObject({
   searchIndex: searchIndexSchema.nullable().optional(),
   speakerRule: speakerRuleInputSchema.nullable().optional(),
   isRecordingEnabled: z.boolean().optional(),
+  recordingRemote: recordingRemoteInputSchema.nullable().optional(),
 });

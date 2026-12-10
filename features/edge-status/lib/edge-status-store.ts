@@ -330,6 +330,14 @@ const setRecordingStatus = (
             oldestAt: toTime(device.oldest_at),
             newestAt: toTime(device.newest_at),
             bytes: device.bytes ?? null,
+            remote: device.remote
+              ? {
+                  nvrId: device.remote.nvr_id,
+                  channelState: device.remote.channel_state,
+                  channel: device.remote.channel ?? null,
+                  reason: device.remote.reason ?? null,
+                }
+              : null,
           },
         ]),
       ),
@@ -559,6 +567,7 @@ export const sendEdgeCommand = async (
   topic: string,
   type: string,
   data: Record<string, unknown> = {},
+  timeoutMs = COMMAND_TIMEOUT_MS,
 ) => {
   await whenConnected();
   return new Promise<EdgeResultData>((resolve, reject) => {
@@ -571,7 +580,7 @@ export const sendEdgeCommand = async (
     const timer = window.setTimeout(() => {
       pending.delete(id);
       reject(new Error("The edge server did not answer."));
-    }, COMMAND_TIMEOUT_MS);
+    }, timeoutMs);
     pending.set(id, { resolve, reject, timer });
     client.publish(topic, JSON.stringify(message), { qos: 1 }, (error) => {
       if (!error) return;

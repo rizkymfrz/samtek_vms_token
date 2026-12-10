@@ -14,6 +14,7 @@ type Device = {
   sourceSub: string | null;
   sourceThird: string | null;
   isRecordingEnabled: boolean;
+  recordingRemote?: CameraDetail["recordingRemote"];
   applyStatus: CameraDetail["applyStatus"];
   applyError: CameraDetail["applyError"];
   analyticId: string | null;
@@ -43,6 +44,7 @@ const toDetail = (
   sourceSub: device.sourceSub,
   sourceThird: device.sourceThird,
   isRecordingEnabled: device.isRecordingEnabled,
+  recordingRemote: device.recordingRemote,
   applyStatus: device.applyStatus,
   applyError: device.applyError,
   analyticId: device.analyticId,

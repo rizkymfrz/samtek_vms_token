@@ -26,12 +26,14 @@ import {
   useAnalyticDirectory,
 } from "@/features/analytic-catalog";
 import { LicenseHint, useLicense, withLicenseMark } from "@/features/license";
+import { RecordingTarget } from "./recording-target";
 import {
   cameraDraftSchema,
   type Draft,
   emptyDraft,
   toDraft,
 } from "../lib/edit-camera";
+import { LOCAL_TARGET, OFF_RECORDING } from "../lib/edit-recording";
 import type { CameraRecord, ServerOption } from "../types";
 
 export type DialogTarget = "new" | CameraRecord | null;
@@ -59,6 +61,7 @@ const Form = ({
   const {
     register,
     control,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<Draft>({
@@ -67,10 +70,11 @@ const Form = ({
       ? toDraft(editing)
       : (initial ?? emptyDraft(servers)),
   });
-  const [serverId, analyticId] = useWatch({
+  const [serverId, analyticId, isRecordingOn, recording] = useWatch({
     control,
-    name: ["edgeServerId", "analyticId"],
+    name: ["edgeServerId", "analyticId", "isRecordingEnabled", "recording"],
   });
+  const canChoose = !editing || editing.recordingRemote !== undefined;
   const { data: license } = useLicense(serverId);
   const serverItems = servers.map((s) => ({ value: s.id, label: s.name }));
   return (
@@ -111,9 +115,11 @@ const Form = ({
                     label="Edge server"
                     items={serverItems}
                     value={field.value}
-                    onChange={(edgeServerId) =>
-                      !editing && field.onChange(edgeServerId)
-                    }
+                    onChange={(edgeServerId) => {
+                      if (editing) return;
+                      field.onChange(edgeServerId);
+                      setValue("recording", OFF_RECORDING);
+                    }}
                     className="w-full"
                   />
                 )}
@@ -199,6 +205,20 @@ const Form = ({
                 <FieldError>{errors.sourceThird.message}</FieldError>
               )}
             </Field>
+            {isRecordingOn && canChoose && (
+              <Controller
+                control={control}
+                name="recording"
+                render={({ field }) => (
+                  <RecordingTarget
+                    edgeServerId={serverId}
+                    value={field.value}
+                    error={errors.recording?.channel?.message}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            )}
             {error && <FieldError>{error}</FieldError>}
             {editing?.applyStatus === "rejected" && editing.applyError && (
               <FieldError>
@@ -233,7 +253,11 @@ const Form = ({
               id={`${formId}-recording`}
               icon={<CircleDotIcon />}
               label="Recording"
-              description="Record this camera on the edge server."
+              description={
+                canChoose && recording.destination !== LOCAL_TARGET
+                  ? "Record this camera on an NVR of this edge server."
+                  : "Record this camera on the edge server."
+              }
               checked={field.value}
               onCheckedChange={field.onChange}
             />

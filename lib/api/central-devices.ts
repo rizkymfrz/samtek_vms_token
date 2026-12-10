@@ -4,6 +4,7 @@ import { createCentralClient, failureMessage } from "./central-client";
 import { fetchAllPages } from "./central-pages";
 import type { CentralServer } from "./edge-registry";
 import { perimetersSchema } from "./perimeters";
+import { recordingRemoteSchema } from "./recording-remote";
 import { searchIndexSchema } from "./search-index";
 import { speakerRuleSchema } from "./speaker-rule";
 
@@ -25,6 +26,7 @@ export const deviceSchema = z.object({
   analyticParams: analyticParamsSchema.nullable().default(null),
   perimeters: perimetersSchema.nullable().default(null),
   isRecordingEnabled: z.boolean(),
+  recordingRemote: recordingRemoteSchema.nullable().optional(),
   searchIndex: searchIndexSchema.nullable().optional(),
   speakerRule: speakerRuleSchema.nullable().optional(),
   applyStatus: z.enum(["applied", "rejected"]).nullable().catch(null),

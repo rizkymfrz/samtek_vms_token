@@ -1,3 +1,4 @@
+import type { RecordingRemote } from "@/lib/api/recording-remote";
 import type { DeviceFault, DeviceState } from "@/lib/device-state";
 
 type ApplyError = {
@@ -16,6 +17,7 @@ export type CameraRecord = {
   sourceThird: string | null;
   analyticId: string | null;
   isRecordingEnabled: boolean;
+  recordingRemote?: RecordingRemote | null;
   applyStatus: "applied" | "rejected" | null;
   applyError: ApplyError | null;
   fault?: DeviceFault | null;

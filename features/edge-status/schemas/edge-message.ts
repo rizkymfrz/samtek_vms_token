@@ -145,6 +145,20 @@ export const recordingStatusSchema = z.object({
         oldest_at: z.iso.datetime().optional(),
         newest_at: z.iso.datetime().optional(),
         bytes: bytes.optional(),
+        remote: z
+          .object({
+            nvr_id: z.string(),
+            channel_state: z.enum([
+              "mapped",
+              "not_found",
+              "ambiguous",
+              "nvr_unavailable",
+            ]),
+            channel: z.number().int().optional(),
+            reason: z.string().optional(),
+          })
+          .optional()
+          .catch(undefined),
       }),
     ),
   }),
