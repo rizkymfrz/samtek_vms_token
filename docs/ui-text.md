@@ -570,8 +570,7 @@ recording` lewat sumber sesi (`device_id` atau `event_id`).
   nilai lain, jadi tombol `Slower` dan `Faster` tetap memakai daftar ini), stream selalu
   `Main stream` (pilihan `Stream quality` disembunyikan di camera detail, dan
   grid memutar kamera NVR dari `main` apa pun pilihannya), kotak deteksi tidak
-  diminta, dan export dinonaktifkan dengan tooltip `A recording on an NVR
-  cannot be exported yet.` (di grid, kamera NVR dikeluarkan dari export).
+  diminta. Export tetap aktif seperti kamera lain (Edge mengekspor rekaman NVR).
   Dialog hasil Object search memakai aturan kecepatan dan stream yang sama.
 - Judul alarm pada penanda timeline memakai label kanonik kind alarm
   (§6.3), dengan judul Edge sebagai cadangan.

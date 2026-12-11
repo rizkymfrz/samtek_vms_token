@@ -74,7 +74,9 @@ const ItemRow = ({
           />
           <span className="text-xs text-muted-foreground">
             Preparing the file…
-            {job ? ` About ${formatBytes(job.estimatedBytes)}.` : ""}
+            {job && job.estimatedBytes > 0
+              ? ` About ${formatBytes(job.estimatedBytes)}.`
+              : ""}
           </span>
         </>
       )}

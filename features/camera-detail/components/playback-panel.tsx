@@ -30,7 +30,6 @@ import {
   dayBounds,
   extendToNewest,
   nextRangeStart,
-  NVR_EXPORT_HINT,
   previousRangeStart,
   snapToRange,
   stepSpeed,
@@ -245,8 +244,7 @@ export const PlaybackPanel = ({
             day={applied}
             ranges={ranges}
             picker={picker}
-            isDisabled={!isOnline || isRemote}
-            unsupportedReason={isRemote ? NVR_EXPORT_HINT : undefined}
+            isDisabled={!isOnline}
           />
           {detail.hasSubStream && !isRemote && (
             <Pick

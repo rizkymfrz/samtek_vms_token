@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import { useAlertMarkers } from "@/features/alerts";
 import {
   dayBounds,
-  NVR_EXPORT_HINT,
   PlaybackTimeline,
   snapToRange,
 } from "@/features/camera-detail/playback";
@@ -109,10 +108,7 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
     visible.map((tile) => tile.name),
   );
   const hasOnline = visible.some((tile) => !isServerDown(tile.state));
-  const hasRemote = visible.some((tile) => tile.isRemoteRecording);
-  const exportable = visible.filter(
-    (tile) => !isServerDown(tile.state) && !tile.isRemoteRecording,
-  );
+  const exportable = visible.filter((tile) => !isServerDown(tile.state));
   return (
     <PageShell>
       <SidePanel>
@@ -296,11 +292,6 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
                 day={day}
                 ranges={ranges}
                 picker={picker}
-                unsupportedReason={
-                  hasRemote && exportable.length === 0
-                    ? NVR_EXPORT_HINT
-                    : undefined
-                }
               />
               <Pick
                 label="Alarm type"

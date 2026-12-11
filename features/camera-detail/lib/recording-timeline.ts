@@ -99,7 +99,6 @@ export const clipRange = (range: RecordingRange, window: TimeWindow) => {
   };
 };
 
-export const NVR_EXPORT_HINT = "A recording on an NVR cannot be exported yet.";
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 8];
 
 export const stepSpeed = (speed: number, direction: 1 | -1) => {
