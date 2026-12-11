@@ -117,17 +117,10 @@ export const WebrtcPlayer = ({
       setIsFrozen(false);
       return;
     }
-    const before = video.srcObject;
-    const onResumed = () => {
-      if (isRemote && video.srcObject === before) {
-        handle = video.requestVideoFrameCallback(onResumed);
-        return;
-      }
-      setIsFrozen(false);
-    };
-    let handle = video.requestVideoFrameCallback(onResumed);
+    const onResumed = () => setIsFrozen(false);
+    const handle = video.requestVideoFrameCallback(onResumed);
     return () => video.cancelVideoFrameCallback(handle);
-  }, [isPaused, isRemote, videoRef]);
+  }, [isPaused, videoRef]);
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.muted =

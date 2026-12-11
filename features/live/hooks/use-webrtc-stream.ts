@@ -12,6 +12,7 @@ const RETRY_FIRST_MS = 1000;
 const RETRY_MS = 2000;
 const SEAMLESS_RETRY_MS = 500;
 const WATCH_MS = 500;
+const REMOTE_RESUME_GRACE_MS = 1500;
 const FRAME_TIME_LIMIT = 4000;
 
 export const isFrameTimeSupported = () =>
@@ -78,6 +79,7 @@ export const useWebrtcStream = (
     let isLost = false;
     let lastMove = performance.now();
     let hasFrame = false;
+    let graceMs: number | null = null;
     let timer: Worker | null = null;
     const close = () => {
       timer?.terminate();
@@ -101,9 +103,10 @@ export const useWebrtcStream = (
     };
     const resume = () => {
       if (abort.signal.aborted) return;
-      if (!isRemote && session?.connectionState === "connected" && !isLost) {
+      if (session?.connectionState === "connected" && !isLost) {
         lastMove = performance.now();
         hasFrame = false;
+        graceMs = isRemote ? REMOTE_RESUME_GRACE_MS : null;
         return;
       }
       clearTimeout(retryTimer);
@@ -124,16 +127,18 @@ export const useWebrtcStream = (
             decoded = report.framesDecoded;
             lastMove = performance.now();
             hasFrame = true;
+            graceMs = null;
             attempt = 0;
             setStatus("playing");
           }
           const idle = performance.now() - lastMove;
-          if (idle > (hasFrame ? stallMs : firstFrameMs)) retry();
+          if (idle > (graceMs ?? (hasFrame ? stallMs : firstFrameMs))) retry();
         });
       }, WATCH_MS);
     };
     const connect = async () => {
       close();
+      graceMs = null;
       if (isPausedRef.current) {
         isLost = true;
         return;
