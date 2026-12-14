@@ -93,8 +93,8 @@ const Leaf = ({ node }: { node: DeviceTreeNode }) => {
     >
       <Icon className="size-4 shrink-0 text-muted-foreground" />
       <NodeButton node={node} />
-      {node.actions}
       {node.badge}
+      {node.actions}
       {node.state && <StatusDot status={deviceDot(node.state)} />}
       {isArmed && (
         <div
@@ -124,8 +124,8 @@ const Branch = ({ node }: { node: DeviceTreeNode }) => {
         </CollapsibleTrigger>
         <Icon className="size-4 shrink-0 text-muted-foreground" />
         <NodeButton node={node} isTitle />
-        {node.actions}
         {node.badge}
+        {node.actions}
         {node.state && <StatusDot status={deviceDot(node.state)} />}
       </div>
       <CollapsibleContent>

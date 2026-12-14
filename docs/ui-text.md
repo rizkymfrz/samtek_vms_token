@@ -206,6 +206,11 @@ use on another camera`): alasan ada di accessible description
 Catatan: `DeviceTree` (shared) membuat teks sendiri: `Search {noun}...`,
 `No {noun} found`, `No {noun}`, `Try a different search.`
 
+Urutan elemen pada baris `DeviceTree` (kamera dan server), dari kiri ke
+kanan: ikon, nama dan subtitle, badge jumlah event (`badge`, hanya jika > 0),
+aksi tambah/hapus (`actions`), lalu titik status. Badge jumlah event saat ini
+hanya diisi oleh floorplan.
+
 ## 3. Glossary
 
 Kolom: **Canonical** = istilah resmi. **Definition** = makna yang
