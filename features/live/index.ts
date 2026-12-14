@@ -11,8 +11,8 @@ export { DragPreview } from "./components/drag-preview";
 export { Thumbnail } from "./components/thumbnail";
 export { useThumbnail } from "./hooks/use-thumbnail";
 export { CameraTreePanel } from "./components/device-panel";
-export { FullscreenToggle } from "./components/fullscreen-toggle";
-export { useFullscreen } from "./hooks/use-fullscreen";
+export { FullscreenToggle } from "@/components/shared/fullscreen-toggle";
+export { useFullscreen } from "@/hooks/use-fullscreen";
 export { useLiveTiles } from "./hooks/use-live-tiles";
 export { resolveQuality } from "./lib/stream-quality";
 

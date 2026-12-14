@@ -7,10 +7,13 @@ import {
   SkipBackIcon,
   SkipForwardIcon,
 } from "lucide-react";
+import { useRef } from "react";
+import { FullscreenToggle } from "@/components/shared/fullscreen-toggle";
 import { Button } from "@/components/ui/button";
 import { stepSpeed } from "@/features/camera-detail/lib/recording-timeline";
 import { PlaybackBoxLayer, usePlaybackBoxes } from "@/features/edge-status";
 import { WebrtcPlayer } from "@/features/live";
+import { useFullscreen } from "@/hooks/use-fullscreen";
 import { useClipSession } from "../hooks/use-clip-session";
 import type { AlertClip } from "../types";
 
@@ -46,11 +49,16 @@ export const AlertClipPlayer = ({
   const isPaused = session?.state === "paused";
   const isEnded = session?.state === "ended";
   const canControl = !!session && !isEnded && !isBusy;
+  const root = useRef<HTMLDivElement>(null);
+  const { isFullscreen, toggle } = useFullscreen(root);
   const duration = clip.durationMs;
   const shown = Math.min(elapsed ?? 0, duration ?? Infinity);
   return (
-    <div className="flex flex-col gap-4">
-      <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden border bg-sidebar text-xs text-muted-foreground">
+    <div
+      ref={root}
+      className="flex flex-col gap-4 [&:fullscreen]:bg-background [&:fullscreen]:p-4"
+    >
+      <div className="relative flex aspect-video w-full [:fullscreen_&]:aspect-auto [:fullscreen_&]:min-h-0 [:fullscreen_&]:flex-1 items-center justify-center overflow-hidden border bg-sidebar text-xs text-muted-foreground">
         {error ? (
           <span role="alert" className="px-4 text-center">
             {error}
@@ -70,6 +78,9 @@ export const AlertClipPlayer = ({
               onFrameTime={boxes.onFrameTime}
             />
             <PlaybackBoxLayer objects={boxes.objects} analyticId={analyticId} />
+            <div className="absolute top-2 right-2">
+              <FullscreenToggle isFullscreen={isFullscreen} onToggle={toggle} />
+            </div>
           </>
         ) : (
           <span>Loading alarm clip…</span>

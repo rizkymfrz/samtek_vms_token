@@ -14,6 +14,7 @@ import {
   DetailLabel,
   DetailRow,
 } from "@/components/shared/detail-fields";
+import { FullscreenPhoto } from "@/components/shared/fullscreen-photo";
 import { RiskBadge } from "@/components/shared/risk-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -65,11 +66,16 @@ export const AlertDetailDialog = ({
                     </TabsTrigger>
                   </TabsList>
                   <TabsContent value="image">
-                    <AlertImage
-                      path={alert.imagePath}
+                    <FullscreenPhoto
                       src={alert.imageUrl}
-                      className="w-full"
-                    />
+                      alt={`Snapshot ${alert.imagePath}`}
+                    >
+                      <AlertImage
+                        path={alert.imagePath}
+                        src={alert.imageUrl}
+                        className="w-full"
+                      />
+                    </FullscreenPhoto>
                     {alert.plateUrl && (
                       <AlertPlate key={alert.id} src={alert.plateUrl} />
                     )}
