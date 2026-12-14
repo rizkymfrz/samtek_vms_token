@@ -1,5 +1,6 @@
 "use client";
 import { PlusIcon, Trash2Icon, Volume2Icon } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -26,6 +27,15 @@ export const SpeakersView = ({ data }: { data: SpeakersData }) => {
   const { save, remove, test, saveError, removeError, testError } =
     useSpeakerActions();
   const [dialog, setDialog] = useState<DialogTarget>(null);
+  const linkedId = useSearchParams().get("id");
+  const [syncedId, setSyncedId] = useState<string | null>(null);
+  if (linkedId !== syncedId) {
+    setSyncedId(linkedId);
+    const linked = speakers.find(
+      (speaker) => `${speaker.edgeServerId}-${speaker.id}` === linkedId,
+    );
+    if (linked) setDialog(linked);
+  }
   const [pendingDelete, setPendingDelete] = useState<SpeakerRecord | null>(
     null,
   );

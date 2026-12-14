@@ -2,13 +2,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import type { NavChildren } from "@/config/navigation";
-import { LIVE_STALE_TIME_MS } from "@/config/query";
+import { LIVE_STALE_TIME_MS, QUERY_KEYS } from "@/config/query";
 import { CAMERAS_QUERY_KEY } from "@/features/cameras/hooks/use-cameras";
 import { fetchCameras } from "@/features/cameras/services/fetch-cameras";
 import { FLOORPLAN_QUERY_KEY } from "@/features/floorplan/hooks/use-floorplan";
 import { fetchFloorplan } from "@/features/floorplan/services/floorplan-api";
+import { fetchNvrs } from "@/features/nvrs/services/fetch-nvrs";
 import { SERVERS_QUERY_KEY } from "@/features/servers/hooks/use-servers";
 import { fetchServers } from "@/features/servers/services/fetch-servers";
+import { fetchSpeakers } from "@/features/speakers/services/fetch-speakers";
 
 const subscribe = () => () => {};
 
@@ -35,6 +37,16 @@ export const useNavChildren = () => {
     queryFn: fetchFloorplan,
     staleTime: LIVE_STALE_TIME_MS,
   });
+  const speakers = useQuery({
+    queryKey: QUERY_KEYS.speakers,
+    queryFn: fetchSpeakers,
+    staleTime: LIVE_STALE_TIME_MS,
+  });
+  const nvrs = useQuery({
+    queryKey: QUERY_KEYS.nvrs,
+    queryFn: fetchNvrs,
+    staleTime: LIVE_STALE_TIME_MS,
+  });
   return {
     servers: (hydrated ? (servers.data?.servers ?? []) : []).map(
       ({ id, name }) => ({
@@ -48,6 +60,20 @@ export const useNavChildren = () => {
         id,
         title: name,
         href: `/cameras/${id}`,
+      }),
+    ),
+    speakers: (hydrated ? (speakers.data?.speakers ?? []) : []).map(
+      ({ id, edgeServerId, name }) => ({
+        id: `${edgeServerId}-${id}`,
+        title: name,
+        href: `/speakers?id=${edgeServerId}-${id}`,
+      }),
+    ),
+    nvrs: (hydrated ? (nvrs.data?.nvrs ?? []) : []).map(
+      ({ id, edgeServerId, name }) => ({
+        id: `${edgeServerId}-${id}`,
+        title: name,
+        href: `/nvrs?id=${edgeServerId}-${id}`,
       }),
     ),
     floorplan: (hydrated ? (floorplan.data?.plans ?? []) : []).map(

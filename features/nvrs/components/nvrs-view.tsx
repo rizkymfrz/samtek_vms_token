@@ -1,5 +1,6 @@
 "use client";
 import { HardDriveIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { SidePanel } from "@/components/layout/side-panel";
@@ -34,6 +35,15 @@ export const NvrsView = ({ data }: { data: NvrsData }) => {
   const [page, setPage] = useState(0);
   const { save, remove, saveError, removeError } = useNvrActions();
   const [dialog, setDialog] = useState<DialogTarget>(null);
+  const linkedId = useSearchParams().get("id");
+  const [syncedId, setSyncedId] = useState<string | null>(null);
+  if (linkedId !== syncedId) {
+    setSyncedId(linkedId);
+    const linked = nvrs.find(
+      (nvr) => `${nvr.edgeServerId}-${nvr.id}` === linkedId,
+    );
+    if (linked) setDialog(linked);
+  }
   const [pendingDelete, setPendingDelete] = useState<NvrRecord | null>(null);
   useFailureToast("Failed to delete the NVR", [removeError]);
   const matches = useMemo(() => filterNvrs(nvrs, filters), [nvrs, filters]);
