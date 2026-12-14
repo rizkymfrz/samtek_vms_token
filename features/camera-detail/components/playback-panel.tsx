@@ -18,6 +18,7 @@ import { useAlertMarkers } from "@/features/alerts";
 import {
   PlaybackBoxLayer,
   type PlaybackSession,
+  type RecordingStream,
   usePlaybackBoxes,
   useRecordingDevice,
 } from "@/features/edge-status";
@@ -26,6 +27,11 @@ import { ExportButton, useExportSelection } from "@/features/recording-export";
 import { PlaybackTimeline } from "./playback-timeline";
 import { usePlaybackSession } from "../hooks/use-playback-session";
 import { useRecordingRanges } from "../hooks/use-recording-ranges";
+import {
+  chooseStream,
+  playbackStreamItems,
+  playbackStreamsOf,
+} from "../lib/playback-streams";
 import {
   dayBounds,
   extendToNewest,
@@ -83,11 +89,6 @@ const PlaybackScreen = ({
   );
 };
 
-const STREAM_ITEMS = [
-  { value: "sub", label: "Sub stream" },
-  { value: "main", label: "Main stream" },
-];
-
 export const PlaybackPanel = ({
   detail,
   isOnline,
@@ -100,9 +101,10 @@ export const PlaybackPanel = ({
   const [selected, setSelected] = useState<Date | undefined>(applied);
   const canApply = selected !== undefined && !isSameDay(selected, applied);
   const device = useRecordingDevice(detail.edgeServerId, detail.id);
-  const [preferred, setPreferred] = useState<"sub" | "main">("sub");
+  const [preferred, setPreferred] = useState<RecordingStream>("sub");
   const isRemote = detail.recordingRemote != null;
-  const stream = detail.hasSubStream && !isRemote ? preferred : "main";
+  const streams = playbackStreamsOf(detail);
+  const stream = chooseStream(preferred, streams);
   const query = useRecordingRanges(
     detail.edgeServerId,
     detail.id,
@@ -246,15 +248,15 @@ export const PlaybackPanel = ({
             picker={picker}
             isDisabled={!isOnline}
           />
-          {detail.hasSubStream && !isRemote && (
+          {streams.length > 1 && (
             <Pick
               label="Stream quality"
               icon={SignalIcon}
-              items={STREAM_ITEMS}
+              items={playbackStreamItems(streams)}
               value={stream}
               onChange={(next) => {
                 void playback.stop();
-                setPreferred(next as "sub" | "main");
+                setPreferred(next as RecordingStream);
               }}
             />
           )}

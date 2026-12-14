@@ -567,9 +567,11 @@ Catatan kode:
 recording` lewat sumber sesi (`device_id` atau `event_id`).
 - Kamera yang merekam ke NVR (`recordingRemote`, §3.21) tetap diputar lewat
   sesi playback yang sama, dengan batas dari Edge: kecepatan `0.25x`, `0.5x`, `1x`, `2x`, `4x`, `8x` (kelipatan dua; Edge menolak
-  nilai lain, jadi tombol `Slower` dan `Faster` tetap memakai daftar ini), stream selalu
-  `Main stream` (pilihan `Stream quality` disembunyikan di camera detail, dan
-  grid memutar kamera NVR dari `main` apa pun pilihannya), kotak deteksi tidak
+  nilai lain, jadi tombol `Slower` dan `Faster` tetap memakai daftar ini), stream
+  mengikuti pilihan `Stream quality` di camera detail (`Sub stream`,
+  `Main stream`, `Third stream`, sebanyak sumber yang diset kamera; Edge
+  memetakan ketiganya ke stream NVR, terukur pada satu NVR Uniview), sedangkan
+  grid memutar kamera NVR dari `main` apa pun pilihannya, kotak deteksi tidak
   diminta. Export tetap aktif seperti kamera lain (Edge mengekspor rekaman NVR).
   Dialog hasil Object search memakai aturan kecepatan dan stream yang sama.
 - Judul alarm pada penanda timeline memakai label kanonik kind alarm
