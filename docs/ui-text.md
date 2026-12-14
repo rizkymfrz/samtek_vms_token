@@ -570,10 +570,12 @@ recording` lewat sumber sesi (`device_id` atau `event_id`).
   nilai lain, jadi tombol `Slower` dan `Faster` tetap memakai daftar ini), stream
   mengikuti pilihan `Stream quality` di camera detail (`Sub stream`,
   `Main stream`, `Third stream`, sebanyak sumber yang diset kamera; Edge
-  memetakan ketiganya ke stream NVR, terukur pada satu NVR Uniview), sedangkan
-  grid memutar kamera NVR dari `main` apa pun pilihannya, kotak deteksi tidak
-  diminta. Export tetap aktif seperti kamera lain (Edge mengekspor rekaman NVR).
-  Dialog hasil Object search memakai aturan kecepatan dan stream yang sama.
+  memetakan ketiganya ke stream NVR, terukur pada satu NVR Uniview), dan grid
+  playback memutar kamera NVR dari `Sub stream` atau `Main stream` sesuai
+  pilihan `Stream quality` global seperti kamera lain (kamera tanpa sub jatuh
+  ke `main`), kotak deteksi tidak diminta. Export tetap aktif seperti kamera lain (Edge mengekspor rekaman NVR).
+  Dialog hasil Object search memakai aturan kecepatan yang sama, tetapi
+  masih memutar kamera NVR dari `main`.
 - Judul alarm pada penanda timeline memakai label kanonik kind alarm
   (§6.3), dengan judul Edge sebagai cadangan.
 - Pesan error sesi playback berasal dari dua sumber: teks kode

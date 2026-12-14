@@ -64,9 +64,7 @@ const QUALITY_ITEMS = [
 ];
 
 const streamOf = (quality: StreamQuality) => (tile: Tile) =>
-  tile.isRemoteRecording || resolveQuality(undefined, quality, tile) === "main"
-    ? "main"
-    : "sub";
+  resolveQuality(undefined, quality, tile) === "main" ? "main" : "sub";
 
 export const PlaybackView = ({ data }: { data: LiveData }) => {
   const { data: live } = useLive(data);
