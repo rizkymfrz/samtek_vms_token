@@ -17,10 +17,12 @@ const DialogTrigger = ({ ...props }: DialogPrimitive.Trigger.Props) => {
 
 const DialogPortal = ({ ...props }: DialogPrimitive.Portal.Props) => {
   const fullscreenElement = useFullscreenElement();
+  const isInsideDialog =
+    fullscreenElement?.closest('[data-slot="dialog-content"]') != null;
   return (
     <DialogPrimitive.Portal
       data-slot="dialog-portal"
-      container={fullscreenElement ?? undefined}
+      container={isInsideDialog ? undefined : (fullscreenElement ?? undefined)}
       {...props}
     />
   );
