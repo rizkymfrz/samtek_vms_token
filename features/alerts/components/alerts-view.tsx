@@ -3,6 +3,7 @@ import {
   BellIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  DownloadIcon,
   Grid3x3Icon,
   LayoutGridIcon,
 } from "lucide-react";
@@ -22,8 +23,10 @@ import { useFailureToast } from "@/hooks/use-failure-toast";
 import { AlertDetailDialog } from "./alert-detail-dialog";
 import { AlertsTable } from "./alerts-table";
 import { AlertTile } from "./alert-tile";
+import { ExportDialog } from "./export-dialog";
 import { FilterPanel } from "./filter-panel";
 import {
+  alertWindow,
   countByCamera,
   DEFAULT_FILTERS,
   filterAlerts,
@@ -75,6 +78,7 @@ export const AlertsView = ({
   const [grid, setGrid] = useState(DEFAULT_GRID);
   const [page, setPage] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const [rows, columns] = grid.split("x").map(Number);
   const pageSize = view === "grid" ? rows * columns : LIST_PAGE_SIZE;
   const matches = useMemo(
@@ -116,6 +120,16 @@ export const AlertsView = ({
                 ? "0 alarms"
                 : `${page * pageSize + 1}–${Math.min((page + 1) * pageSize, matches.length)} of ${matches.length}`}
           </span>
+          <Button
+            variant="secondary"
+            size="icon"
+            aria-label="Export alarms"
+            title="Export alarms"
+            disabled={isLoading || matches.length === 0}
+            onClick={() => setIsExportOpen(true)}
+          >
+            <DownloadIcon />
+          </Button>
           <Button
             variant="secondary"
             size="icon"
@@ -195,6 +209,20 @@ export const AlertsView = ({
         )}
       </div>
       <AlertDetailDialog alert={open} onClose={() => setOpenId(null)} />
+      {isExportOpen && (
+        <ExportDialog
+          open
+          onOpenChange={setIsExportOpen}
+          count={matches.length}
+          query={{
+            ...alertWindow(filters, data.now),
+            risk: filters.risk,
+            title: filters.title,
+            camera: filters.camera,
+            query: filters.query,
+          }}
+        />
+      )}
     </PageShell>
   );
 };

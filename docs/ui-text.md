@@ -603,6 +603,7 @@ Menu dan page title: `Alarms` (rute tetap `/alerts`).
 | Perimeter          | Area atau garis yang dilanggar (`name (shape)`). `None` bila tidak ada.                               | Field dialog detail.                | Zone                                           | `Perimeter`                             |
 | Object             | Jenis objek yang terdeteksi.                                                                          | Kolom dan field.                    | Class, label                                   | `Object`                                |
 | Event ID           | Id event dari Edge (`edgeId:event_id`).                                                               | Field dengan tombol salin.          | Alarm ID                                       | `Event ID`, `Copy event ID`             |
+| Export alarms      | Mengunduh alarm yang cocok dengan filter sebagai berkas Excel atau PDF lewat `/api/alerts/export`, tanpa batas jumlah alarm. Excel berisi satu sheet `Alarms`: blok header di atas (logo dan judul `SAMTEK`, `Note` bila diisi, dan kalimat ringkasan yang diakhiri waktu pembuatan), lalu tabel dengan semua kolom, termasuk kolom gambar `Snapshot` dan `Plate image` (hanya bila ada gambar yang berhasil dimuat; tanpa gambar, kolom dan tinggi baris khusus gambar tidak dibuat) dan, bila ada alarm plat, `Plate number`, serta `Details` (tanpa `Plate number`, yang sudah punya kolom sendiri). `Description` dikosongkan bila sama dengan `Alarm type`. Properti dokumen berjudul `SAMTEK alarm report` dengan pembuat `SAMTEK`. Halaman cetak: A4 landscape, muat satu halaman lebar, header tabel berulang di tiap halaman, dan footer `SAMTEK` dengan nomor halaman. Logo dan gambar hanya ada sampai 3.000 alarm; lebih dari itu Excel dibuat tanpa gambar karena penulis streaming ExcelJS tidak mendukung gambar. `Note` di dialog berlaku untuk Excel dan PDF. PDF berjudul `SAMTEK`, diawali catatan pengantar (`Note`, boleh diubah atau dikosongkan di dialog) dan ringkasan otomatis, lalu empat kartu statistik netral (`Alarms`, `High risk`, `Medium risk`, `Peak hour`), grafik `Alarms over time`, `Top alarm types`, `Top cameras`, dan satu kartu per alarm dengan semua detail; tiap 500 alarm menjadi satu berkas PDF, dan bila lebih dari satu berkas, semuanya dibungkus dalam satu zip. Setiap kartu PDF selalu membawa snapshot dan, bila ada, crop plat. | Tombol ikon, dialog, dan toast gagal. | Export alerts, Download report                 | `Export alarms`, `Failed to export alarms` |
 
 Catatan:
 
@@ -616,6 +617,14 @@ Catatan:
 - Rincian tambahan pada dialog (`Details`) diberi label dari kunci
   Edge lewat `titleCase()` (huruf pertama kapital, garis bawah
   menjadi spasi). Kuncinya bebas dari Edge, jadi tidak ada peta label.
+- Nilai angka pada `Details` (dialog, PDF, dan Excel memakai satu sumber,
+  `features/alerts/lib/format-detail.ts`): desimal di antara 0 dan 1, atau
+  kunci bernama `confidence`, `score`, `similarity`, `probability`, atau
+  `ratio` bernilai 0 sampai 1, tampil sebagai persen dengan satu desimal
+  (`0.9993` menjadi `99.9%`). Desimal lain dibulatkan ke dua desimal, dan
+  bilangan bulat tidak berubah. Nilai desimal yang bukan rasio dan kebetulan
+  di bawah 1 (misalnya `0.5` detik) ikut menjadi persen, karena Edge tidak
+  mengirim satuan.
 - Judul alarm di filter `Type`, kolom, dan dialog memakai label
   kanonik kind alarm (§6.3), dengan judul Edge sebagai cadangan.
 - Waktu relatif (notifikasi): `now`, `{n}m ago`, `{n}h ago`,

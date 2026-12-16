@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   allowedDevOrigins: ["192.168.1.80"],
+  serverExternalPackages: ["exceljs", "pdfmake"],
+  outputFileTracingIncludes: {
+    "/api/alerts/export": [
+      "./node_modules/@fontsource/inter/files/inter-latin-400-normal.woff",
+      "./node_modules/@fontsource/inter/files/inter-latin-600-normal.woff",
+      "./public/logo.svg",
+    ],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

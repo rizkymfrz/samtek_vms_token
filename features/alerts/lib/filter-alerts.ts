@@ -90,26 +90,36 @@ export const alertWindow = (filters: Filters, now: number) => {
   return { since: now - hours * HOUR_MS, until: null };
 };
 
-export const filterAlerts = (
+type AlertMatch = Pick<Filters, "query" | "risk" | "title" | "camera"> & {
+  since: number;
+  until: number | null;
+};
+
+export const matchAlerts = (
   rows: AlertRow[],
-  filters: Filters,
-  now: number,
+  match: AlertMatch,
 ): AlertRow[] => {
-  const { since, until } = alertWindow(filters, now);
-  const needle = filters.query.trim().toLowerCase();
+  const needle = match.query.trim().toLowerCase();
   return rows.filter(
     (row) =>
-      row.at >= since &&
-      (until === null || row.at < until) &&
-      (filters.risk === ALL || row.risk === filters.risk) &&
-      (filters.title === ALL || row.title === filters.title) &&
-      (filters.camera === ALL || row.camera === filters.camera) &&
+      row.at >= match.since &&
+      (match.until === null || row.at < match.until) &&
+      (match.risk === ALL || row.risk === match.risk) &&
+      (match.title === ALL || row.title === match.title) &&
+      (match.camera === ALL || row.camera === match.camera) &&
       (!needle ||
         `${row.title} ${row.description} ${row.camera} ${row.id} ${row.object}`
           .toLowerCase()
           .includes(needle)),
   );
 };
+
+export const filterAlerts = (
+  rows: AlertRow[],
+  filters: Filters,
+  now: number,
+): AlertRow[] =>
+  matchAlerts(rows, { ...filters, ...alertWindow(filters, now) });
 
 export const countByCamera = (
   rows: AlertRow[],

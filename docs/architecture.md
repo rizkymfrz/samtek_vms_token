@@ -121,7 +121,7 @@ Rules:
 - Pengecualian yang diterima: route handler di `app/api/auth/`,
   `app/api/alerts/`, `app/api/cameras/`, `app/api/edge-servers/` (termasuk `notification-routes/` untuk route `server` dan `device`, dan `alarm-notifications/`),
   `app/api/servers/`, `app/api/live/`, `app/api/layouts/`,
-  `app/api/map/`, `app/api/endpoints/`, `app/api/users/`, `app/api/speakers/`, `app/api/nvrs/`, `app/api/roles/`, `app/api/permissions/`, `app/api/tickets/`, `app/api/ticket-link/`, `app/api/analytics/`, `app/api/faces/`, `app/api/recognitions/`, `app/api/contacts/`, `app/api/email-templates/` (termasuk `preview/` dan `default/`), `app/api/notification-routes/` (route `group` dan `global`), `app/api/recording-exports/` (unduh rekaman per rentang; berkas MP4 diteruskan sebagai stream dari Edge, dan `zip/` menyusun hingga 9 rekaman jadi satu zip dengan `fflate`, tanpa kompresi dan paling besar sekitar 4 GB karena `fflate` belum menulis Zip64), dan `app/api/stats/` dipakai sebagai lapisan tipis
+  `app/api/map/`, `app/api/endpoints/`, `app/api/users/`, `app/api/speakers/`, `app/api/nvrs/`, `app/api/roles/`, `app/api/permissions/`, `app/api/tickets/`, `app/api/ticket-link/`, `app/api/analytics/`, `app/api/faces/`, `app/api/recognitions/`, `app/api/contacts/`, `app/api/email-templates/` (termasuk `preview/` dan `default/`), `app/api/notification-routes/` (route `group` dan `global`), `app/api/recording-exports/` (unduh rekaman per rentang; berkas MP4 diteruskan sebagai stream dari Edge, dan `zip/` menyusun hingga 9 rekaman jadi satu zip dengan `fflate`, tanpa kompresi dan paling besar sekitar 4 GB karena `fflate` belum menulis Zip64), dan `app/api/alerts/export/` (unduh alarm sebagai Excel atau PDF; route hanya memvalidasi query, memanggil `features/alerts/services/create-alerts-export.ts`, dan mengalirkan hasilnya, serta membungkus beberapa PDF jadi satu zip dengan `fflate` bila alarm lebih dari 500; data alarm berasal dari Edge, bukan API central, jadi file disusun di BFF), dan `app/api/stats/` dipakai sebagai lapisan tipis
   (BFF) di depan API central dan Edge.
   Alasannya: token disimpan di cookie `httpOnly` sehingga tidak dapat
   dibaca JavaScript browser, dan API central tidak mengaktifkan CORS.
@@ -303,6 +303,12 @@ Rules:
 - Pisahkan konfigurasi dari business logic.
 - Jangan menyimpan nilai yang sebenarnya dapat diturunkan dari data
   lain.
+- `config/export-theme.ts` dihasilkan dari token `app/globals.css` (tema
+  terang) oleh `npm run export-theme`, untuk PDF dan Excel yang tidak bisa
+  membaca CSS. Ini pengecualian yang disengaja dari aturan "jangan menyimpan
+  nilai yang dapat diturunkan": build standalone tidak membawa `globals.css`,
+  jadi nilainya disimpan sebagai hasil generate. Jangan diedit tangan. `npm run check:export-theme` gagal bila
+  berkas itu tertinggal dari `globals.css`.
 
 ### 3.10 `types/`
 
