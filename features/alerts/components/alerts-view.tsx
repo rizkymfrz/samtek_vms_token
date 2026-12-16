@@ -123,16 +123,6 @@ export const AlertsView = ({
           <Button
             variant="secondary"
             size="icon"
-            aria-label="Export alarms"
-            title="Export alarms"
-            disabled={isLoading || matches.length === 0}
-            onClick={() => setIsExportOpen(true)}
-          >
-            <DownloadIcon />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon"
             aria-label="Previous page"
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
@@ -170,6 +160,13 @@ export const AlertsView = ({
               }}
             />
           )}
+          <Button
+            disabled={isLoading || matches.length === 0}
+            onClick={() => setIsExportOpen(true)}
+          >
+            <DownloadIcon />
+            Export alarms
+          </Button>
         </div>
         {matches.length === 0 ? (
           <EmptyState
