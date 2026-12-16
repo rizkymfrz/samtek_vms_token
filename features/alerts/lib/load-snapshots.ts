@@ -1,11 +1,17 @@
-import sharp from "sharp";
+import sharp, { type JpegOptions } from "sharp";
 import type { EdgeTarget } from "@/lib/api/edge-client";
 import type { AlertRow } from "../types";
 
 const CONCURRENCY = 8;
-const QUALITY = 70;
-const SCENE_SIZE = { width: 240, height: 135 };
-const PLATE_SIZE = { width: 240, height: 72 };
+const SCENE_SIZE = { width: 480, height: 270 };
+const PLATE_SIZE = { width: 480, height: 144 };
+const SCENE_JPEG = { quality: 82, mozjpeg: true } as const;
+
+const PLATE_JPEG = {
+  quality: 85,
+  mozjpeg: true,
+  chromaSubsampling: "4:4:4",
+} as const;
 
 export type Snapshot = { scene?: string; plate?: string };
 type LoadImage = (edge: EdgeTarget, path: string) => Promise<ArrayBuffer>;
@@ -13,10 +19,11 @@ type LoadImage = (edge: EdgeTarget, path: string) => Promise<ArrayBuffer>;
 const thumbnail = async (
   image: ArrayBuffer,
   size: { width: number; height: number },
+  options: JpegOptions,
 ) => {
   const jpeg = await sharp(Buffer.from(image))
-    .resize({ ...size, fit: "inside" })
-    .jpeg({ quality: QUALITY })
+    .resize({ ...size, fit: "inside", withoutEnlargement: true })
+    .jpeg(options)
     .toBuffer();
   return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
 };
@@ -42,10 +49,10 @@ export const loadSnapshots = async (
           edge,
           `/v1/alarms/${eventId}/${part === "scene" ? "image" : "plate"}`,
         );
-        const data = await thumbnail(
-          image,
-          part === "scene" ? SCENE_SIZE : PLATE_SIZE,
-        );
+        const data =
+          part === "scene"
+            ? await thumbnail(image, SCENE_SIZE, SCENE_JPEG)
+            : await thumbnail(image, PLATE_SIZE, PLATE_JPEG);
         snapshots.set(row.id, { ...snapshots.get(row.id), [part]: data });
       } catch (error) {
         console.error(`[alerts export ${part}]`, row.id, error);
