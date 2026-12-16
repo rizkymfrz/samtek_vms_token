@@ -1,6 +1,7 @@
 import { alarmKindLabel } from "@/config/display-labels";
 import type { EdgeAlarmMessage, EdgeClipMessage } from "@/features/edge-status";
 import { formatDate, formatTime, titleCase } from "./format-alert";
+import { formatDetailValue } from "./format-detail";
 import type { EdgeAlarm } from "../schemas/edge-alarm";
 import type { AlertClip, AlertRow } from "../types";
 
@@ -83,7 +84,7 @@ export const toRow = (
       : null,
     details: Object.entries(alarm.detail).map(([key, value]) => ({
       label: titleCase(key),
-      value: Array.isArray(value) ? value.join(", ") : String(value),
+      value: formatDetailValue(key, value),
     })),
   };
 };
