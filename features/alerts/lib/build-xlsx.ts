@@ -205,7 +205,9 @@ const writeHeaderBlock = async (
   writeTextRow(
     sheet,
     columnCount,
-    `${summaryText(report.stats, report.since, report.until)} Generated ${formatDateTime(generatedAt)}.`,
+    report.until === null
+      ? summaryText(report.since, report.until, generatedAt)
+      : `${summaryText(report.since, report.until, generatedAt)} Generated ${formatDateTime(generatedAt)}.`,
     { size: 9, ...MUTED_FONT },
     charsPerLine,
   );

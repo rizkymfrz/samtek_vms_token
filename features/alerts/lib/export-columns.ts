@@ -13,6 +13,9 @@ type ExportColumn = {
 
 const PLATE_LABEL = "Plate number";
 
+export const hasPlateNumber = (row: AlertRow) =>
+  row.details.some((detail) => detail.label === PLATE_LABEL);
+
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1);
 

@@ -39,8 +39,6 @@ export type AlertStats = {
   total: number;
   high: number;
   medium: number;
-  cameras: number;
-  types: number;
   peak: { label: string; count: number } | null;
   topTypes: Count[];
   topCameras: Count[];
@@ -54,9 +52,6 @@ export type ReportContext = {
   note: string;
   part?: { index: number; total: number };
 };
-
-const plural = (count: number, noun: string) =>
-  `${count} ${count === 1 ? noun : `${noun}s`}`;
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -122,40 +117,15 @@ export const statsOf = (rows: AlertRow[]): AlertStats => ({
   total: rows.length,
   high: rows.filter((row) => row.risk === "high").length,
   medium: rows.filter((row) => row.risk === "medium").length,
-  cameras: new Set(rows.map((row) => row.camera)).size,
-  types: new Set(rows.map((row) => row.title)).size,
   peak: peakHour(rows),
   topTypes: topCounts(rows, (row) => row.title),
   topCameras: topCounts(rows, (row) => row.camera),
   timeline: buildTimeline(rows),
 });
 
-export const bucketName = (size: number) => {
-  const isHourly = size < DAY_MS;
-  const count = size / (isHourly ? HOUR_MS : DAY_MS);
-  const noun = isHourly ? "hour" : "day";
-  return count === 1 ? `per ${noun}` : `per ${count} ${noun}s`;
-};
-
 export const summaryText = (
-  stats: AlertStats,
   since: number,
   until: number | null,
-) => {
-  const period = `${formatDateTime(since)} – ${until === null ? "now" : formatDateTime(until)}`;
-  const [type] = stats.topTypes;
-  const [camera] = stats.topCameras;
-  return [
-    `This report covers ${period}: ${plural(stats.total, "alarm")} from ${plural(stats.cameras, "camera")} across ${plural(stats.types, "alarm type")}.`,
-    ...(stats.high > 0
-      ? [
-          `${plural(stats.high, "alarm")} ${stats.high === 1 ? "is" : "are"} high risk.`,
-        ]
-      : []),
-    ...(type && camera
-      ? [
-          `${type.name} is the most frequent type (${type.count}), and ${camera.name} has the most alarms (${camera.count}).`,
-        ]
-      : []),
-  ].join(" ");
-};
+  generatedAt: number,
+) =>
+  `This report covers ${formatDateTime(since)} – ${formatDateTime(until ?? generatedAt)}.`;

@@ -298,7 +298,7 @@ test("every PDF icon renders to an svg with its drawing elements", async () => {
 });
 
 test("buildTimeline buckets alarms by hour, then by day for long ranges", async () => {
-  const { buildTimeline, bucketName } =
+  const { buildTimeline } =
     await import("../../features/alerts/lib/alert-stats.ts");
   const at = (hour, minute = 0, day = 1) =>
     Date.UTC(2026, 0, day, hour, minute);
@@ -307,7 +307,7 @@ test("buildTimeline buckets alarms by hour, then by day for long ranges", async 
     row("b", at(3, 50), "medium", "PPE", "Gate"),
     row("c", at(5, 5), "medium", "PPE", "Lobby"),
   ]);
-  assert.equal(bucketName(hourly.size), "per hour");
+  assert.equal(hourly.size, 3_600_000);
   assert.equal(hourly.buckets.length, 3);
   assert.deepEqual(hourly.buckets[0], { high: 1, other: 1 });
   assert.deepEqual(hourly.buckets[1], { high: 0, other: 0 });
@@ -318,7 +318,7 @@ test("buildTimeline buckets alarms by hour, then by day for long ranges", async 
     row("b", Date.UTC(2026, 4, 1, 3), "medium", "PPE", "Gate"),
   ]);
   assert.ok(daily.buckets.length <= 48);
-  assert.ok(bucketName(daily.size).includes("day"));
+  assert.ok(daily.size >= 86_400_000);
   assert.deepEqual(buildTimeline([]).buckets, []);
 });
 
@@ -334,19 +334,19 @@ test("statsOf counts totals, tops and the peak hour in Jakarta time", async () =
   assert.equal(stats.total, 3);
   assert.equal(stats.high, 1);
   assert.equal(stats.medium, 2);
-  assert.equal(stats.cameras, 2);
-  assert.equal(stats.types, 2);
   assert.deepEqual(stats.peak, { label: "10:00", count: 2 });
   assert.deepEqual(stats.topTypes[0], { name: "PPE", count: 2 });
   assert.deepEqual(stats.topCameras[0], { name: "Gate", count: 2 });
   assert.equal(topCounts(list, (item) => item.title, 1).length, 1);
   assert.equal(statsOf([]).peak, null);
-  const text = summaryText(stats, Date.UTC(2026, 0, 1), null);
-  assert.ok(text.includes("3 alarms from 2 cameras across 2 alarm types"));
-  assert.ok(text.includes("1 alarm is high risk"));
-  assert.ok(text.includes("PPE is the most frequent type (2)"));
-  const single = summaryText(statsOf([list[0]]), 0, 1);
-  assert.ok(single.includes("1 alarm from 1 camera across 1 alarm type"));
+  assert.equal(
+    summaryText(Date.UTC(2026, 0, 1), null, Date.UTC(2026, 11, 16, 6, 8, 21)),
+    "This report covers 01 Jan 2026 07:00:00 – 16 Dec 2026 13:08:21.",
+  );
+  assert.equal(
+    summaryText(Date.UTC(2026, 0, 1), Date.UTC(2026, 0, 2), 0),
+    "This report covers 01 Jan 2026 07:00:00 – 02 Jan 2026 07:00:00.",
+  );
 });
 
 test("the Excel sheet shows None for a missing track and the plate only when present", async () => {
@@ -393,7 +393,7 @@ test("the Excel sheet starts with the SAMTEK header and the note, and prints on 
   assert.equal(sheet.getRow(1).getCell(1).value, "SAMTEK");
   assert.equal(sheet.getRow(2).getCell(1).value, withNote.note);
   assert.ok(
-    String(sheet.getRow(3).getCell(1).value).startsWith("This report covers"),
+    String(sheet.getRow(3).getCell(1).value).startsWith("This report covers "),
   );
   assert.equal(headerRowOf(sheet), 5);
   assert.equal(sheet.views[0].ySplit, 5);
@@ -490,7 +490,7 @@ test("the Excel file carries the generation time, the document properties and cl
     const sheet = workbook.getWorksheet("Alarms");
     assert.ok(
       String(sheet.getRow(2).getCell(1).value).endsWith(
-        "Generated 16 Dec 2026 11:17:50.",
+        "– 16 Dec 2026 11:17:50.",
       ),
     );
     assert.ok(
@@ -568,4 +568,70 @@ test("the rows between the title and the table carry no border", async () => {
     });
   }
   assert.equal(sheet.getRow(2).getCell(1).alignment.vertical, "middle");
+});
+
+test("imageSlots decides which image or placeholder each alarm gets", async () => {
+  const { imageSlots } =
+    await import("../../features/alerts/lib/image-slots.ts");
+  const plain = row("1:a", 0, "medium", "PPE", "Gate");
+  const withPlate = {
+    ...plain,
+    details: [{ label: "Plate number", value: "B 1234 XY" }],
+  };
+  const unread = {
+    ...plain,
+    details: [{ label: "Plate number", value: "-" }],
+  };
+  assert.deepEqual(imageSlots(plain, { scene: "s" }), ["scene"]);
+  assert.deepEqual(imageSlots(plain, undefined), ["no-snapshot"]);
+  assert.deepEqual(imageSlots(plain, {}), ["no-snapshot"]);
+  assert.deepEqual(imageSlots(withPlate, { scene: "s", plate: "p" }), [
+    "scene",
+    "plate",
+  ]);
+  assert.deepEqual(imageSlots(withPlate, { scene: "s" }), [
+    "scene",
+    "no-plate",
+  ]);
+  assert.deepEqual(imageSlots(unread, { scene: "s" }), ["scene", "no-plate"]);
+  assert.deepEqual(imageSlots(unread, undefined), ["no-snapshot", "no-plate"]);
+  assert.deepEqual(imageSlots(withPlate, { plate: "p" }), ["plate"]);
+});
+
+test("snapshots keep their detail: 480 px wide, never enlarged, sharp plate text", async () => {
+  const sharp = (await import("sharp")).default;
+  const { loadSnapshots } =
+    await import("../../features/alerts/lib/load-snapshots.ts");
+  const bytes = async (width, height) =>
+    (
+      await sharp({
+        create: {
+          width,
+          height,
+          channels: 3,
+          background: { r: 200, g: 200, b: 200 },
+        },
+      })
+        .jpeg()
+        .toBuffer()
+    ).buffer;
+  const sizeOf = async (uri) =>
+    sharp(Buffer.from(uri.slice(uri.indexOf(",") + 1), "base64")).metadata();
+  const big = await bytes(1920, 1080);
+  const small = await bytes(160, 48);
+  const item = {
+    ...row("1:p", 0, "high", "Fire", "Gate"),
+    imageUrl: "/x",
+    plateUrl: "/p",
+  };
+  const snapshots = await loadSnapshots(
+    [item],
+    new Map([["1", { id: "1", name: "Edge" }]]),
+    async (_edge, path) => (path.endsWith("/image") ? big : small),
+  );
+  const scene = await sizeOf(snapshots.get("1:p").scene);
+  assert.deepEqual([scene.width, scene.height], [480, 270]);
+  const plate = await sizeOf(snapshots.get("1:p").plate);
+  assert.deepEqual([plate.width, plate.height], [160, 48]);
+  assert.equal(plate.chromaSubsampling, "4:4:4");
 });

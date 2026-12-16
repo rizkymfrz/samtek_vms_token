@@ -2,7 +2,6 @@ import type { Column, Content } from "pdfmake/interfaces";
 import { EXPORT_THEME } from "@/config/export-theme";
 import {
   type AlertStats,
-  bucketName,
   type Count,
   type ReportContext,
   summaryText,
@@ -10,7 +9,13 @@ import {
 } from "./alert-stats";
 import type { IconName } from "./icon-svg";
 import { readLogoSvg } from "./logo";
-import { boxLayout, CONTENT_WIDTH, icon, type Margin } from "./pdf-kit";
+import {
+  BOX_INNER_WIDTH,
+  boxLayout,
+  CONTENT_WIDTH,
+  icon,
+  type Margin,
+} from "./pdf-kit";
 import { SPACE } from "./spacing";
 
 const LOGO_HEIGHT = 24;
@@ -18,7 +23,7 @@ const LOGO_RATIO = 627 / 659;
 const KPI_ICON_SIZE = 16;
 const SECTION_ICON_SIZE = 10;
 const GAP = SPACE.md;
-const CHART_INNER_WIDTH = CONTENT_WIDTH - 22;
+const CHART_INNER_WIDTH = BOX_INNER_WIDTH;
 const HALF_BOX_WIDTH = (CONTENT_WIDTH - GAP) / 2;
 const TIMELINE_HEIGHT = 70;
 const BAR_NAME_WIDTH = 108;
@@ -49,6 +54,7 @@ const kpi = (
     body: [
       [
         {
+          columnGap: SPACE.md,
           columns: [
             {
               width: "*",
@@ -178,13 +184,6 @@ const timelineBox = (timeline: Timeline): Content => ({
         sectionTitle("Alarms over time", "chartColumn", [
           legendItem("High", EXPORT_THEME.destructive),
           legendItem("Other", EXPORT_THEME.primary),
-          {
-            text: `${bucketName(timeline.size)} · peak ${timeline.max}`,
-            fontSize: 7,
-            color: EXPORT_THEME.mutedForeground,
-            width: "auto",
-            margin: [SPACE.md, 0, 0, 0] as Margin,
-          },
         ]),
         timelineCanvas(timeline),
         axisLabels(timeline.labels),
@@ -265,7 +264,7 @@ const rankingBoxes = (stats: AlertStats): Content => {
   };
 };
 
-const introBox = (report: ReportContext): Content => {
+const introBox = (report: ReportContext, generatedAt: number): Content => {
   const note = report.note.trim();
   return {
     table: {
@@ -295,7 +294,7 @@ const introBox = (report: ReportContext): Content => {
                       ]
                     : []),
                   {
-                    text: summaryText(report.stats, report.since, report.until),
+                    text: summaryText(report.since, report.until, generatedAt),
                     fontSize: 8,
                     color: EXPORT_THEME.mutedForeground,
                   },
@@ -311,7 +310,10 @@ const introBox = (report: ReportContext): Content => {
   };
 };
 
-export const summaryContent = (report: ReportContext): Content[] => {
+export const summaryContent = (
+  report: ReportContext,
+  generatedAt: number,
+): Content[] => {
   const { stats } = report;
   const logo = readLogoSvg();
   return [
@@ -349,7 +351,7 @@ export const summaryContent = (report: ReportContext): Content[] => {
       ],
       margin: [0, 0, 0, SPACE.lg],
     },
-    introBox(report),
+    introBox(report, generatedAt),
     {
       columns: [
         kpi("Alarms", stats.total, "shieldAlert"),

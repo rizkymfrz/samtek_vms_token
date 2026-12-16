@@ -5,6 +5,7 @@ import { EXPORT_THEME } from "@/config/export-theme";
 import { formatDateTime } from "@/lib/format-date";
 import type { ReportContext } from "./alert-stats";
 import type { IconName } from "./icon-svg";
+import { type ImageSlot, imageSlots } from "./image-slots";
 import type { Snapshot } from "./load-snapshots";
 import { boxLayout, CONTENT_WIDTH, icon, type Margin } from "./pdf-kit";
 import { summaryContent } from "./pdf-summary";
@@ -91,39 +92,64 @@ const fieldRows = (fields: Content[]): Content[] => {
   return rows;
 };
 
-const imageColumn = (snapshot: Snapshot | undefined): Column => {
-  const images: Content[] = [
-    ...(snapshot?.scene ? [{ image: snapshot.scene, fit: SCENE_FIT }] : []),
-    ...(snapshot?.plate
-      ? [
-          {
-            image: snapshot.plate,
-            fit: PLATE_FIT,
-            margin: [0, SPACE.sm, 0, 0] as Margin,
-          },
-        ]
-      : []),
-  ];
-  return {
-    width: SCENE_FIT[0],
-    stack:
-      images.length > 0
-        ? images
-        : [
+const PLACEHOLDER_LINE_HEIGHT = 10;
+
+const placeholder = (label: string, height: number): Content => ({
+  table: {
+    widths: [SCENE_FIT[0]],
+    heights: [height],
+    body: [
+      [
+        {
+          margin: [0, (height - PLACEHOLDER_LINE_HEIGHT) / 2, 0, 0],
+          columnGap: SPACE.sm,
+          columns: [
+            { text: "", width: "*" },
+            icon("image", EXPORT_THEME.mutedForeground, FIELD_ICON_SIZE),
             {
-              columns: [
-                icon("image", EXPORT_THEME.mutedForeground, FIELD_ICON_SIZE),
-                {
-                  text: "No snapshot",
-                  fontSize: 8,
-                  color: EXPORT_THEME.mutedForeground,
-                },
-              ],
-              columnGap: SPACE.sm,
+              text: label,
+              fontSize: 8,
+              color: EXPORT_THEME.mutedForeground,
+              width: "auto",
             },
+            { text: "", width: "*" },
           ],
-  };
+        },
+      ],
+    ],
+  },
+  layout: {
+    fillColor: () => EXPORT_THEME.muted,
+    hLineWidth: () => 0,
+    vLineWidth: () => 0,
+    paddingLeft: () => 0,
+    paddingRight: () => 0,
+    paddingTop: () => 0,
+    paddingBottom: () => 0,
+  },
+});
+
+const slotContent = (
+  slot: ImageSlot,
+  snapshot: Snapshot | undefined,
+): Content => {
+  if (slot === "scene") return { image: snapshot?.scene ?? "", fit: SCENE_FIT };
+  if (slot === "plate") return { image: snapshot?.plate ?? "", fit: PLATE_FIT };
+  return slot === "no-snapshot"
+    ? placeholder("No snapshot", SCENE_FIT[1])
+    : placeholder("No plate", PLATE_FIT[1]);
 };
+
+const imageColumn = (
+  row: AlertRow,
+  snapshot: Snapshot | undefined,
+): Column => ({
+  width: SCENE_FIT[0],
+  stack: imageSlots(row, snapshot).map((slot, index) => ({
+    stack: [slotContent(slot, snapshot)],
+    margin: [0, index === 0 ? 0 : SPACE.sm, 0, 0] as Margin,
+  })),
+});
 
 const accentOf = (row: AlertRow) =>
   row.risk === "high" ? EXPORT_THEME.destructive : EXPORT_THEME.primary;
@@ -144,6 +170,7 @@ const infoColumn = (row: AlertRow): Column => {
     width: "*",
     stack: [
       {
+        columnGap: SPACE.md,
         columns: [
           icon("shieldAlert", accentOf(row), TITLE_ICON_SIZE),
           { text: row.title, bold: true, fontSize: 11, width: "*" },
@@ -200,7 +227,7 @@ const card = (
       [
         {
           columnGap: SPACE.lg,
-          columns: [imageColumn(snapshots.get(row.id)), infoColumn(row)],
+          columns: [imageColumn(row, snapshots.get(row.id)), infoColumn(row)],
         },
       ],
     ],
@@ -260,7 +287,7 @@ export const buildAlertsPdf = (
       ],
     }),
     content: [
-      ...summaryContent(report),
+      ...summaryContent(report, generatedAt),
       ...rows.map((row) => card(row, snapshots)),
     ],
   };

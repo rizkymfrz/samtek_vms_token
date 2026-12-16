@@ -617,6 +617,17 @@ Catatan:
 - Rincian tambahan pada dialog (`Details`) diberi label dari kunci
   Edge lewat `titleCase()` (huruf pertama kapital, garis bawah
   menjadi spasi). Kuncinya bebas dari Edge, jadi tidak ada peta label.
+- Teks tetap pada berkas export (PDF dan Excel): `SAMTEK` (judul), `Note`
+  (catatan pengantar; bawaan `Please review the alarms in this report.`),
+  kalimat ringkasan `This report covers {awal} – {akhir}.` (akhir adalah batas akhir rentang, atau waktu pembuatan berkas bila rentangnya sampai sekarang), `Generated {tanggal dan waktu}`,
+  `Page {n} of {total}`, dan `Part {n} of {total}` untuk PDF yang dipecah.
+  Kartu statistik PDF: `Alarms`, `High risk`, `Medium risk`, `Peak hour` (jam
+  Asia/Jakarta dengan alarm terbanyak, `HH:00`). Grafik PDF: `Alarms over
+  time` (legenda `High` dan `Other`), `Top alarm types`, dan `Top cameras`.
+  Alarm tanpa gambar di PDF menampilkan `No snapshot` dengan ikon, di tengah kotak seukuran snapshot. Alarm yang punya `Plate number` (termasuk `-`) tetapi tanpa crop plat menampilkan `No plate` dengan gaya yang sama, lebih kecil; alarm tanpa `Plate number` tidak diberi penanda plat. Jarak di berkas export
+  memakai `SPACE` (`features/alerts/lib/spacing.ts`, skala 2, 4, 8, 16, 32,
+  64 seperti `scripts/format.mjs`); aturan `spacing-scale` hanya memeriksa
+  kelas Tailwind, jadi jarak ini dijaga lewat konstanta itu.
 - Nilai angka pada `Details` (dialog, PDF, dan Excel memakai satu sumber,
   `features/alerts/lib/format-detail.ts`): desimal di antara 0 dan 1, atau
   kunci bernama `confidence`, `score`, `similarity`, `probability`, atau

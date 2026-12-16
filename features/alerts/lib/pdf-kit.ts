@@ -6,6 +6,8 @@ import { SPACE } from "./spacing";
 export type Margin = [number, number, number, number];
 
 export const CONTENT_WIDTH = 531;
+const BORDER_WIDTH = 0.5;
+export const BOX_INNER_WIDTH = CONTENT_WIDTH - 2 * SPACE.md - 2 * BORDER_WIDTH;
 const ACCENT_WIDTH = 3;
 
 export const boxLayout = (options: {
@@ -18,8 +20,9 @@ export const boxLayout = (options: {
     index === 0 && options.accent
       ? options.accent
       : (options.fill ?? EXPORT_THEME.border),
-  hLineWidth: () => 0.5,
-  vLineWidth: (index) => (index === 0 && options.accent ? ACCENT_WIDTH : 0.5),
+  hLineWidth: () => BORDER_WIDTH,
+  vLineWidth: (index) =>
+    index === 0 && options.accent ? ACCENT_WIDTH : BORDER_WIDTH,
   paddingLeft: () => SPACE.md,
   paddingRight: () => SPACE.md,
   paddingTop: () => SPACE.md,
