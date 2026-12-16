@@ -6,18 +6,27 @@ export type ZipSource = {
   open: () => Promise<Readable>;
 };
 
-export const zipEntryName = (name: string, taken: Set<string>) => {
+export const zipEntryName = (
+  name: string,
+  taken: Set<string>,
+  extension = "mp4",
+) => {
   const base =
-    name.replace(/[^\w.-]+/g, "_").replace(/\.mp4$/i, "") || "recording";
-  let candidate = `${base}.mp4`;
+    name
+      .replace(/[^\w.-]+/g, "_")
+      .replace(new RegExp(`\\.${extension}$`, "i"), "") || "recording";
+  let candidate = `${base}.${extension}`;
   for (let index = 2; taken.has(candidate); index += 1) {
-    candidate = `${base}_${index}.mp4`;
+    candidate = `${base}_${index}.${extension}`;
   }
   taken.add(candidate);
   return candidate;
 };
 
-export const zipChunks = async function* (sources: ZipSource[]) {
+export const zipChunks = async function* (
+  sources: ZipSource[],
+  extension = "mp4",
+) {
   const pending: Uint8Array[] = [];
   const zip = new Zip((error, chunk) => {
     if (error) throw error;
@@ -26,7 +35,9 @@ export const zipChunks = async function* (sources: ZipSource[]) {
   const drain = () => pending.splice(0, pending.length);
   const taken = new Set<string>();
   for (const source of sources) {
-    const entry = new ZipPassThrough(zipEntryName(source.name, taken));
+    const entry = new ZipPassThrough(
+      zipEntryName(source.name, taken, extension),
+    );
     zip.add(entry);
     const stream = await source.open();
     try {
