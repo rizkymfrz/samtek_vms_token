@@ -3,7 +3,11 @@ import { test } from "node:test";
 import ExcelJS from "exceljs";
 import { statsOf } from "../../features/alerts/lib/alert-stats.ts";
 import { buildAlertsWorkbook } from "../../features/alerts/lib/build-xlsx.ts";
-import { matchAlerts } from "../../features/alerts/lib/filter-alerts.ts";
+import {
+  alertWindow,
+  DEFAULT_FILTERS,
+  matchAlerts,
+} from "../../features/alerts/lib/filter-alerts.ts";
 
 const report = (list) => ({
   stats: statsOf(list),
@@ -69,6 +73,27 @@ test("matchAlerts applies the window and every filter", () => {
     matchAlerts(rows, { ...open, query: "lobby", since: 0, until: null })
       .length,
     1,
+  );
+});
+
+test("a custom range starts and ends at the chosen hour and minute", () => {
+  const custom = {
+    ...DEFAULT_FILTERS,
+    range: "custom",
+    from: "2026-01-01",
+    to: "2026-01-02",
+  };
+  const now = new Date(2026, 5, 1).getTime();
+  assert.deepEqual(alertWindow(custom, now), {
+    since: new Date(2026, 0, 1, 0, 0).getTime(),
+    until: new Date(2026, 0, 3, 0, 0).getTime(),
+  });
+  assert.deepEqual(
+    alertWindow({ ...custom, fromTime: "08:15", toTime: "17:30" }, now),
+    {
+      since: new Date(2026, 0, 1, 8, 15).getTime(),
+      until: new Date(2026, 0, 2, 17, 31).getTime(),
+    },
   );
 });
 

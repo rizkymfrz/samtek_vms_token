@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Pick, type PickItem } from "@/components/shared/pick";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ const parts = (value: string) => {
 
 export const TimePicker = ({
   label,
+  icon,
   value,
   onChange,
   hasSeconds = true,
@@ -30,6 +32,7 @@ export const TimePicker = ({
   className,
 }: {
   label: string;
+  icon?: LucideIcon;
   value: string;
   onChange: (value: string) => void;
   hasSeconds?: boolean;
@@ -45,6 +48,7 @@ export const TimePicker = ({
     <div className={cn("flex items-center gap-2", className)}>
       <Pick
         label={`${label} hour`}
+        icon={icon}
         items={HOURS}
         value={hour}
         onChange={(next) => onChange(join(next, minute, second))}

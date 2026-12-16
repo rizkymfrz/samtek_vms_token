@@ -3,7 +3,10 @@ import type { AlertRow } from "../types";
 export const ALL = "all";
 export const CUSTOM_RANGE = "custom";
 const HOUR_MS = 3_600_000;
+const MINUTE_MS = 60_000;
 export const DEFAULT_HOURS = 168;
+export const DEFAULT_FROM_TIME = "00:00";
+export const DEFAULT_TO_TIME = "23:59";
 
 export const RANGES = [
   { value: "1", label: "Last hour", hours: 1 },
@@ -20,6 +23,8 @@ export type Filters = {
   range: string;
   from: string;
   to: string;
+  fromTime: string;
+  toTime: string;
   risk: string;
   title: string;
   camera: string;
@@ -30,6 +35,8 @@ export const DEFAULT_FILTERS: Filters = {
   range: String(DEFAULT_HOURS),
   from: "",
   to: "",
+  fromTime: DEFAULT_FROM_TIME,
+  toTime: DEFAULT_TO_TIME,
   risk: ALL,
   title: ALL,
   camera: ALL,
@@ -54,22 +61,32 @@ export const toDateKey = (date: Date | undefined) => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
-const dayStart = (value: string, offsetDays = 0) => {
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(year, month - 1, day + offsetDays).getTime();
+const timeParts = (time: string) => {
+  const [hour = 0, minute = 0] = time.split(":").map(Number);
+  return { hour, minute };
+};
+
+const moment = (day: string, time: string, offsetMinutes = 0) => {
+  const [year, month, date] = day.split("-").map(Number);
+  const { hour, minute } = timeParts(time);
+  return (
+    new Date(year, month - 1, date, hour, minute).getTime() +
+    offsetMinutes * MINUTE_MS
+  );
 };
 
 const customWindow = (filters: Filters) => {
   if (filters.range !== CUSTOM_RANGE || !filters.from || !filters.to) {
     return null;
   }
-  const since = dayStart(filters.from);
-  const end = dayStart(filters.to, 1);
+  const since = moment(filters.from, filters.fromTime);
+  const end = moment(filters.to, filters.toTime, 1);
   return end > since ? { since, end } : null;
 };
 
 export const rangeKey = (filters: Filters) => {
-  if (customWindow(filters)) return `custom:${filters.from}:${filters.to}`;
+  if (customWindow(filters))
+    return `custom:${filters.from}T${filters.fromTime}:${filters.to}T${filters.toTime}`;
   const hours =
     RANGES.find((range) => range.value === filters.range)?.hours ??
     DEFAULT_HOURS;

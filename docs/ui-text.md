@@ -640,6 +640,9 @@ Catatan:
   kanonik kind alarm (§6.3), dengan judul Edge sebagai cadangan.
 - Waktu relatif (notifikasi): `now`, `{n}m ago`, `{n}h ago`,
   `{n}d ago`.
+- Filter `Time range` berisi `Custom range`, yang menampilkan `From`,
+  `From time`, `To`, dan `To time`. Jam dan menit tanpa detik, bawaan
+  `00:00` sampai `23:59`; menit akhir ikut dihitung.
 
 ### 3.13 Object search
 

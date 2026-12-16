@@ -8,6 +8,7 @@ import {
 } from "@/components/layout/side-panel";
 import { DatePicker } from "@/components/shared/date-picker";
 import { Pick } from "@/components/shared/pick";
+import { TimePicker } from "@/components/shared/time-picker";
 import {
   ALL,
   CUSTOM_RANGE,
@@ -72,12 +73,30 @@ export const FilterPanel = ({
                 onChange={(date) => onChange({ from: toDateKey(date) })}
               />
             </PanelField>
+            <PanelField label="From time">
+              <TimePicker
+                label="From"
+                icon={ClockIcon}
+                value={filters.fromTime}
+                hasSeconds={false}
+                onChange={(fromTime) => onChange({ fromTime })}
+              />
+            </PanelField>
             <PanelField label="To">
               <DatePicker
                 label="To date"
                 value={toDate}
                 disabled={fromDate && { before: fromDate }}
                 onChange={(date) => onChange({ to: toDateKey(date) })}
+              />
+            </PanelField>
+            <PanelField label="To time">
+              <TimePicker
+                label="To"
+                icon={ClockIcon}
+                value={filters.toTime}
+                hasSeconds={false}
+                onChange={(toTime) => onChange({ toTime })}
               />
             </PanelField>
           </>
