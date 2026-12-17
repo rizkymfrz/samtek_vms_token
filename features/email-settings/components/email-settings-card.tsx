@@ -192,7 +192,9 @@ const Form = ({ settings }: { settings: EmailSettings }) => {
           </div>
         </Field>
         {test.isSuccess && (
-          <p className="text-xs text-muted-foreground">Test email sent.</p>
+          <p className="text-xs text-muted-foreground">
+            Test email sent successfully.
+          </p>
         )}
         {testError && <p className="text-xs text-destructive">{testError}</p>}
       </CardContent>
@@ -254,10 +256,10 @@ export const EmailSettingsCard = ({ className }: { className?: string }) => {
           )}
         </CardTitle>
         <CardDescription>
-          The SMTP server the API sends alarm emails with, for all edge servers
+          Sends alarm emails for all edge servers
         </CardDescription>
       </CardHeader>
-      {isLoading && <Message>Loading…</Message>}
+      {isLoading && <Message>Loading email settings</Message>}
       {isForbidden && (
         <Message>
           You do not have permission to view the email settings.

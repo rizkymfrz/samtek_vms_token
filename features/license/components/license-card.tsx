@@ -36,7 +36,7 @@ const ServerLicense = ({ server }: { server: LicenseServer }) => {
           </Badge>
         )}
       </div>
-      {isPending && <p className="text-muted-foreground">Loading…</p>}
+      {isPending && <p className="text-muted-foreground">Loading license</p>}
       {isError && (
         <p className="text-destructive">Failed to load the license.</p>
       )}
@@ -115,11 +115,13 @@ export const LicenseCard = ({ className }: { className?: string }) => {
           License
         </CardTitle>
         <CardDescription>
-          The license each edge server last reported
+          The last license each edge server reported
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-xs">
-        {isPending && <p className="text-muted-foreground">Loading…</p>}
+        {isPending && (
+          <p className="text-muted-foreground">Loading edge servers</p>
+        )}
         {isError && (
           <p className="text-destructive">Failed to load the edge servers.</p>
         )}
