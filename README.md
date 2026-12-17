@@ -47,6 +47,30 @@ Semuanya satu berkas, `deploy/deploy.sh <perintah>`; `deploy.sh` tanpa argumen m
 
 `SAMTEK_ROOT=<folder>` menaruh semua path di bawah folder itu dan melewati user, systemd dan reload nginx, untuk mencoba skrip tanpa root.
 
+## Memasang di Windows
+
+[`deploy/deploy.ps1 <perintah>`](deploy/deploy.ps1) adalah padanan `deploy.sh` untuk server Windows (Windows PowerShell 5.1, tanpa modul tambahan). Program ada di `C:\Program Files\Samtek\vms` (`releases\<versi>` dan junction `current`), sedangkan `vms.env`, `public.env`, `Caddyfile`, cache Next.js dan log ada di `C:\ProgramData\Samtek\vms`. Ada dua service, keduanya dijalankan [WinSW](https://github.com/winsw/winsw) 2.12.0 dengan akun virtualnya sendiri: `samtek-vms-new` (Node, hanya di `127.0.0.1:7300`) dan `samtek-vms-proxy` ([Caddy](https://caddyserver.com) 2.10.2, pengganti nginx, termasuk WebSocket `/mqtt`).
+
+```powershell
+npm install
+powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1 package --version 1.0.0   # dist-package\samtek-vms-1.0.0-windows-x64.zip
+# di server: ekstrak, lalu dari PowerShell sebagai Administrator, di folder hasil ekstrak
+powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1 install --public-url http://vms.example.com
+powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1 verify
+```
+
+| Perintah `deploy\deploy.ps1` | Fungsi                                                                                                                                                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package`                    | Membangun di salinan dan mengemas zip: `node.exe` yang dipakai membangun, standalone, DLL libvips milik `sharp`, WinSW dan Caddy (diunduh sekali, dicocokkan dengan SHA-256 yang dikunci di skrip) |
+| `install`                    | `vms.env`, `public.env` dan `Caddyfile` (ditulis sekali; `--rewrite-proxy` untuk `Caddyfile`), nilai browser, kedua service. API di mesin yang sama terbaca sendiri, selain itu `--api-url`        |
+| `upgrade`                    | Dari paket baru: ganti rilis, `verify`, rollback bila gagal                                                                                                                                        |
+| `uninstall`                  | Bawaan hanya service dan `C:\Program Files\Samtek\vms`; `--purge-config`, dan `--purge-data` yang meminta frasa                                                                                    |
+| `verify`                     | Baca-saja: Node hanya di loopback, tanpa placeholder tersisa, kedua service, `/login`, proxy, `/mqtt` (handshake 101)                                                                              |
+
+Nilai `NEXT_PUBLIC_*` memakai mekanisme yang sama dengan Linux: `deploy.ps1` menjalankan skrip `public_env` yang ada di dalam `deploy.sh`, jadi placeholder-nya hanya didefinisikan di satu tempat dan `deploy.sh` ikut di dalam zip. Ubah `public.env` lalu `install --reapply`.
+
+Beda dengan Linux: proxy-nya Caddy dan hanya HTTP, `samtek-mosquitto` belum dibaca (isi `--mqtt-ws host:port` dan akun di `public.env`), dan aturan Windows Firewall belum dibuat. `SAMTEK_ROOT=<folder>` menaruh semua path di bawah folder itu dan tidak mendaftarkan service.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

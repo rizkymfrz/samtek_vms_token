@@ -1,0 +1,21 @@
+<!-- samtek-deploy: managed by deploy/deploy.ps1, do not edit -->
+<service>
+  <id>samtek-vms-proxy</id>
+  <name>samtek-vms-proxy</name>
+  <description>Caddy in front of samtek-vms-new (HTTP and the /mqtt WebSocket)</description>
+  <executable>@@PREFIX@@\current\bin\caddy.exe</executable>
+  <arguments>run --adapter caddyfile --config "@@DATA@@\Caddyfile"</arguments>
+  <workingdirectory>@@DATA@@\caddy</workingdirectory>
+  <env name="XDG_DATA_HOME" value="@@DATA@@\caddy" />
+  <env name="XDG_CONFIG_HOME" value="@@DATA@@\caddy" />
+  <startmode>Automatic</startmode>
+  <delayedAutoStart />
+  <stoptimeout>15 sec</stoptimeout>
+  <onfailure action="restart" delay="3 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <logpath>@@DATA@@\logs\proxy</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

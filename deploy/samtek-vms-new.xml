@@ -1,0 +1,19 @@
+<!-- samtek-deploy: managed by deploy/deploy.ps1, do not edit -->
+<service>
+  <id>samtek-vms-new</id>
+  <name>samtek-vms-new</name>
+  <description>samtek_vms (web interface, behind samtek-vms-proxy)</description>
+  <executable>@@PREFIX@@\current\bin\node.exe</executable>
+  <arguments>"--env-file=@@DATA@@\vms.env" server.js</arguments>
+  <workingdirectory>@@PREFIX@@\current\app</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart />
+  <stoptimeout>30 sec</stoptimeout>
+  <onfailure action="restart" delay="3 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <logpath>@@DATA@@\logs\vms</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>
