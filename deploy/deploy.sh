@@ -307,7 +307,7 @@ cmd_package() {
   cp -a "$src/.next/standalone" "$root/payload/app"
   mkdir -p "$root/payload/app/.next"
   cp -a "$src/.next/static" "$root/payload/app/.next/static"
-  [[ ! -d $src/public ]] || cp -a "$src/public" "$root/payload/app/public"
+  [[ ! -d $src/public ]] || { mkdir -p "$root/payload/app/public" && cp -a "$src/public/." "$root/payload/app/public/"; }
   rm -rf "$root/payload/app/.next/cache"
   cp -a "$(command -v node)" "$root/payload/bin/node"
   for script in deploy.sh samtek-vms-new.service samtek-vms.nginx.conf; do
@@ -357,7 +357,7 @@ cmd_desktop() {
   cp -a "$src/.next/standalone" "$stage"
   mkdir -p "$stage/.next"
   cp -a "$src/.next/static" "$stage/.next/static"
-  [[ ! -d $src/public ]] || cp -a "$src/public" "$stage/public"
+  [[ ! -d $src/public ]] || { mkdir -p "$stage/public" && cp -a "$src/public/." "$stage/public/"; }
   rm -rf "$stage/.next/cache"
   note "packing (electron-builder ${builder_args[*]})"
   mkdir -p "$out"
