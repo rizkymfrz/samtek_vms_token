@@ -1188,6 +1188,23 @@ Perilaku **[Keputusan produk]**:
   dimuat.
 - Pengaturan hanya berlaku di browser ini, bukan untuk semua pengguna.
 
+#### License (`features/license`)
+
+Card read-only di `/settings`, paling bawah (setelah alamat dan Email server). Satu blok per edge
+server (dipisah `Separator`), memakai `useLicense` (`staleTime` 60 detik).
+
+- Judul `License`, deskripsi `The license each edge server last reported`.
+- Tiap blok: nama server dan badge alasan (`reasonLabel`; `outline` bila
+  `trusted`, `destructive` bila tidak), lalu `Term`, `Last checked`, dan
+  `Valid offline until` (`Unknown`, `Never`, `None` bila kosong), lalu
+  satu baris per fitur dengan `usageOf` (`{n} of {m}` atau `Unlimited`)
+  dan bar segmented (merah bila kuota penuh).
+- Kamera yang ditahan: `1 camera is held and does not run analytics.` atau
+  `{n} cameras are held and do not run analytics.`
+- State: `Loading…`, `No edge servers.`, `This edge server has not
+  reported its license.`, `Failed to load the license.`, `Failed to load
+  the edge servers.`
+
 #### Email server (`features/email-settings`)
 
 Card di bawah alamat di halaman `/settings`, memakai API `/v1/settings/email`
@@ -1204,7 +1221,7 @@ Card di bawah alamat di halaman `/settings`, memakai API `/v1/settings/email`
   `Clear email server`).
 - `Test email`: alamat penerima dan `Send test email` (`Sending…`). Memakai
   pengaturan yang sudah tersimpan, jadi aktif setelah disimpan dan tanpa
-  perubahan; petunjuk saat nonaktif jadi accessible description (aturan 24); hasil
+  perubahan; tombol nonaktif sampai disimpan, tanpa teks petunjuk (aturan 32); hasil
   `Test email sent.` atau kalimat galat tetap dari API.
 - Tanpa permission `email-settings.read`: `You do not have permission to
   view the email settings.` Menyimpan tanpa `email-settings.manage` memberi

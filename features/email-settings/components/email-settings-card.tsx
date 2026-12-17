@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 import { useFailureToast } from "@/hooks/use-failure-toast";
 import {
   useEmailSettings,
@@ -68,11 +67,6 @@ const Form = ({ settings }: { settings: EmailSettings }) => {
       onSuccess: (saved) => reset(toDraft(saved)),
     });
   });
-  const testHint = !settings.isConfigured
-    ? "Save the settings first to send a test email."
-    : isDirty
-      ? "The test uses the saved settings. Save your changes first."
-      : null;
   const canTest = settings.isConfigured && testTo.trim() !== "" && !isDirty;
   return (
     <>
@@ -171,37 +165,6 @@ const Form = ({ settings }: { settings: EmailSettings }) => {
           />
         </CardContent>
       </form>
-      <CardFooter className="gap-2">
-        {settings.isConfigured && (
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={clear.isPending}
-            onClick={() => setIsClearing(true)}
-          >
-            <Trash2Icon />
-            Clear settings
-          </Button>
-        )}
-        <div className="ml-auto flex gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={!isDirty || save.isPending}
-            onClick={() => reset(toDraft(settings))}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            form={formId}
-            disabled={!isDirty || save.isPending}
-          >
-            {save.isPending ? "Saving…" : "Save settings"}
-          </Button>
-        </div>
-      </CardFooter>
-      <Separator />
       <CardContent className="grid gap-2">
         <Field>
           <FieldLabel htmlFor={`${formId}-test`}>Test email</FieldLabel>
@@ -221,7 +184,6 @@ const Form = ({ settings }: { settings: EmailSettings }) => {
               type="button"
               variant="secondary"
               disabled={!canTest || test.isPending}
-              aria-describedby={testHint ? `${formId}-test-hint` : undefined}
               onClick={() => test.mutate(testTo.trim())}
             >
               <SendIcon />
@@ -229,19 +191,39 @@ const Form = ({ settings }: { settings: EmailSettings }) => {
             </Button>
           </div>
         </Field>
-        {testHint && (
-          <p
-            id={`${formId}-test-hint`}
-            className="text-xs text-muted-foreground"
-          >
-            {testHint}
-          </p>
-        )}
         {test.isSuccess && (
           <p className="text-xs text-muted-foreground">Test email sent.</p>
         )}
         {testError && <p className="text-xs text-destructive">{testError}</p>}
       </CardContent>
+      <CardFooter className="gap-2 *:flex-1">
+        {settings.isConfigured && (
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={clear.isPending}
+            onClick={() => setIsClearing(true)}
+          >
+            <Trash2Icon />
+            Clear settings
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={!isDirty || save.isPending}
+          onClick={() => reset(toDraft(settings))}
+        >
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          form={formId}
+          disabled={!isDirty || save.isPending}
+        >
+          {save.isPending ? "Saving…" : "Save settings"}
+        </Button>
+      </CardFooter>
       <ConfirmDialog
         icon={Trash2Icon}
         variant="destructive"
@@ -259,10 +241,10 @@ const Form = ({ settings }: { settings: EmailSettings }) => {
   );
 };
 
-export const EmailSettingsCard = () => {
+export const EmailSettingsCard = ({ className }: { className?: string }) => {
   const { settings, isLoading, isForbidden, loadError } = useEmailSettings();
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MailIcon className="size-4" />
