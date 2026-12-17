@@ -14,6 +14,7 @@ export const QUERY_KEYS = {
   speakerAudio: ["speaker-audio"],
   speakerCalls: ["speaker-calls"],
   contacts: ["contacts"],
+  emailSettings: ["email-settings"],
   emailTemplates: ["email-templates"],
   notificationRoutes: ["notification-routes"],
   alarmNotifications: ["alarm-notifications"],

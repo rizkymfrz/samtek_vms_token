@@ -1188,6 +1188,28 @@ Perilaku **[Keputusan produk]**:
   dimuat.
 - Pengaturan hanya berlaku di browser ini, bukan untuk semua pengguna.
 
+#### Email server (`features/email-settings`)
+
+Card di bawah alamat di halaman `/settings`, memakai API `/v1/settings/email`
+(satu untuk seluruh sistem, bukan per browser seperti alamat di atas).
+
+- Judul `Email server` (badge `Not set` bila belum diatur), deskripsi `The
+  SMTP server the API sends alarm emails with, for all edge servers`.
+- Field: `SMTP host`, `Port`, `Username`, `Password`, `Sender`. Placeholder
+  `Username`: `e.g. noreply@example.com`; `Password` bila
+  sudah tersimpan: `Leave empty to keep the saved password` (password tidak
+  pernah dikembalikan API). Toggle `Secure connection` dan `Send emails`.
+- Aksi: `Cancel` (secondary), `Save settings` (default, `Saving…`), `Clear
+  settings` (destructive, konfirmasi `Clear this email server?` dan tombol
+  `Clear email server`).
+- `Test email`: alamat penerima dan `Send test email` (`Sending…`). Memakai
+  pengaturan yang sudah tersimpan, jadi aktif setelah disimpan dan tanpa
+  perubahan; petunjuk saat nonaktif jadi accessible description (aturan 24); hasil
+  `Test email sent.` atau kalimat galat tetap dari API.
+- Tanpa permission `email-settings.read`: `You do not have permission to
+  view the email settings.` Menyimpan tanpa `email-settings.manage` memberi
+  toast galat dari API.
+
 ### 3.26 Header dan sidebar
 
 Tampil di semua halaman aplikasi.
