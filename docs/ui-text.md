@@ -436,6 +436,10 @@ Teks menu dan page title: `Live view` (sentence case, §1). Section PTZ:
 
 Catatan kode:
 
+- Bila license edge server dari kamera di halaman tidak valid,
+  `LicenseNotice` tampil di atas grid (satu per edge server, tidak di
+  fullscreen) dan tile menampilkan `Live view blocked by the license`
+  (§3.10).
 - Toolbar tile Playback memakai `StreamDetections` yang sama dengan Live
   view (kanan bawah, muncul saat hover): `Audio`, `Open camera detail`,
   `Open camera web page`, `Perimeters`, `Detections`, `Fullscreen`.
@@ -865,6 +869,9 @@ Catatan:
 MQTT broker`. Peringatan sebagian memakai `Some data did not load`.
 - Placeholder memakai `e.g.`: `e.g. Jakarta branch`.
 - Hapus edge server dicegah bila masih memiliki kamera.
+- Bila license edge server tidak valid, `LicenseNotice` tampil di atas
+  kartu metrik: `Live view is blocked because the license on this edge
+  server is not valid ({reason}).` (§3.10).
 - Dialog kamera dan form Camera detail menampilkan petunjuk license di
   bawah `Analytic` (`LicenseHint`). Kuota: `{n} of {m} licensed cameras
 in use for this analytic.` (singular: `1 licensed camera`). Bila
