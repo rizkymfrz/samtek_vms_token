@@ -6,19 +6,24 @@ import {
   scopeOf,
 } from "./endpoints";
 
+const optionalValue = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined);
+
 const schema = z.object({
   url: z.url({ protocol: /^wss?$/ }),
-  username: z.string().min(1).optional(),
-  password: z.string().min(1).optional(),
+  username: optionalValue,
+  password: optionalValue,
 });
 
 const credentials = () => ({
-  username: process.env.NEXT_PUBLIC_MQTT_USERNAME || undefined,
-  password: process.env.NEXT_PUBLIC_MQTT_PASSWORD || undefined,
+  username: process.env.NEXT_PUBLIC_MQTT_USERNAME,
+  password: process.env.NEXT_PUBLIC_MQTT_PASSWORD,
 });
 
 const fromEnv = () => {
-  const url = process.env.NEXT_PUBLIC_MQTT_WS_URL;
+  const url = optionalValue.parse(process.env.NEXT_PUBLIC_MQTT_WS_URL);
   if (!url) return null;
   return schema.parse({ url, ...credentials() });
 };
