@@ -74,6 +74,7 @@ Commands
   package    build the release package (tarball)          desktop    build the desktop app (AppImage and deb, or exe)
   install    install a package on this machine            upgrade    switch to a new package, verify, roll back on failure
   uninstall  remove the installation                      verify     read-only check of the installation
+  account    write the MQTT account of public.env into the installed app again, after it changed
 
 package [--out <dir>] [--version <name>] [--worktree]
   --out       where the tarball goes, default dist-package/
@@ -142,8 +143,14 @@ public_env() {
   local node=$1
   shift
   "$node" --input-type=module - "$@" <<'JS'
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, relative } from "node:path";
 
 const placeholders = {
   NEXT_PUBLIC_MQTT_WS_URL: "ws://samtek-placeholder.invalid/mqtt-ws-url",
@@ -191,7 +198,16 @@ const escapeForJavaScriptString = (value) => {
   return JSON.stringify(value).slice(1, -1);
 };
 
-const [command, argument, valuesFile] = process.argv.slice(2);
+const fillPlaceholders = (text, values) => {
+  let filled = text;
+  for (const [key, token] of Object.entries(placeholders))
+    filled = filled
+      .split(token)
+      .join(escapeForJavaScriptString(values[key] ?? ""));
+  return filled;
+};
+
+const [command, argument, valuesFile, saved] = process.argv.slice(2);
 
 if (command === "--print-build-env") {
   for (const [key, token] of Object.entries(placeholders))
@@ -237,7 +253,13 @@ if (command === "--print-build-env") {
         .split(token)
         .join(escapeForJavaScriptString(values[key] ?? ""));
     }
-    if (changed !== text) writeFileSync(path, changed);
+    if (changed === text) return;
+    if (saved) {
+      const copy = join(saved, relative(argument, path));
+      mkdirSync(dirname(copy), { recursive: true });
+      writeFileSync(copy, text);
+    }
+    writeFileSync(path, changed);
   });
   const missing = Object.entries(found).filter(([, count]) => count === 0);
   for (const [key, count] of Object.entries(found))
@@ -247,9 +269,19 @@ if (command === "--print-build-env") {
       `warning: ${key} placeholder not found: the build no longer reads it`,
     );
   process.exit(0);
+} else if (command === "--rebake") {
+  if (!existsSync(saved)) process.exit(3);
+  const values = readValues(valuesFile);
+  walk(saved, (path) => {
+    writeFileSync(
+      join(argument, relative(saved, path)),
+      fillPlaceholders(readFileSync(path, "utf8"), values),
+    );
+  });
+  process.exit(0);
 } else {
   console.error(
-    "usage: public_env --print-build-env | --require <dir> | --check <dir> | --apply <dir> <public.env>",
+    "usage: public_env --print-build-env | --require <dir> | --check <dir> | --apply <dir> <public.env> [<save dir>] | --rebake <dir> <public.env> <save dir>",
   );
   process.exit(2);
 }
@@ -524,7 +556,22 @@ apply_public_values() {
   ((fresh_app)) || ! [[ -x $node ]] || ! public_env "$node" --check "$app" >/dev/null 2>&1 || return 0
   note "writing the browser values into the app"
   ((dry_run)) && { printf '  [dry-run] write the browser values into the app\n'; return; }
-  public_env "$PREFIX/releases/$version/bin/node" --apply "$PREFIX/releases/$version/app" "$PUBLICENV" >/dev/null
+  public_env "$PREFIX/releases/$version/bin/node" --apply "$PREFIX/releases/$version/app" "$PUBLICENV" "$PREFIX/releases/$version/placeholders" >/dev/null
+}
+
+cmd_account() {
+  (($# == 0)) || { usage >&2; die "unknown argument: $1"; }
+  require_root
+  local release status=0
+  release=$(current_release)
+  [[ -d $release/app ]] || die "nothing installed at $PREFIX"
+  public_env "$release/bin/node" --rebake "$release/app" "$PUBLICENV" "$release/placeholders" || status=$?
+  ((status != 3)) || die "this release was installed by an older deploy.sh, which kept no copy of the files to rewrite: run deploy/deploy.sh install --reapply from its package"
+  ((status == 0)) || die "the browser values could not be written into the app"
+  note "the browser values of $PUBLICENV are in the app"
+  if [[ -z $STAGING ]] && systemctl is-active --quiet "$SERVICE"; then
+    systemctl restart "$SERVICE"
+  fi
 }
 
 nginx_upstream() {
@@ -729,6 +776,12 @@ cmd_upgrade() {
   ((dry_run)) && install_args+=(--dry-run)
   local backup
   backup=$BACKUP/$(date +%Y%m%d-%H%M%S)
+  unset SAMTEK_ACCOUNT_WAS_REFUSED
+  if ((verify && ! dry_run)); then
+    local before
+    before=$("$self" verify 2>&1 || true)
+    if grep -qE 'refuses the MQTT account' <<<"$before"; then export SAMTEK_ACCOUNT_WAS_REFUSED=1; fi
+  fi
   note "upgrading $(basename "$previous") -> $version"
   service_stop
   run install -d -m 0700 "$backup"
@@ -887,6 +940,126 @@ http_code() {
   curl -s -o /dev/null -m 8 -w '%{http_code}' "$@" || true
 }
 
+mqtt_probe() {
+  local node=$1
+  shift
+  "$node" --input-type=module - "$@" <<'PROBE'
+import { readdirSync, readFileSync } from "node:fs";
+import http from "node:http";
+import { join } from "node:path";
+const [envFile, app, port, path, host] = process.argv.slice(2);
+const values = {};
+for (const line of readFileSync(envFile, "utf8").split(/\r?\n/)) {
+  const match = /^(NEXT_PUBLIC_MQTT_(?:USERNAME|PASSWORD))=(.*)$/.exec(line);
+  if (match) values[match[1]] = match[2].trim().replace(/^(["'])(.*)\1$/, "$2");
+}
+const user = values.NEXT_PUBLIC_MQTT_USERNAME ?? "";
+const password = values.NEXT_PUBLIC_MQTT_PASSWORD ?? "";
+const contains = (folder, text) =>
+  readdirSync(folder, { withFileTypes: true }).some((entry) =>
+    entry.isDirectory()
+      ? contains(join(folder, entry.name), text)
+      : entry.name.endsWith(".js") &&
+        readFileSync(join(folder, entry.name), "utf8").includes(text),
+  );
+if (!password) console.log("app none");
+else {
+  try {
+    console.log(contains(join(app, ".next", "static"), password) ? "app ok" : "app stale");
+  } catch {
+    console.log("app unreadable");
+  }
+}
+const field = (text) => {
+  const raw = Buffer.from(text, "utf8");
+  return Buffer.concat([Buffer.from([raw.length >> 8, raw.length & 255]), raw]);
+};
+let flags = 2;
+const payload = [field(`samtek-verify-${process.pid}`)];
+if (user) {
+  flags |= 0x80;
+  payload.push(field(user));
+  if (password) {
+    flags |= 0x40;
+    payload.push(field(password));
+  }
+}
+const body = Buffer.concat([field("MQTT"), Buffer.from([4, flags, 0, 10]), ...payload]);
+const length = [];
+let rest = body.length;
+do {
+  length.push((rest & 127) | (rest > 127 ? 128 : 0));
+  rest >>= 7;
+} while (rest);
+const packet = Buffer.concat([Buffer.from([0x10, ...length]), body]);
+const size = packet.length < 126 ? [0x80 | packet.length] : [0xfe, packet.length >> 8, packet.length & 255];
+const frame = Buffer.concat([Buffer.from([0x82, ...size, 0, 0, 0, 0]), packet]);
+const finish = (word) => {
+  console.log(`account ${word}`);
+  process.exit(0);
+};
+setTimeout(() => finish("unreachable"), 8000);
+const request = http.request({
+  host: "127.0.0.1",
+  port,
+  path,
+  headers: {
+    Host: host,
+    Connection: "Upgrade",
+    Upgrade: "websocket",
+    "Sec-WebSocket-Version": "13",
+    "Sec-WebSocket-Key": "c2Ftc2FtcGxlbm9uY2UxMg==",
+    "Sec-WebSocket-Protocol": "mqtt",
+  },
+});
+request.on("error", () => finish("unreachable"));
+request.on("response", () => finish("unreachable"));
+request.on("upgrade", (response, socket, head) => {
+  let received = Buffer.alloc(0);
+  const read = (chunk) => {
+    received = Buffer.concat([received, chunk]);
+    if (received.length < 6) return;
+    if (received[0] !== 0x82 || received[2] !== 0x20) finish("unreachable");
+    const code = received[5];
+    if (code === 0) finish("ok");
+    if (code === 4 || code === 5) finish("refused");
+    finish(`code-${code}`);
+  };
+  socket.on("data", read);
+  socket.on("error", () => finish("unreachable"));
+  socket.on("close", () => finish("unreachable"));
+  socket.write(frame);
+  if (head.length) read(head);
+});
+request.end();
+PROBE
+}
+
+account_refused() {
+  if [[ -n ${SAMTEK_ACCOUNT_WAS_REFUSED:-} ]]; then
+    warn "$* (it was already refused before this upgrade, so it does not roll the upgrade back)"
+  else
+    fail "$*"
+  fi
+}
+
+check_account() {
+  local port=$1 release line
+  release=$(readlink -f "$PREFIX/current")
+  while IFS= read -r line; do
+    case ${line%$'\r'} in
+      "app ok") pass "the app carries the MQTT account of public.env" ;;
+      "app none") warn "NEXT_PUBLIC_MQTT_PASSWORD is empty: the app connects to the broker without an account" ;;
+      "app stale") fail "the app does not carry the MQTT account of public.env: run deploy/deploy.sh install --reapply" ;;
+      "app unreadable") warn "the files of the app could not be read, the MQTT account in it is not checked" ;;
+      "account ok") pass "the broker accepts the MQTT account of public.env through /mqtt" ;;
+      "account refused") account_refused "the broker refuses the MQTT account of public.env: check NEXT_PUBLIC_MQTT_USERNAME and NEXT_PUBLIC_MQTT_PASSWORD in $PUBLICENV, then run deploy/deploy.sh install --reapply" ;;
+      "account unreachable") warn "no answer from the broker through /mqtt: the MQTT account is not tested" ;;
+      "account code-"*) warn "the broker answered with return code ${line##*-}" ;;
+    esac
+  done < <(mqtt_probe "$release/bin/node" "$PUBLICENV" "$release/app" "$port" /mqtt localhost 2>/dev/null)
+}
+
 check_network() {
   echo "network"
   local port listening code
@@ -910,12 +1083,26 @@ check_network() {
   local http_port
   http_port=$(grep -oE 'listen +[0-9]+' "$NGINX_CONF" | head -n1 | grep -oE '[0-9]+')
   [[ -z $STAGING ]] && { nginx -t >/dev/null 2>&1 && pass "nginx -t" || fail "nginx -t fails"; }
+  if [[ -z $STAGING ]]; then
+    if systemctl is-active --quiet nginx; then
+      local restarts
+      restarts=$(systemctl show nginx -p NRestarts --value)
+      [[ ${restarts:-0} == 0 ]] && pass "nginx active, NRestarts=0" || warn "nginx active, NRestarts=$restarts (systemctl reset-failed nginx clears it)"
+    else
+      fail "nginx is not active"
+    fi
+  fi
   code=$(http_code "http://127.0.0.1:${http_port}/login")
   [[ $code == 200 ]] && pass "nginx on $http_port forwards /login (200)" || fail "nginx on $http_port answered ${code:-000} for /login"
   if grep -q 'location = /mqtt' "$NGINX_CONF"; then
     code=$(http_code -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
       -H 'Sec-WebSocket-Key: c2Ftc2FtcGxlbm9uY2UxMjM0NQ==' -H 'Sec-WebSocket-Protocol: mqtt' "http://127.0.0.1:${http_port}/mqtt")
-    [[ $code == 101 ]] && pass "/mqtt reaches the broker (WebSocket handshake 101)" || fail "/mqtt answered ${code:-000}, not 101"
+    if [[ $code == 101 ]]; then
+      pass "/mqtt reaches the broker (WebSocket handshake 101)"
+      check_account "$http_port"
+    else
+      fail "/mqtt answered ${code:-000}, not 101"
+    fi
   else
     warn "no /mqtt in nginx: the browser has no MQTT path"
   fi
@@ -947,6 +1134,7 @@ main() {
     upgrade) cmd_upgrade "$@" ;;
     uninstall) cmd_uninstall "$@" ;;
     verify) cmd_verify "$@" ;;
+    account) cmd_account "$@" ;;
     -h | --help) usage ;;
     *) usage >&2; die "unknown command: $command" ;;
   esac

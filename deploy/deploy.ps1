@@ -47,6 +47,7 @@ Commands
   upgrade    switch to a new package, verify, roll back on failure (Administrator)
   uninstall  remove the installation (Administrator)
   verify     read-only check of the installation (Administrator)
+  account    write the MQTT account of public.env into the installed app again, after it changed (Administrator)
 
 package [--out <dir>] [--version <name>] [--worktree]
   --out       where the zip goes, default dist-package\
@@ -68,7 +69,7 @@ install [options]
   --scan-logins <list>    user:password pairs, comma separated (at most 8), the camera scan tries; the
                           browser receives them; default: NEXT_PUBLIC_SCAN_LOGINS of the .env.example
                           inside the package, else none
-  --mqtt-ws <host:port>   WebSocket listener of the broker that the proxy forwards /mqtt to; default: none
+  --mqtt-ws <host:port>   WebSocket listener of the broker that the proxy forwards /mqtt to; default: the broker and account of samtek-mosquitto's client.env, else none
   --no-proxy              do not install the proxy service (you put a proxy in front yourself)
   --reapply               copy the app of the package again into the active release and write the
                           browser values again (after editing $PublicEnv)
@@ -176,6 +177,59 @@ function Invoke-PublicEnv([string]$Node, [string[]]$Arguments, [switch]$Quiet) {
   }
   if (-not $Quiet -and $code -ne 0) { $output | ForEach-Object { Write-Host $_ } }
   return @{ Code = $code; Output = $output }
+}
+
+$script:AccountWasRefused = $false
+function Test-AccountRefused {
+  $text = ''
+  try { $text = (Test-Installation 6>&1 | Out-String -Width 4096) } catch { return $false }
+  return $text -match 'refuses the (MQTT )?account'
+}
+function Write-AccountRefused([string]$Text) {
+  if ($script:AccountWasRefused) { Write-Warn "$Text (it was already refused before this upgrade, so it does not roll the upgrade back)" } else { Write-Fail $Text }
+}
+function Test-BrowserAccount([string]$Release, [int]$Port, [string]$HostName) {
+  $source = [IO.File]::ReadAllText((Join-Path $Here 'deploy.sh'))
+  $match = [regex]::Match($source, "(?s)<<'PROBE'\r?\n(.*?)\r?\nPROBE\r?\n")
+  if (-not $match.Success) { Stop-Deploy 'the mqtt_probe script was not found in deploy.sh' }
+  $file = Join-Path ([IO.Path]::GetTempPath()) ('samtek-mqtt-probe-' + (New-RandomName) + '.mjs')
+  Write-Text $file $match.Groups[1].Value
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $lines = @(& (Join-Path $Release 'bin\node.exe') $file $PublicEnv (Join-Path $Release 'app') "$Port" '/mqtt' $HostName 2>$null)
+  } finally {
+    $ErrorActionPreference = $previous
+    Remove-Item -LiteralPath $file -Force
+  }
+  foreach ($line in $lines) {
+    switch -Regex ("$line") {
+      '^app ok$' { Write-Pass 'the app carries the MQTT account of public.env' }
+      '^app none$' { Write-Warn 'NEXT_PUBLIC_MQTT_PASSWORD is empty: the app connects to the broker without an account' }
+      '^app stale$' { Write-Fail 'the app does not carry the MQTT account of public.env: run deploy.ps1 install --reapply' }
+      '^app unreadable$' { Write-Warn 'the files of the app could not be read, the MQTT account in it is not checked' }
+      '^account ok$' { Write-Pass 'the broker accepts the MQTT account of public.env through /mqtt' }
+      '^account refused$' { Write-AccountRefused "the broker refuses the MQTT account of public.env: check NEXT_PUBLIC_MQTT_USERNAME and NEXT_PUBLIC_MQTT_PASSWORD in $PublicEnv, then run deploy.ps1 install --reapply" }
+      '^account unreachable$' { Write-Warn 'no answer from the broker through /mqtt: the MQTT account is not tested' }
+      '^account code-(\d+)$' { Write-Warn "the broker answered with return code $($Matches[1])" }
+    }
+  }
+}
+
+function Test-ProxyConfig([string]$Release) {
+  $caddy = Join-Path $Release 'bin\caddy.exe'
+  if (-not (Test-Path -LiteralPath $caddy)) { Write-Fail "$caddy missing"; return }
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $output = @(& $caddy validate --config $Caddyfile --adapter caddyfile 2>&1 | ForEach-Object { "$_" })
+    $code = $LASTEXITCODE
+  } finally { $ErrorActionPreference = $previous }
+  if ($code -eq 0) { Write-Pass 'caddy validate' }
+  else {
+    $reason = @($output | Where-Object { $_ -match 'Error' }) | Select-Object -Last 1
+    Write-Fail "caddy validate fails: $reason"
+  }
 }
 
 function Get-PinnedDownload([string]$Url, [string]$Sha256, [string]$Name) {
@@ -349,8 +403,8 @@ function Initialize-Config($o) {
   if ($o['mqtt-ws']) { $wsUrl = ($publicUrl -replace '^http', 'ws') + '/mqtt' }
   Write-Text $PublicEnv ((@(
         "NEXT_PUBLIC_MQTT_WS_URL=$wsUrl"
-        'NEXT_PUBLIC_MQTT_USERNAME='
-        'NEXT_PUBLIC_MQTT_PASSWORD='
+        "NEXT_PUBLIC_MQTT_USERNAME=$($o['mqtt-username'])"
+        "NEXT_PUBLIC_MQTT_PASSWORD=$($o['mqtt-password'])"
         "NEXT_PUBLIC_SCAN_LOGINS=$logins"
         'NEXT_PUBLIC_CAMERA_WEB='
       ) -join "`n") + "`n")
@@ -365,6 +419,19 @@ function Initialize-Config($o) {
       ) -join "`n") + "`n")
 }
 
+function Set-BrokerDefaults($o) {
+  $o['mqtt-username'] = ''
+  $o['mqtt-password'] = ''
+  $client = Join-Path $DataRoot 'Samtek\mosquitto\conf\client.env'
+  $port = Get-FileValue $client 'MQTT_WS_PORT'
+  if (-not $port) { return }
+  $listener = "$(Get-FileValue $client 'MQTT_WS_HOST'):$port"
+  if (-not $o['mqtt-ws']) { $o['mqtt-ws'] = $listener }
+  if ($o['mqtt-ws'] -ne $listener) { return }
+  $o['mqtt-username'] = Get-FileValue $client 'MQTT_USERNAME'
+  $o['mqtt-password'] = Get-FileValue $client 'MQTT_PASSWORD'
+}
+
 function Write-PublicValues($o, [bool]$Fresh) {
   if ($script:DryRun) { Write-Host '  [dry-run] write the browser values into the app'; return }
   $release = Join-Path $Releases $o['version']
@@ -372,7 +439,19 @@ function Write-PublicValues($o, [bool]$Fresh) {
   $app = Join-Path $release 'app'
   if (-not $Fresh -and (Invoke-PublicEnv $node @('--check', $app) -Quiet).Code -eq 0) { return }
   Write-Note 'writing the browser values into the app'
-  if ((Invoke-PublicEnv $node @('--apply', $app, $PublicEnv)).Code -ne 0) { Stop-Deploy 'the browser values could not be written into the app' }
+  if ((Invoke-PublicEnv $node @('--apply', $app, $PublicEnv, (Join-Path $release 'placeholders'))).Code -ne 0) { Stop-Deploy 'the browser values could not be written into the app' }
+}
+function Invoke-Account([object[]]$Items) {
+  if ($Items.Count) { Show-Usage; Stop-Deploy "unknown argument: $($Items[0])" }
+  Assert-Administrator
+  $release = Get-CurrentRelease
+  if (-not $release) { Stop-Deploy "nothing installed at $Prefix" }
+  $code = (Invoke-PublicEnv (Join-Path $release 'bin\node.exe') @('--rebake', (Join-Path $release 'app'), $PublicEnv, (Join-Path $release 'placeholders')) -Quiet).Code
+  if ($code -eq 3) { Stop-Deploy 'this release was installed by an older deploy.ps1, which kept no copy of the files to rewrite: run deploy.ps1 install --reapply from its package' }
+  if ($code -ne 0) { Stop-Deploy 'the browser values could not be written into the app' }
+  Write-Note "the browser values of $PublicEnv are in the app"
+  $running = Get-Service -Name $Service -ErrorAction SilentlyContinue
+  if ($running -and $running.Status -eq 'Running') { Restart-Service -Name $Service -Force }
 }
 
 function Write-Caddyfile($o) {
@@ -598,6 +677,7 @@ function Invoke-Install([object[]]$Items) {
     'scan-logins' = ''; 'mqtt-ws' = ''; 'no-proxy' = $false; reapply = $false; 'rewrite-proxy' = $false; 'no-start' = $false; 'dry-run' = $false
   } @('no-proxy', 'reapply', 'rewrite-proxy', 'no-start', 'dry-run')
   $script:DryRun = $o['dry-run']
+  Set-BrokerDefaults $o
   if ($o['port'] -notmatch '^\d+$' -or $o['http-port'] -notmatch '^\d+$') { Stop-Deploy 'ports must be numbers' }
   if ($o['server-name'] -notmatch '^[A-Za-z0-9._*-]+$') { Stop-Deploy '--server-name may only hold letters, digits, . _ * -' }
   if ($o['mqtt-ws'] -and $o['mqtt-ws'] -notmatch '^[A-Za-z0-9._-]+:\d+$') { Stop-Deploy '--mqtt-ws is host:port' }
@@ -639,6 +719,7 @@ function Invoke-Upgrade([object[]]$Items) {
     Write-Note 'dry-run: stopping here'
     return
   }
+  $script:AccountWasRefused = (-not $o['no-verify']) -and (Test-AccountRefused)
   $backup = Join-Path $Backups (Get-Date -Format 'yyyyMMdd-HHmmss')
   New-Item -ItemType Directory -Force -Path $backup | Out-Null
   foreach ($file in $EnvFile, $PublicEnv, $Caddyfile) {
@@ -802,6 +883,7 @@ function Test-Installation {
   }
   if (-not $hasProxy) { Write-Warn "no ${Caddyfile}: the proxy is not set up by this installer" }
   else {
+    if ($release) { Test-ProxyConfig $release }
     $text = [IO.File]::ReadAllText($Caddyfile)
     $site = [regex]::Match($text, '(?m)^http://([^:\s]*):(\d+) \{')
     $hostName = $site.Groups[1].Value
@@ -812,7 +894,10 @@ function Test-Installation {
     if ($status -eq 200) { Write-Pass "the proxy on $httpPort forwards /login (200)" } else { Write-Fail "the proxy on $httpPort answered $status for /login" }
     if ($text -match 'handle /mqtt') {
       $status = Get-HttpStatus $httpPort '/mqtt' $hostName -WebSocket
-      if ($status -eq 101) { Write-Pass '/mqtt reaches the broker (WebSocket handshake 101)' } else { Write-Fail "/mqtt answered $status, not 101" }
+      if ($status -eq 101) {
+        Write-Pass '/mqtt reaches the broker (WebSocket handshake 101)'
+        if ($release) { Test-BrowserAccount $release $httpPort $hostName }
+      } else { Write-Fail "/mqtt answered $status, not 101" }
     } else {
       Write-Warn 'no /mqtt in the Caddyfile: the browser has no MQTT path'
     }
@@ -841,6 +926,7 @@ try {
     'upgrade' { Invoke-Upgrade $rest }
     'uninstall' { Invoke-Uninstall $rest }
     'verify' { Invoke-Verify $rest }
+    'account' { Invoke-Account $rest }
     { $_ -in '-h', '--help' } { Show-Usage }
     default { Show-Usage; Stop-Deploy "unknown command: $command" }
   }
