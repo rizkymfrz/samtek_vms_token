@@ -6,7 +6,10 @@ import {
   linkErrorResponse,
   runLinkAction,
 } from "@/features/tickets/services/ticket-link-source";
-import { noToken, readLinkToken } from "../../token";
+import {
+  noToken,
+  readLinkToken,
+} from "@/features/tickets/services/ticket-link-token";
 
 export const POST = async (
   request: Request,

@@ -1,6 +1,9 @@
 import { proxyTicketBinary } from "@/features/tickets/services/ticket-binary";
+import {
+  noToken,
+  readLinkToken,
+} from "@/features/tickets/services/ticket-link-token";
 import { isValidIds } from "@/lib/api/central-proxy";
-import { noToken, readLinkToken } from "../../../token";
 
 export const GET = async (
   request: Request,

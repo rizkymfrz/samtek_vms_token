@@ -1,5 +1,8 @@
 import { proxyTicketBinary } from "@/features/tickets/services/ticket-binary";
-import { noToken, readLinkToken } from "../../token";
+import {
+  noToken,
+  readLinkToken,
+} from "@/features/tickets/services/ticket-link-token";
 
 export const GET = async (request: Request) => {
   const token = readLinkToken(request);

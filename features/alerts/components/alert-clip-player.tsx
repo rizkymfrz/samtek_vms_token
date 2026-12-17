@@ -10,7 +10,7 @@ import {
 import { useRef } from "react";
 import { FullscreenToggle } from "@/components/shared/fullscreen-toggle";
 import { Button } from "@/components/ui/button";
-import { stepSpeed } from "@/features/camera-detail/lib/recording-timeline";
+import { stepSpeed } from "@/features/camera-detail/playback";
 import { PlaybackBoxLayer, usePlaybackBoxes } from "@/features/edge-status";
 import { WebrtcPlayer } from "@/features/live";
 import { useFullscreen } from "@/hooks/use-fullscreen";

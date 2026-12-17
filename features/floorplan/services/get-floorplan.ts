@@ -1,7 +1,7 @@
 import { isServerOnline } from "@/config/server-status";
-import { listEdgeAlarms } from "@/features/alerts/services/get-alerts";
+import { listEdgeAlarms } from "@/features/alerts/server";
 import { analyticLabel } from "@/features/analytic-catalog";
-import { getAnalyticCatalog } from "@/features/analytic-catalog/services/get-catalog";
+import { getAnalyticCatalog } from "@/features/analytic-catalog/server";
 import {
   createCentralClient,
   failureMessage,

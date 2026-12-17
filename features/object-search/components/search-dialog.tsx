@@ -33,8 +33,10 @@ import {
 import { Progress, ProgressValue } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { usePlaybackSession } from "@/features/camera-detail/hooks/use-playback-session";
-import { stepSpeed } from "@/features/camera-detail/lib/recording-timeline";
+import {
+  stepSpeed,
+  usePlaybackSession,
+} from "@/features/camera-detail/playback";
 import {
   PlaybackBoxLayer,
   type RecordingStream,

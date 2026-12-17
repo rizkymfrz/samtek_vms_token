@@ -3,7 +3,10 @@ import {
   addLinkEvidence,
   linkErrorResponse,
 } from "@/features/tickets/services/ticket-link-source";
-import { noToken, readLinkToken } from "../../token";
+import {
+  noToken,
+  readLinkToken,
+} from "@/features/tickets/services/ticket-link-token";
 
 export const POST = async (request: Request) => {
   const token = readLinkToken(request);

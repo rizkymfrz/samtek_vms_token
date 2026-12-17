@@ -1,4 +1,4 @@
-import type { AlertClip, AlertRow } from "@/features/alerts/types";
+import type { AlertClip, AlertRow } from "@/features/alerts";
 
 export type BarItem = { label: string; value: number };
 

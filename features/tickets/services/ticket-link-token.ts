@@ -1,4 +1,4 @@
-import { LINK_HEADER } from "@/features/tickets/services/ticket-link-source";
+import { LINK_HEADER } from "./ticket-link-source";
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 

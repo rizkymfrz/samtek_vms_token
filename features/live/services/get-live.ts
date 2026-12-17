@@ -1,6 +1,6 @@
 import { isServerOnline } from "@/config/server-status";
 import { analyticLabel } from "@/features/analytic-catalog";
-import { getAnalyticCatalog } from "@/features/analytic-catalog/services/get-catalog";
+import { getAnalyticCatalog } from "@/features/analytic-catalog/server";
 import { createCentralClient, toCentralError } from "@/lib/api/central-client";
 import { listCentralDevices } from "@/lib/api/central-devices";
 import { fetchAllPages } from "@/lib/api/central-pages";
