@@ -71,7 +71,7 @@ usage() {
 Usage: deploy/deploy.sh <command> [options]
 
 Commands
-  package    build the release package (tarball)          desktop    build the desktop app (AppImage, deb)
+  package    build the release package (tarball)          desktop    build the desktop app (AppImage and deb, or exe)
   install    install a package on this machine            upgrade    switch to a new package, verify, roll back on failure
   uninstall  remove the installation                      verify     read-only check of the installation
 
@@ -89,7 +89,7 @@ desktop [--out <dir>] [--version <name>] [--public-env <file>] [--worktree] [-- 
   --public-env  file with the NEXT_PUBLIC_* values built into this desktop app (see .env.example); without it
                 the browser features that need them (MQTT, camera scan logins) are off
   --worktree    build the working tree (with uncommitted changes) instead of HEAD
-  --            the rest goes to electron-builder, default --linux (AppImage and deb)
+  --            the rest goes to electron-builder, default --linux (AppImage and deb), or --win (exe) in Git Bash on Windows
   The desktop app is a client for operators' PCs, not a server component: it is not part of the samtek .run file.
   It carries its own Next.js standalone server on 127.0.0.1 and opens the central API set in its Settings page.
   Needs node_modules in the repo (npm install) and Node 20 or newer; electron-builder downloads its tools, so the
@@ -339,7 +339,12 @@ cmd_desktop() {
     esac
   done
   local -a builder_args=("$@")
-  ((${#builder_args[@]})) || builder_args=(--linux)
+  if ((${#builder_args[@]} == 0)); then
+    case $(uname -s) in
+      MINGW* | MSYS*) builder_args=(--win) ;;
+      *) builder_args=(--linux) ;;
+    esac
+  fi
   [[ -d $repo/node_modules/electron && -d $repo/node_modules/electron-builder ]] || die "electron and electron-builder are missing: run npm install"
   command -v node >/dev/null || die "node is required"
   [[ -z $public_env_file || -f $public_env_file ]] || die "$public_env_file not found"

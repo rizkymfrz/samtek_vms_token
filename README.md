@@ -34,14 +34,14 @@ sudo deploy/deploy.sh verify
 
 `deploy.sh install` membaca `samtek-api` dan `samtek-mosquitto` yang ada di mesin yang sama untuk `CENTRAL_API_URL` dan alamat MQTT browser (`/mqtt` di nginx diteruskan ke WebSocket broker di loopback). Nilai `NEXT_PUBLIC_*` dibangun sebagai placeholder dan ditulis saat instalasi dari `/etc/samtek/vms/public.env`, jadi satu paket melayani semua instalasi; ubah berkas itu lalu `deploy/deploy.sh install --reapply`. `NEXT_PUBLIC_SCAN_LOGINS` diambil dari `.env.example` di dalam paket (jadi diisi saat paket dibuat; `.env.example` harus sudah di-commit), atau dari `install --scan-logins user:password,user:password` yang menimpanya (maksimal 8 pasang). Keduanya ditulis sekali di instalasi pertama; `NEXT_PUBLIC_CAMERA_WEB` ikut ditulis kosong (halaman web kamera mati). Untuk menyalakannya isi `1` di `public.env` lalu `--reapply`, dan instalasi lama yang belum punya kuncinya juga mati sampai diisi; sesudahnya ubah `public.env` dan `--reapply`. Nilai itu terkirim ke setiap browser: pakai akun MQTT yang hanya boleh membaca, dan login scan yang bukan akun penting. `SAMTEK_STANDALONE=1` di `next.config.ts` hanya dipakai skrip build; `npm run build` dan `next start` tidak berubah.
 
-| Perintah `deploy/deploy.sh` | Fungsi                                                                                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `package`                   | Membangun dan mengemas (binary Node + standalone + skrip), `--worktree` untuk working tree dengan perubahan yang belum di-commit             |
-| `desktop`                   | Membangun aplikasi desktop Electron (klien PC operator, bukan komponen server): AppImage dan deb, `--public-env` untuk nilai `NEXT_PUBLIC_*` |
-| `install`                   | User `samtek-vms`, env (0640), nilai browser, situs nginx (ditulis sekali; `--rewrite-nginx` untuk mengubah), unit                           |
-| `upgrade`                   | Dari paket baru: ganti rilis, `verify`, rollback bila gagal                                                                                  |
-| `uninstall`                 | Bawaan hanya unit, situs nginx dan rilis; `--purge-config` dan `--purge-data` meminta frasa                                                  |
-| `verify`                    | Baca-saja: Node hanya di loopback, tanpa placeholder tersisa, `/login`, nginx, `/mqtt` (handshake 101)                                       |
+| Perintah `deploy/deploy.sh` | Fungsi                                                                                                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package`                   | Membangun dan mengemas (binary Node + standalone + skrip), `--worktree` untuk working tree dengan perubahan yang belum di-commit                                  |
+| `desktop`                   | Membangun aplikasi desktop Electron (klien PC operator, bukan komponen server): AppImage dan deb, atau exe di Windows, `--public-env` untuk nilai `NEXT_PUBLIC_*` |
+| `install`                   | User `samtek-vms`, env (0640), nilai browser, situs nginx (ditulis sekali; `--rewrite-nginx` untuk mengubah), unit                                                |
+| `upgrade`                   | Dari paket baru: ganti rilis, `verify`, rollback bila gagal                                                                                                       |
+| `uninstall`                 | Bawaan hanya unit, situs nginx dan rilis; `--purge-config` dan `--purge-data` meminta frasa                                                                       |
+| `verify`                    | Baca-saja: Node hanya di loopback, tanpa placeholder tersisa, `/login`, nginx, `/mqtt` (handshake 101)                                                            |
 
 Semuanya satu berkas, `deploy/deploy.sh <perintah>`; `deploy.sh` tanpa argumen menampilkan semua opsi. Nilai `NEXT_PUBLIC_*` ditulis ke aplikasi oleh fungsi `public_env` di dalamnya (skrip Node tertanam, dijalankan dengan Node milik paket).
 
@@ -63,8 +63,10 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 ```bash
 npm run desktop:dev                                                  # next dev + Electron di http://localhost:3000
 deploy/deploy.sh desktop --public-env public.env                     # dist-package/samtek-vms-desktop-<versi>-linux-x64.{AppImage,deb}
-deploy/deploy.sh desktop --version 1.0.0 -- --win                    # argumen setelah -- diteruskan ke electron-builder
+deploy/deploy.sh desktop --version 1.0.0 -- --linux deb              # argumen setelah -- diteruskan ke electron-builder
 ```
+
+Di Windows perintah yang sama dijalankan dari Git Bash (Node dan `npm install` di Windows) dan bawaannya `--win`: hasilnya `dist-package/samtek-vms-desktop-<versi>-win-x64.exe`, installer NSIS per pengguna, belum ditandatangani (SmartScreen akan memperingatkan). `electron/after-pack.cjs` menyalin DLL libvips milik `sharp`, yang tidak ikut ter-trace ke build standalone di Windows.
 
 Ini klien untuk PC operator, bukan komponen server: tidak ikut berkas `.run` dan tidak dipasang `deploy.sh install`. Seperti `deploy.sh package`, ia membangun di salinan (HEAD, atau `--worktree`), lalu `deploy/electron-builder.json` mengemas folder standalone ke `resources/app-server`. Aplikasi terpaket menjalankan server itu di `127.0.0.1` pada port bebas (`COOKIE_SECURE=false`, karena HTTP). Alamat API central diisi lewat `/settings` atau env `CENTRAL_API_URL`. Nilai `NEXT_PUBLIC_*` ditanam saat build dari `--public-env` (tanpa itu MQTT, login scan kamera, dan halaman web kamera mati). Ikon aplikasi `electron/icon.png` dibuat dari `app/icon.svg` (ikon web): ulangi `node scripts/dev.mjs icon` bila ikon web berubah. Satu build untuk satu OS; electron-builder mengunduh alatnya, jadi mesin build butuh internet.
 
