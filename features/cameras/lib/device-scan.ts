@@ -151,7 +151,9 @@ export const reduceScan = (
           found: progress.found,
         },
         error:
-          state === "failed" ? "The scan failed on the edge server." : null,
+          state === "failed"
+            ? "Failed to complete the scan on the edge server."
+            : null,
       };
     }
   }

@@ -24,7 +24,6 @@ export const PasswordInput = ({
         <InputGroupButton
           size="icon-xs"
           aria-label={visible ? "Hide password" : "Show password"}
-          aria-pressed={visible}
           onClick={() => setVisible((value) => !value)}
         >
           {visible ? <EyeOffIcon /> : <EyeIcon />}

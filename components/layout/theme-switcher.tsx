@@ -33,7 +33,9 @@ const setTheme = (theme: string) => {
   document.documentElement.dataset.theme = theme;
   try {
     localStorage.setItem("theme", theme);
-  } catch {}
+  } catch (error) {
+    console.warn("[theme] failed to save the theme", error);
+  }
 };
 
 export const ThemeSwitcher = () => {

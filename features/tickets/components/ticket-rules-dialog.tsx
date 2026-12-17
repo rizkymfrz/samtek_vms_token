@@ -17,6 +17,11 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { alarmKindLabel } from "@/config/display-labels";
+import {
+  analyticLabel,
+  useAnalyticDirectory,
+} from "@/features/analytic-catalog";
+import { useFailureToast } from "@/hooks/use-failure-toast";
 import { useRuleToggle, useTicketRules } from "../hooks/use-ticket-rules";
 
 export const TicketRulesDialog = ({
@@ -30,10 +35,14 @@ export const TicketRulesDialog = ({
   initialServerId: string | null;
   onClose: () => void;
 }) => {
+  const catalog = useAnalyticDirectory();
   const [picked, setPicked] = useState<string | null>(null);
   const serverId = picked ?? initialServerId ?? servers[0]?.id ?? null;
   const { data, isPending, error: loadError } = useTicketRules(serverId);
   const { toggle, error } = useRuleToggle(serverId);
+  useFailureToast("Failed to load the rules", [
+    isOpen && loadError ? "You may not have access to them." : null,
+  ]);
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent size="md">
@@ -63,11 +72,6 @@ export const TicketRulesDialog = ({
                 <Spinner />
               </div>
             )}
-            {loadError && (
-              <FieldError>
-                Failed to load the rules. You may not have access to them.
-              </FieldError>
-            )}
             {data && data.items.length === 0 && (
               <p className="py-8 text-center text-xs text-muted-foreground">
                 This edge server has not sent any alarms yet. Event kinds show
@@ -89,13 +93,13 @@ export const TicketRulesDialog = ({
                         )}
                       </span>
                       <span className="text-muted-foreground">
-                        {rule.analyticId}
+                        {analyticLabel(catalog, rule.analyticId)}
                       </span>
                     </div>
                     <Switch
                       checked={rule.isEnabled}
                       disabled={toggle.isPending}
-                      aria-label={`Create tickets for ${rule.kind}`}
+                      aria-label={`Create tickets for ${alarmKindLabel(rule.kind)}`}
                       onCheckedChange={(isEnabled) =>
                         toggle.mutate({ id: rule.id, isEnabled })
                       }

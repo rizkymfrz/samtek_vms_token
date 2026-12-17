@@ -23,6 +23,8 @@ import {
 import { FieldError } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { useFailureToast } from "@/hooks/use-failure-toast";
+import { messageOf } from "@/lib/axios/browser-client";
 import { TicketDetailSummary } from "./ticket-detail-summary";
 import { TicketEvidence } from "./ticket-evidence";
 import { type NoteAction, TicketNoteForm } from "./ticket-note-form";
@@ -196,6 +198,9 @@ export const TicketDetailDialog = ({
   onClose: () => void;
 }) => {
   const { data: ticket, error } = useTicketDetail(ticketId);
+  useFailureToast("Failed to load the ticket", [
+    error && ticket?.id !== ticketId ? messageOf(error) : null,
+  ]);
   return (
     <Dialog
       open={ticketId !== null}
@@ -217,7 +222,7 @@ export const TicketDetailDialog = ({
             <DialogHeader icon={ShieldAlertIcon}>
               <DialogTitle>Ticket</DialogTitle>
               <DialogDescription>
-                {error ? "Failed to load the ticket." : "Loading…"}
+                {error ? "No ticket details." : "Loading…"}
               </DialogDescription>
             </DialogHeader>
             <Separator />

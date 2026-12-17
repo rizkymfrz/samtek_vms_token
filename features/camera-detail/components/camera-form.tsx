@@ -98,7 +98,7 @@ export const CameraForm = ({
               <Input
                 id={`${formId}-main`}
                 {...register("sourceMain")}
-                placeholder="rtsp://10.0.0.10/stream1"
+                placeholder="e.g. rtsp://10.0.0.10/stream1"
                 aria-invalid={!!errors.sourceMain}
               />
               {errors.sourceMain && (
@@ -112,7 +112,7 @@ export const CameraForm = ({
               <Input
                 id={`${formId}-sub`}
                 {...register("sourceSub")}
-                placeholder="rtsp://10.0.0.10/stream2"
+                placeholder="e.g. rtsp://10.0.0.10/stream2"
                 aria-invalid={!!errors.sourceSub}
               />
               {errors.sourceSub && (

@@ -52,6 +52,8 @@ export const acquireDetectionLease = (edgeId: string, deviceId: string) => {
     leases.delete(key);
     sendEdgeCommand(edgeDownTopic(edgeId), "bbox.unsubscribe", {
       device_id: deviceId,
-    }).catch(() => {});
+    }).catch((error: unknown) =>
+      console.warn(`[detections] ${key}: failed to unsubscribe`, error),
+    );
   };
 };

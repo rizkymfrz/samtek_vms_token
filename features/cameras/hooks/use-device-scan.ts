@@ -36,7 +36,10 @@ export const useDeviceScan = () => {
     () => () => {
       const current = active.current;
       if (current)
-        void stopDeviceScan(current.edgeId, current.scanId).catch(() => {});
+        void stopDeviceScan(current.edgeId, current.scanId).catch(
+          (error: unknown) =>
+            console.warn("[device-scan] failed to stop the scan", error),
+        );
     },
     [],
   );

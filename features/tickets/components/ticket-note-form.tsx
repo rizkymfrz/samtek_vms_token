@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Pick } from "@/components/shared/pick";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { NOTE_MAX_LENGTH, RESOLUTION_TYPES } from "../schemas/ticket";
 import type { TicketAction } from "../types";
@@ -44,13 +45,16 @@ export const TicketNoteForm = ({
     <div className="flex flex-col gap-2">
       <span className="text-sm font-medium">{NOTE_TITLE[action]}</span>
       {action === "request-resolution" && (
-        <Pick
-          label="Outcome"
-          items={RESOLUTION_ITEMS}
-          value={type}
-          onChange={setType}
-          className="w-full"
-        />
+        <Field>
+          <FieldLabel>Outcome</FieldLabel>
+          <Pick
+            label="Outcome"
+            items={RESOLUTION_ITEMS}
+            value={type}
+            onChange={setType}
+            className="w-full"
+          />
+        </Field>
       )}
       <Textarea
         value={note}

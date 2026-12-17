@@ -16,6 +16,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { useFailureToast } from "@/hooks/use-failure-toast";
 import type { PermissionOption, RoleDraft } from "../types";
 
 export type RoleAction = {
@@ -37,6 +38,7 @@ const Form = ({
   onClose: () => void;
 }) => {
   const formId = useId();
+  useFailureToast("Failed to load the permissions", [action.permissionsError]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [granted, setGranted] = useState<ReadonlySet<string>>(new Set());
@@ -94,11 +96,9 @@ const Form = ({
                 onChange={(event) => setDescription(event.target.value)}
               />
             </Field>
-            <Field>
-              <FieldLabel>Permissions</FieldLabel>
-              {action.permissionsError ? (
-                <FieldError>{action.permissionsError}</FieldError>
-              ) : (
+            {!action.permissionsError && (
+              <Field>
+                <FieldLabel>Permissions</FieldLabel>
                 <ul className="flex max-h-56 flex-col overflow-auto rounded border">
                   {action.permissions.map((permission) => (
                     <li
@@ -124,8 +124,8 @@ const Form = ({
                     </li>
                   ))}
                 </ul>
-              )}
-            </Field>
+              </Field>
+            )}
             {action.error && <FieldError>{action.error}</FieldError>}
           </DialogSection>
         </form>

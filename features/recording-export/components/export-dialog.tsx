@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { useFailureToast } from "@/hooks/use-failure-toast";
 import { formatBytes } from "@/lib/format-bytes";
 import {
   type ExportItem,
@@ -86,8 +87,8 @@ const ItemRow = ({
         </span>
       )}
       {status === "failed" && (
-        <span role="alert" className="text-xs text-destructive">
-          {item.error}
+        <span className="text-xs text-muted-foreground">
+          Failed to export the recording.
         </span>
       )}
     </>
@@ -137,12 +138,13 @@ const ItemRow = ({
 };
 
 const ExportForm = ({
+  isOpen,
   cameras,
   day,
   ranges,
   selection = null,
   onClose,
-}: ExportTarget & { onClose: () => void }) => {
+}: ExportTarget & { isOpen: boolean; onClose: () => void }) => {
   const [selectedKeys, setSelectedKeys] = useState(() =>
     cameras.slice(0, MAX_EXPORT_CAMERAS).map(itemKey),
   );
@@ -159,6 +161,18 @@ const ExportForm = ({
   const exporter = useRecordingExports();
   const { items } = exporter;
   const isLocked = items !== null;
+  useFailureToast(
+    "Failed to export the recording",
+    isOpen
+      ? (items ?? [])
+          .filter((item) => item.status === "failed" && item.error)
+          .map((item) =>
+            cameras.length > 1
+              ? `${item.camera.deviceName}: ${item.error}`
+              : item.error,
+          )
+      : [],
+  );
   const chosen = cameras.filter((camera) =>
     selectedKeys.includes(itemKey(camera)),
   );
@@ -387,6 +401,6 @@ export const ExportDialog = ({
   ...target
 }: ExportTarget & { open: boolean; onOpenChange: (open: boolean) => void }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <ExportForm {...target} onClose={() => onOpenChange(false)} />
+    <ExportForm {...target} isOpen={open} onClose={() => onOpenChange(false)} />
   </Dialog>
 );

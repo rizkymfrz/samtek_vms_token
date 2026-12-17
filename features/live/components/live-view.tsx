@@ -99,9 +99,6 @@ export const LiveView = ({ data }: { data: LiveData }) => {
             title="No layouts"
             description="Create a layout to start watching cameras."
           >
-            {actions.error && (
-              <p className="text-xs text-destructive">{actions.error}</p>
-            )}
             <Button onClick={createLayout} disabled={actions.create.isPending}>
               <PlusIcon />
               Create layout

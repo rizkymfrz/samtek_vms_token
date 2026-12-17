@@ -7,7 +7,6 @@ import {
   KeyRoundIcon,
   PlusIcon,
   ScanSearchIcon,
-  ServerIcon,
 } from "lucide-react";
 import { useId, useState } from "react";
 import { Pick } from "@/components/shared/pick";
@@ -35,6 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { SCAN_LOGINS } from "@/config/scan";
+import { useFailureToast } from "@/hooks/use-failure-toast";
 import { useDeviceScan } from "../hooks/use-device-scan";
 import {
   DEFAULT_PORTS,
@@ -57,7 +57,7 @@ const PHASE_TEXT = {
   running: "Scanning…",
   completed: "Scan finished.",
   cancelled: "Scan stopped.",
-  failed: "Scan failed.",
+  failed: "Failed to complete the scan.",
 } as const;
 
 export const ScanDialog = ({
@@ -79,6 +79,9 @@ export const ScanDialog = ({
   const [editedRange, setEditedRange] = useState<string | null>(null);
   const [ports, setPorts] = useState(DEFAULT_PORTS);
   const [formError, setFormError] = useState<string | null>(null);
+  useFailureToast("Failed to scan for cameras", [
+    isOpen ? session.error : null,
+  ]);
   const [used, setUsed] = useState<{
     serverId: string;
     credentials: ScanCredential[];
@@ -131,7 +134,6 @@ export const ScanDialog = ({
                 <FieldLabel>Edge server</FieldLabel>
                 <Pick
                   label="Edge server"
-                  icon={ServerIcon}
                   items={serverItems}
                   value={serverId}
                   onChange={setServerId}
@@ -157,9 +159,7 @@ export const ScanDialog = ({
                   disabled={isScanning}
                 />
               </Field>
-              {(formError || session.error) && (
-                <FieldError>{formError ?? session.error}</FieldError>
-              )}
+              {formError && <FieldError>{formError}</FieldError>}
             </form>
           </DialogSection>
           <DialogDivider />

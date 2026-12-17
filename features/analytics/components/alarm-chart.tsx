@@ -6,6 +6,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { formatHourMinute } from "@/lib/format-date";
 import type { AnalyticStats } from "../lib/analytics-overview";
 
 const HOUR_MS = 3_600_000;
@@ -14,14 +15,8 @@ const chartConfig = {
   alarms: { label: "Alarms", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
-const hour = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Jakarta",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
 const rangeLabel = (at: number) =>
-  `${hour.format(at)}–${hour.format(at + HOUR_MS)}`;
+  `${formatHourMinute(at)}–${formatHourMinute(at + HOUR_MS)}`;
 
 export const AlarmChart = ({ stats }: { stats: AnalyticStats }) => {
   const data = stats.hourly.map((alarms, index) => ({

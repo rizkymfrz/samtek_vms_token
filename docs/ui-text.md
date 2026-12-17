@@ -437,8 +437,8 @@ Teks menu dan page title: `Live view` (sentence case, §1). Section PTZ:
 Catatan kode:
 
 - Bila license edge server dari kamera di halaman tidak valid,
-  `LicenseNotice` tampil di atas grid (satu per edge server, tidak di
-  fullscreen) dan tile menampilkan `Live view blocked by the license`
+  `LicenseNotice` memunculkan toast `Live view is blocked` (satu per edge
+  server, tidak di fullscreen) dan tile menampilkan `Live view blocked by the license`
   (§3.10).
 - Toolbar tile Playback memakai `StreamDetections` yang sama dengan Live
   view (kanan bawah, muncul saat hover): `Audio`, `Open camera detail`,
@@ -505,8 +505,8 @@ adalah alias.
 | `blocked`      | Relay menjawab 401 pada WHEP untuk app `live` (lisensi edge server tidak valid, `edge.license.live_view` `blocked`). | Live view ditolak relay. Playback tidak terpengaruh. Dicoba ulang tiap 30 detik. | `Live view blocked by the license` |
 | `playing`      | Frame pertama diterima.                                                                                | Berjalan normal.                                         | Tanpa teks           |
 
-Pemberitahuan license (`LicenseNotice`, `features/license`) tampil di
-atas grid Live view (satu per edge server pada halaman, tidak tampil di
+Pemberitahuan license (`LicenseNotice`, `features/license`) tampil sebagai
+toast error `Live view is blocked` di Live view (satu per edge server pada halaman, tidak tampil di
 fullscreen) dan di halaman detail edge server, hanya bila license
 edge server tidak valid (`trusted` false): `Live view on {server} is
 blocked because the license is not valid ({reason}).` di Live view dan
@@ -573,6 +573,9 @@ Belum diterapkan:
 
 Catatan kode:
 
+- Export yang gagal memunculkan toast `Failed to export the recording`
+  dengan pesan galatnya (diawali nama kamera bila lebih dari satu kamera).
+  Baris kamera yang gagal menampilkan `Failed to export the recording.`
 - Tombol kecepatan (final): `Slower` / `Faster`. Tombol ini hanya
   mengubah kecepatan (`stepSpeed`), bukan memutar mundur, jadi
   `Rewind` / `Fast forward` tidak akurat. Ikon tidak berubah.
@@ -743,8 +746,11 @@ Catatan:
 needs to step in.` Kata `officer` tidak dipakai.
 - Pesan error service (`Ticket not found`, `Rule not found`, dan
   sejenisnya) belum terbukti tampil ke pengguna. Tidak diubah.
-- Event kind pada ticket rule memakai label kanonik kind alarm (§6.3).
-  `rule.analyticId` masih tampil mentah.
+- Gagal memuat tiket: toast `Failed to load the ticket` dan deskripsi
+  dialog `No ticket details.` Gagal memuat rule: toast `Failed to load the
+  rules` dengan deskripsi `You may not have access to them.`
+- Event kind pada ticket rule memakai label kanonik kind alarm (§6.3), dan
+  `rule.analyticId` memakai label dari katalog analytic.
 
 ### 3.15 Floor plans
 
@@ -827,7 +833,8 @@ Catatan:
   `+`: `Main`, `Main + Sub`, `Main + Sub + Third`.
 - Validasi form memakai `{Field} is required.`: `Name is required.`,
   `Edge server is required.`, `Main stream is required.`
-- Pesan scan yang gagal memakai `Failed to {verb} the scan.`
+- Scan yang gagal memunculkan toast `Failed to scan for cameras`. Pesannya
+  memakai `Failed to {verb} the scan.` Galat validasi form scan tetap inline.
 - Tombol toolbar `Scan cameras`. Judul dialog tetap `Scan for
 cameras`.
 - Judul `EmptyState`: `No cameras` (data kosong) dan `No cameras
@@ -871,8 +878,8 @@ Catatan:
 MQTT broker`. Peringatan sebagian memakai `Some data did not load`.
 - Placeholder memakai `e.g.`: `e.g. Jakarta branch`.
 - Hapus edge server dicegah bila masih memiliki kamera.
-- Bila license edge server tidak valid, `LicenseNotice` tampil di atas
-  kartu metrik: `Live view is blocked because the license on this edge
+- Bila license edge server tidak valid, `LicenseNotice` memunculkan toast
+  `Live view is blocked`: `Live view is blocked because the license on this edge
   server is not valid ({reason}).` (§3.10).
 - Dialog kamera dan form Camera detail menampilkan petunjuk license di
   bawah `Analytic` (`LicenseHint`). Kuota: `{n} of {m} licensed cameras
@@ -955,6 +962,8 @@ required.`
 - Deskripsi dialog tambah: `Create a user account.`
 - Placeholder memakai `e.g.` (`e.g. +628123456789`, `e.g. operator`).
 - Tombol tambah role di dalam dialog user: `Add role`.
+- Gagal memuat permission di dialog role: toast `Failed to load the
+  permissions`, dan field `Permissions` disembunyikan.
 
 ### 3.21 Camera detail
 
@@ -1204,8 +1213,8 @@ server (dipisah `Separator`), memakai `useLicense` (`staleTime` 60 detik).
 - Kamera yang ditahan: `1 camera is held and does not run analytics.` atau
   `{n} cameras are held and do not run analytics.`
 - State: `Loading license`, `Loading edge servers`, `No edge servers.`, `This edge server has not
-  reported its license.`, `Failed to load the license.`, `Failed to load
-  the edge servers.`
+  reported its license.` Gagal memuat: toast `Failed to load the license`
+  atau `Failed to load the edge servers`.
 
 #### Email server (`features/email-settings`)
 
@@ -1224,7 +1233,8 @@ Card di bawah alamat di halaman `/settings`, memakai API `/v1/settings/email`
 - `Test email`: alamat penerima dan `Send test email` (`Sending…`). Memakai
   pengaturan yang sudah tersimpan, jadi aktif setelah disimpan dan tanpa
   perubahan; tombol nonaktif sampai disimpan, tanpa teks petunjuk (aturan 32); hasil
-  `Test email sent successfully.` atau kalimat galat tetap dari API.
+  `Test email sent successfully.` atau toast `Failed to send the test email`
+  dengan kalimat galat dari API.
 - Tanpa permission `email-settings.read`: `You do not have permission to
   view the email settings.` Menyimpan tanpa `email-settings.manage` memberi
   toast galat dari API.

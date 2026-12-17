@@ -108,7 +108,9 @@ const CodeBlockCopyButton = ({
           navigator.clipboard
             .writeText(value)
             .then(() => setCopied(true))
-            .catch(() => {});
+            .catch((error: unknown) =>
+              console.warn("[code-block] failed to copy", error),
+            );
         }}
         {...props}
       >

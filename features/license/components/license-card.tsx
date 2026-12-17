@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { useFailureToast } from "@/hooks/use-failure-toast";
 import { formatDateTime } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { useLicense } from "../hooks/use-license";
@@ -26,6 +27,9 @@ const Detail = ({ label, value }: { label: string; value: string }) => (
 
 const ServerLicense = ({ server }: { server: LicenseServer }) => {
   const { data, isPending, isError } = useLicense(server.id);
+  useFailureToast("Failed to load the license", [
+    isError ? `The license of ${server.name} could not be loaded.` : null,
+  ]);
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
@@ -37,9 +41,6 @@ const ServerLicense = ({ server }: { server: LicenseServer }) => {
         )}
       </div>
       {isPending && <p className="text-muted-foreground">Loading license</p>}
-      {isError && (
-        <p className="text-destructive">Failed to load the license.</p>
-      )}
       {data === null && (
         <p className="text-muted-foreground">
           This edge server has not reported its license.
@@ -107,6 +108,9 @@ const ServerLicense = ({ server }: { server: LicenseServer }) => {
 
 export const LicenseCard = ({ className }: { className?: string }) => {
   const { data: servers, isPending, isError } = useLicenseServers();
+  useFailureToast("Failed to load the edge servers", [
+    isError ? "The licenses of the edge servers could not be loaded." : null,
+  ]);
   return (
     <Card className={className}>
       <CardHeader>
@@ -121,9 +125,6 @@ export const LicenseCard = ({ className }: { className?: string }) => {
       <CardContent className="flex flex-col gap-4 text-xs">
         {isPending && (
           <p className="text-muted-foreground">Loading edge servers</p>
-        )}
-        {isError && (
-          <p className="text-destructive">Failed to load the edge servers.</p>
         )}
         {servers?.length === 0 && (
           <p className="text-muted-foreground">No edge servers.</p>

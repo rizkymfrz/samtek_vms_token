@@ -50,6 +50,11 @@ export const formatTime = (value: Date | number | string) => {
   return `${found.hour}:${found.minute}:${found.second}`;
 };
 
+export const formatHourMinute = (value: Date | number | string) => {
+  const found = partsOf(value);
+  return `${found.hour}:${found.minute}`;
+};
+
 export const formatDateTime = (value: Date | number | string) =>
   `${formatDate(value)} ${formatTime(value)}`;
 

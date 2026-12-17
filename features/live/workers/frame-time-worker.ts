@@ -31,5 +31,7 @@ scope.onrtctransform = ({ transformer }) => {
       }),
     )
     .pipeTo(transformer.writable)
-    .catch(() => {});
+    .catch((error: unknown) =>
+      console.warn("[frame-time] stream ended", error),
+    );
 };

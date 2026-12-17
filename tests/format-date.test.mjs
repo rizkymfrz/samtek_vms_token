@@ -31,3 +31,9 @@ test("strings and dates give the same result", () => {
     formatDateTime(new Date(at)),
   );
 });
+
+test("formatHourMinute uses Jakarta time on a 24 hour clock", async () => {
+  const { formatHourMinute } = await import("../lib/format-date.ts");
+  assert.equal(formatHourMinute("2026-09-03T07:05:09Z"), "14:05");
+  assert.equal(formatHourMinute("2026-09-03T17:00:00Z"), "00:00");
+});

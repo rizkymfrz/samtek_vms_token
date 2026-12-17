@@ -57,6 +57,7 @@ const Form = ({ settings }: { settings: EmailSettings }) => {
   const [isClearing, setIsClearing] = useState(false);
   useFailureToast("Failed to save the email settings", [saveError]);
   useFailureToast("Failed to clear the email settings", [clearError]);
+  useFailureToast("Failed to send the test email", [testError]);
   const submit = handleSubmit((draft) => {
     const payload = toPayload(draft, settings);
     if (Object.keys(payload).length === 0) {
@@ -196,7 +197,6 @@ const Form = ({ settings }: { settings: EmailSettings }) => {
             Test email sent successfully.
           </p>
         )}
-        {testError && <p className="text-xs text-destructive">{testError}</p>}
       </CardContent>
       <CardFooter className="gap-2 *:flex-1">
         {settings.isConfigured && (
