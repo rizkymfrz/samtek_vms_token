@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, statSync, writeFileSync } from "node:fs";
-import { extname, relative, resolve } from "node:path";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { extname, relative, resolve, sep } from "node:path";
 import { parse } from "@babel/parser";
 import * as prettier from "prettier";
 
@@ -770,7 +770,7 @@ const fix = (source) => {
 };
 
 const fixSpacing = (text, file) => {
-  const path = relative(process.cwd(), file);
+  const path = relative(process.cwd(), file).split(sep).join("/");
   const scoped =
     /\.(ts|tsx)$/.test(path) &&
     ROOTS.some((root) => path.startsWith(`${root}/`));
@@ -812,10 +812,10 @@ const listFiles = (targets) => {
   const files = output
     .split("\n")
     .filter((file) => file && EXTENSIONS.has(extname(file)))
-    .filter((file) => !EXCLUDED.test(file));
+    .filter((file) => !EXCLUDED.test(file) && existsSync(file));
   if (targets.length === 0) return files;
   const prefixes = targets.map((target) => {
-    const path = relative(process.cwd(), resolve(target));
+    const path = relative(process.cwd(), resolve(target)).split(sep).join("/");
     return statSync(target).isDirectory() ? `${path}/` : path;
   });
   return files.filter((file) =>
