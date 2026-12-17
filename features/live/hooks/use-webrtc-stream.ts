@@ -2,15 +2,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pickRelayUrl } from "../lib/relay-url";
 import { watchLimits } from "../lib/watch-limits";
-import { requestAnswer, requestIceServers } from "../services/webrtc-signaling";
+import {
+  requestAnswer,
+  requestIceServers,
+  StreamRefusedError,
+} from "../services/webrtc-signaling";
 
 export type PlayerStatus =
-  "connecting" | "playing" | "reconnecting" | "unavailable";
+  "connecting" | "playing" | "reconnecting" | "unavailable" | "blocked";
 
 const ICE_WAIT_MS = 2000;
 const RETRY_FIRST_MS = 1000;
 const RETRY_MS = 2000;
 const SEAMLESS_RETRY_MS = 500;
+const BLOCKED_RETRY_MS = 30_000;
 const WATCH_MS = 500;
 const REMOTE_RESUME_GRACE_MS = 1500;
 const FRAME_TIME_LIMIT = 4000;
@@ -100,6 +105,12 @@ export const useWebrtcStream = (
       setStatus("reconnecting");
       retryTimer = setTimeout(connect, attempt === 0 ? retryFirstMs : retryMs);
       attempt += 1;
+    };
+    const hold = () => {
+      close();
+      if (abort.signal.aborted) return;
+      setStatus("blocked");
+      retryTimer = setTimeout(connect, BLOCKED_RETRY_MS);
     };
     const resume = () => {
       if (abort.signal.aborted) return;
@@ -199,6 +210,14 @@ export const useWebrtcStream = (
         if (session !== current) return;
         await current.setRemoteDescription({ type: "answer", sdp });
       } catch (error) {
+        if (
+          app === "live" &&
+          error instanceof StreamRefusedError &&
+          session === current
+        ) {
+          hold();
+          return;
+        }
         if (attempt === 0) console.warn(`[webrtc] ${stream}:`, error);
         if (session === current) retry();
         return;

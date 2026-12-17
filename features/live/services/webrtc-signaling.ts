@@ -9,6 +9,8 @@ const knownServers = new Map<
   { at: number; servers: Promise<RTCIceServer[]> }
 >();
 
+export class StreamRefusedError extends Error {}
+
 const whepUrl = (baseUrl: string, app: string, stream: string) =>
   `${baseUrl}/${encodeURIComponent(app)}/${encodeURIComponent(stream)}/whep`;
 
@@ -51,6 +53,7 @@ export const requestAnswer = async (
       AbortSignal.timeout(SIGNALING_TIMEOUT_MS),
     ]),
   });
+  if (response.status === 401) throw new StreamRefusedError("stream refused");
   if (response.status !== 201) throw new Error("stream not available");
   const sdp = await response.text();
   if (!sdp) throw new Error("stream not available");

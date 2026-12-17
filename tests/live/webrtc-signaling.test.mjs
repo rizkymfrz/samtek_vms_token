@@ -3,6 +3,7 @@ import { afterEach, test } from "node:test";
 import {
   requestAnswer,
   requestIceServers,
+  StreamRefusedError,
 } from "../../features/live/services/webrtc-signaling.ts";
 
 const realFetch = globalThis.fetch;
@@ -72,6 +73,31 @@ test("a stream the relay does not have is reported as unavailable", async () => 
       new AbortController().signal,
     ),
     /stream not available/,
+  );
+});
+
+test("a relay that refuses the viewer is told apart from a missing stream", async () => {
+  answering(401, '{"status":"error","error":"authentication error"}');
+  await assert.rejects(
+    requestAnswer(
+      "http://edge:7500",
+      "live",
+      "s",
+      "offer",
+      new AbortController().signal,
+    ),
+    StreamRefusedError,
+  );
+  answering(404, "");
+  await assert.rejects(
+    requestAnswer(
+      "http://edge:7500",
+      "live",
+      "s",
+      "offer",
+      new AbortController().signal,
+    ),
+    (error) => !(error instanceof StreamRefusedError),
   );
 });
 

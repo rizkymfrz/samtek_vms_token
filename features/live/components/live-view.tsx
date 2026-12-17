@@ -19,6 +19,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Pick } from "@/components/shared/pick";
 import { TileSlot } from "@/components/shared/tile-slot";
 import { Button } from "@/components/ui/button";
+import { LicenseNotice } from "@/features/license";
 import { PtzPanel, setPtzCamera } from "@/features/ptz";
 import { useDeviceDrag } from "@/hooks/use-device-drag";
 import { useFailureToast } from "@/hooks/use-failure-toast";
@@ -127,6 +128,12 @@ export const LiveView = ({ data }: { data: LiveData }) => {
     { length: pageSize },
     (_, position) => pageOf(cameraIds, page, pageSize)[position] ?? null,
   );
+  const visibleServers = new Map(
+    visible.flatMap((id) => {
+      const tile = id ? tileById.get(id) : null;
+      return tile ? [[tile.serverId, tile.serverName] as const] : [];
+    }),
+  );
   return (
     <PageShell>
       <SidePanel>
@@ -230,6 +237,14 @@ export const LiveView = ({ data }: { data: LiveData }) => {
               </Button>
             </div>
           </div>
+          {!isFullscreen &&
+            [...visibleServers].map(([serverId, serverName]) => (
+              <LicenseNotice
+                key={serverId}
+                serverId={serverId}
+                serverName={serverName}
+              />
+            ))}
           {detail ? (
             <div
               className="grid grid-cols-1 gap-0 border-t border-l sm:grid-cols-2 md:grid-cols-(--columns) lg:min-h-0 lg:flex-1 lg:grid-rows-(--rows)"

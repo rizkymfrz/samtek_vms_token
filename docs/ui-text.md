@@ -498,7 +498,18 @@ adalah alias.
 | `connecting`   | Awal sesi atau URL berubah.                                                                            | Stream sedang menghubungkan.                             | `Connecting…`        |
 | `reconnecting` | Koneksi terputus atau perlu dicoba ulang.                                                              | Stream mencoba terhubung kembali.                        | `Reconnecting…`      |
 | `unavailable`  | Relay tidak punya alamat WebRTC (`webrtcUrl` dan `webrtcUrlLocal` kosong) atau elemen video belum ada. | Alamat stream belum tersedia. Bukan berarti kamera mati. | `Stream unavailable` |
+| `blocked`      | Relay menjawab 401 pada WHEP untuk app `live` (lisensi edge server tidak valid, `edge.license.live_view` `blocked`). | Live view ditolak relay. Playback tidak terpengaruh. Dicoba ulang tiap 30 detik. | `Live view blocked by the license` |
 | `playing`      | Frame pertama diterima.                                                                                | Berjalan normal.                                         | Tanpa teks           |
+
+Pemberitahuan license (`LicenseNotice`, `features/license`) tampil di
+atas grid Live view (satu per edge server pada halaman, tidak tampil di
+fullscreen) dan di halaman detail edge server, hanya bila license
+edge server tidak valid (`trusted` false): `Live view on {server} is
+blocked because the license is not valid ({reason}).` di Live view dan
+`Live view is blocked because the license on this edge server is not
+valid ({reason}).` di detail server. `{reason}` memakai `reasonLabel`
+dalam huruf kecil. Data memakai `useLicense` (`staleTime` 60 detik),
+jadi pemberitahuan bisa tertinggal sampai semenit dari tile.
 
 `Stream unavailable` kini mencakup dua penyebab berbeda (device
 `error` dengan alasan stream, dan alamat relay kosong). Keduanya

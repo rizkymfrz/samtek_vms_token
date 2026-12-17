@@ -20,6 +20,7 @@ const HINT = {
   connecting: "Connecting…",
   reconnecting: "Reconnecting…",
   unavailable: "Stream unavailable",
+  blocked: "Live view blocked by the license",
   playing: null,
 } as const;
 
@@ -188,7 +189,7 @@ export const WebrtcPlayer = ({
       )}
       {hint && !isHolding && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-sidebar text-muted-foreground">
-          {status === "unavailable" ? (
+          {status === "unavailable" || status === "blocked" ? (
             <VideoOffIcon className="size-8" />
           ) : (
             <Loader2Icon className="size-8 animate-spin" />

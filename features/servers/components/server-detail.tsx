@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { mqttConfig } from "@/config/mqtt";
+import { LicenseNotice } from "@/features/license";
 import { MetricChart } from "./metric-chart";
 import { Stats } from "./stats";
 import { StorageCard } from "./storage-card";
@@ -75,6 +76,7 @@ export const ServerDetail = ({
           </Button>
         </div>
       </div>
+      <LicenseNotice serverId={server.id} />
       <div className="grid gap-4 lg:flex-1 lg:grid-cols-2 lg:auto-rows-fr">
         <MetricChart
           title="CPU temperature"
