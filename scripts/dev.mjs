@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -68,14 +68,28 @@ const worker = () => {
   );
 };
 
+const stopTree = (child) => {
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], {
+      stdio: "ignore",
+    });
+  } else {
+    child.kill();
+  }
+};
+
 const desktop = async () => {
   worker();
-  const next = spawn("npx", ["next", "dev"], { cwd: root, stdio: "inherit" });
+  const next = spawn(
+    process.execPath,
+    [resolve("node_modules/next/dist/bin/next"), "dev"],
+    { cwd: root, stdio: "inherit" },
+  );
   try {
     await waitFor("http://localhost:3000");
     await run("npx", ["electron", "electron/main.cjs"]);
   } finally {
-    next.kill();
+    stopTree(next);
   }
 };
 

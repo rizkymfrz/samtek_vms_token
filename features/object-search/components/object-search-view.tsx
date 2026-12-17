@@ -155,7 +155,7 @@ export const ObjectSearchView = () => {
         <EmptyState
           icon={<SearchIcon />}
           title="Search is not available on this edge server"
-          description="The text model is missing or failed to load, or the edge server does not run on Linux."
+          description="The text model is missing or failed to load, or the edge server does not support search."
         />
       ) : data && rows.length === 0 ? (
         <EmptyState

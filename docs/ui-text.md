@@ -696,7 +696,9 @@ Catatan:
   bertitik: `Search text is required.`, `Search text contains control
 characters.`, `Start time must be before end time.`
 - Pesan `Search is not available on this edge server` menggantikan
-  `edge` saja (§3.8).
+  `edge` saja (§3.8). Deskripsinya `The text model is missing or failed
+to load, or the edge server does not support search.`, tanpa menyebut
+  sistem operasi: indeks pencarian ada di Edge Linux dan Windows.
 - Satu orang yang muncul lagi di kamera mendapat `Track key` baru.
   Tidak ada identitas lintas track. Itu batas fitur, bukan galat.
 
