@@ -1,5 +1,6 @@
 import { isSameDay } from "date-fns";
 import {
+  ActivityIcon,
   BellIcon,
   FastForwardIcon,
   PauseIcon,
@@ -15,6 +16,7 @@ import { Pick } from "@/components/shared/pick";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { useAlertMarkers } from "@/features/alerts";
+import { useCameraEventMarkers } from "@/features/camera-events";
 import {
   PlaybackBoxLayer,
   type PlaybackSession,
@@ -119,6 +121,7 @@ export const PlaybackPanel = ({
     isRemote,
   );
   const alertMarkers = useAlertMarkers(applied, [detail.name]);
+  const eventMarkers = useCameraEventMarkers(applied, [detail.name]);
   const { from, to } = dayBounds(applied);
   const ranges = extendToNewest(
     query.data?.ranges ?? [],
@@ -267,12 +270,19 @@ export const PlaybackPanel = ({
             value={alertMarkers.value}
             onChange={alertMarkers.onChange}
           />
+          <Pick
+            label="Camera event type"
+            icon={ActivityIcon}
+            items={eventMarkers.items}
+            value={eventMarkers.value}
+            onChange={eventMarkers.onChange}
+          />
         </div>
       </div>
       <PlaybackTimeline
         key={from.getTime()}
         ranges={ranges}
-        markers={alertMarkers.markers}
+        markers={[...alertMarkers.markers, ...eventMarkers.markers]}
         dayStart={from.getTime()}
         dayEnd={to.getTime()}
         position={position}

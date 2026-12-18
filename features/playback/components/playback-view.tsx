@@ -1,5 +1,6 @@
 "use client";
 import {
+  ActivityIcon,
   BellIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -23,6 +24,7 @@ import {
   PlaybackTimeline,
   snapToRange,
 } from "@/features/camera-detail/playback";
+import { useCameraEventMarkers } from "@/features/camera-events";
 import {
   addCameras,
   CameraTreePanel,
@@ -102,6 +104,10 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
   const ranges = mergeRanges([...rangesById.values()]);
   const { from, to } = dayBounds(day);
   const alertMarkers = useAlertMarkers(
+    day,
+    visible.map((tile) => tile.name),
+  );
+  const eventMarkers = useCameraEventMarkers(
     day,
     visible.map((tile) => tile.name),
   );
@@ -299,6 +305,13 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
                 value={alertMarkers.value}
                 onChange={alertMarkers.onChange}
               />
+              <Pick
+                label="Camera event type"
+                icon={ActivityIcon}
+                items={eventMarkers.items}
+                value={eventMarkers.value}
+                onChange={eventMarkers.onChange}
+              />
             </div>
             <PlaybackTimeline
               key={from.getTime()}
@@ -307,7 +320,7 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
                 id: tile.id,
                 ranges: rangesById.get(tile.id) ?? [],
               }))}
-              markers={alertMarkers.markers}
+              markers={[...alertMarkers.markers, ...eventMarkers.markers]}
               dayStart={from.getTime()}
               dayEnd={to.getTime()}
               position={clock.position}
