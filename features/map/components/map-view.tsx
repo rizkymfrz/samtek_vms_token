@@ -113,8 +113,12 @@ export const MapView = ({ data: initial }: { data: MapData }) => {
   const serverOnline = useServerOnline();
   const isFaulty = useDeviceFaulty();
   const fault = useDeviceFault();
-  const online = new Set(
-    data.servers.filter((s) => serverOnline(s, s.online)).map((s) => s.id),
+  const online = useMemo(
+    () =>
+      new Set(
+        data.servers.filter((s) => serverOnline(s, s.online)).map((s) => s.id),
+      ),
+    [data.servers, serverOnline],
   );
   const selected = data.markers.find((m) => markerKey(m) === selectedKey);
   const server =

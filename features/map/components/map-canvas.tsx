@@ -29,10 +29,14 @@ const TRAIL_CASING = "trail-casing";
 const TRAIL_LINE = "trail-line";
 const ORBIT_DEG_PER_MS = 0.01;
 const FOLLOW_EASE = 0.05;
+const MAX_PIXEL_RATIO = 1.5;
+const MAP_KEEP_ALIVE_MS = 10 * 60 * 1000;
+const GRID_INTERVAL_MS = 150;
 const ZOOM = { group: 13, server: 16, device: 17.5 } as const;
 export const markerKey = (marker: MapMarker) => `${marker.type}:${marker.id}`;
 
 type FaultCheck = (edgeId: string, deviceId: string) => boolean;
+type Pin = { marker: MapMarker; pin: Marker; element: HTMLElement };
 
 const isActive = (
   marker: MapMarker,
@@ -68,8 +72,16 @@ const cssVar = (name: string) =>
 const mix = (first: string, percent: number, second: string) =>
   `color-mix(in oklch, ${cssVar(first)} ${percent}%, ${cssVar(second)})`;
 
+let colorContext: CanvasRenderingContext2D | null = null;
+
 const resolveColor = (css: string) => {
-  const context = document.createElement("canvas").getContext("2d");
+  if (!colorContext) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    colorContext = canvas.getContext("2d", { willReadFrequently: true });
+  }
+  const context = colorContext;
   if (!context) return css;
   context.clearRect(0, 0, 1, 1);
   context.fillStyle = css;
@@ -243,7 +255,21 @@ const addGrid = (map: MapLibreMap) => {
     },
     paint: { "text-halo-width": 1.5 },
   });
-  map.on("move", () => updateGrid(map));
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let last = 0;
+  map.on("move", () => {
+    if (timer !== null) return;
+    const wait = Math.max(0, GRID_INTERVAL_MS - (performance.now() - last));
+    timer = setTimeout(() => {
+      timer = null;
+      last = performance.now();
+      updateGrid(map);
+    }, wait);
+  });
+  map.once("remove", () => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+  });
   updateGrid(map);
 };
 
@@ -353,12 +379,14 @@ export const MapCanvas = ({
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const ready = useRef<Promise<MapLibreMap> | null>(null);
-  const pins = useRef<Marker[]>([]);
+  const pins = useRef(new Map<string, Pin>());
+  const pinsMap = useRef<MapLibreMap | null>(null);
+  const releaseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pinElements, setPinElements] = useState<
     { marker: MapMarker; element: HTMLElement }[]
   >([]);
   const orbit = useRef<number | null>(null);
-  const [bearing, setBearing] = useState(0);
+  const compass = useRef<SVGSVGElement>(null);
   const fitted = useRef(false);
   const home = useRef<{
     center: [number, number];
@@ -387,9 +415,30 @@ export const MapCanvas = ({
     orbit.current = null;
   };
   useEffect(() => {
+    if (releaseTimer.current !== null) {
+      clearTimeout(releaseTimer.current);
+      releaseTimer.current = null;
+    }
+    const release = () => {
+      stopOrbit();
+      releaseTimer.current = setTimeout(() => {
+        releaseTimer.current = null;
+        const pending = ready.current;
+        ready.current = null;
+        map.current = null;
+        pins.current.clear();
+        pinsMap.current = null;
+        void pending?.then((instance) => instance.remove());
+      }, MAP_KEEP_ALIVE_MS);
+    };
+    if (ready.current) {
+      void ready.current.then((instance) => {
+        if (map.current === instance) instance.resize();
+      });
+      return release;
+    }
     const node = container.current;
     if (!node) return;
-    let disposed = false;
     ready.current = import("maplibre-gl").then((maplibregl) => {
       maplibregl.setWorkerUrl(WORKER_URL);
       const initial = markersRef.current;
@@ -420,9 +469,15 @@ export const MapCanvas = ({
         container: node,
         style: MAP_STYLE_URL,
         attributionControl: false,
+        fadeDuration: 0,
+        pixelRatio: Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO),
         ...start,
       });
-      instance.on("rotate", () => setBearing(instance.getBearing()));
+      instance.on("rotate", () => {
+        if (compass.current) {
+          compass.current.style.rotate = `${-instance.getBearing()}deg`;
+        }
+      });
       instance.on("load", () => {
         addGrid(instance);
         addBuildings(instance);
@@ -430,14 +485,23 @@ export const MapCanvas = ({
         setTrail(instance, trailRef.current);
         applyTheme(instance);
       });
+      let themeFrame: number | null = null;
       const observer = new MutationObserver(() => {
-        if (instance.isStyleLoaded()) applyTheme(instance);
+        if (themeFrame !== null) return;
+        themeFrame = requestAnimationFrame(() => {
+          themeFrame = null;
+          if (instance.isStyleLoaded()) applyTheme(instance);
+        });
       });
       observer.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ["class", "data-theme"],
       });
-      instance.once("remove", () => observer.disconnect());
+      instance.once("remove", () => {
+        observer.disconnect();
+        if (themeFrame !== null) cancelAnimationFrame(themeFrame);
+        themeFrame = null;
+      });
       for (const event of ["mousedown", "touchstart", "wheel"] as const) {
         instance.on(event, stopOrbit);
       }
@@ -448,16 +512,10 @@ export const MapCanvas = ({
           onSelectRef.current(null);
         }
       });
-      if (disposed) instance.remove();
-      else map.current = instance;
+      map.current = instance;
       return instance;
     });
-    return () => {
-      disposed = true;
-      stopOrbit();
-      map.current?.remove();
-      map.current = null;
-    };
+    return release;
   }, []);
   useEffect(() => {
     void ready.current?.then((instance) => {
@@ -469,29 +527,57 @@ export const MapCanvas = ({
     void ready.current?.then(async (instance) => {
       if (cancelled || map.current !== instance) return;
       const maplibregl = await import("maplibre-gl");
-      for (const pin of pins.current) pin.remove();
+      if (cancelled || map.current !== instance) return;
+      if (pinsMap.current !== instance) {
+        for (const { pin } of pins.current.values()) pin.remove();
+        pins.current.clear();
+        pinsMap.current = instance;
+      }
       const elements: { marker: MapMarker; element: HTMLElement }[] = [];
-      pins.current = markers.map((marker) => {
-        const element = document.createElement("div");
-        element.addEventListener("click", (event) => {
-          event.stopPropagation();
-          onSelectRef.current(markerKey(marker));
-        });
-        elements.push({ marker, element });
-        const pin = new maplibregl.Marker({
-          element,
-          draggable: isDraggable,
-          anchor: "bottom",
-          offset: [0, -6],
-        })
-          .setLngLat([marker.longitude, marker.latitude])
-          .addTo(instance);
-        pin.on("dragend", () => {
-          const { lat, lng } = pin.getLngLat();
-          onMoveRef.current(marker, lat, lng);
-        });
-        return pin;
-      });
+      const present = new Set<string>();
+      for (const marker of markers) {
+        const key = markerKey(marker);
+        present.add(key);
+        let entry = pins.current.get(key);
+        if (entry) {
+          entry.marker = marker;
+          const at = entry.pin.getLngLat();
+          if (at.lng !== marker.longitude || at.lat !== marker.latitude) {
+            entry.pin.setLngLat([marker.longitude, marker.latitude]);
+          }
+          entry.pin.setDraggable(isDraggable);
+        } else {
+          const element = document.createElement("div");
+          const created: Pin = {
+            marker,
+            element,
+            pin: new maplibregl.Marker({
+              element,
+              draggable: isDraggable,
+              anchor: "bottom",
+              offset: [0, -6],
+            })
+              .setLngLat([marker.longitude, marker.latitude])
+              .addTo(instance),
+          };
+          element.addEventListener("click", (event) => {
+            event.stopPropagation();
+            onSelectRef.current(markerKey(created.marker));
+          });
+          created.pin.on("dragend", () => {
+            const { lat, lng } = created.pin.getLngLat();
+            onMoveRef.current(created.marker, lat, lng);
+          });
+          pins.current.set(key, created);
+          entry = created;
+        }
+        elements.push({ marker, element: entry.element });
+      }
+      for (const [key, entry] of pins.current) {
+        if (present.has(key)) continue;
+        entry.pin.remove();
+        pins.current.delete(key);
+      }
       setPinElements(elements);
       if (!fitted.current && markers.length > 1) {
         fitted.current = true;
@@ -689,7 +775,7 @@ export const MapCanvas = ({
           title="Reset north and tilt"
           onClick={() => runOnMap((instance) => instance.resetNorthPitch())}
         >
-          <NavigationIcon style={{ rotate: `${-bearing}deg` }} />
+          <NavigationIcon ref={compass} />
         </Button>
       </div>
     </div>
