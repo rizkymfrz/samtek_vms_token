@@ -13,6 +13,7 @@ export const QUERY_KEYS = {
   nvrs: ["nvrs"],
   speakerAudio: ["speaker-audio"],
   speakerCalls: ["speaker-calls"],
+  cameraEvents: ["camera-events"],
   contacts: ["contacts"],
   emailSettings: ["email-settings"],
   emailTemplates: ["email-templates"],

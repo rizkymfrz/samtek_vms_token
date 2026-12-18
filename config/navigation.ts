@@ -1,4 +1,5 @@
 import {
+  ActivityIcon,
   BarChart3Icon,
   BellIcon,
   BellRingIcon,
@@ -44,6 +45,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/live", title: "Live view", icon: RadioIcon },
       { href: "/playback", title: "Playback", icon: RewindIcon },
       { href: "/alerts", title: "Alarms", icon: BellIcon },
+      { href: "/events", title: "Camera events", icon: ActivityIcon },
       { href: "/search", title: "Object search", icon: ScanSearchIcon },
       { href: "/tickets", title: "Tickets", icon: TicketIcon },
     ],

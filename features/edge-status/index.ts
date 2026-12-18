@@ -55,7 +55,11 @@ export {
 
 export { ulid } from "./lib/ulid";
 
-export type { EdgeAlarmMessage, EdgeClipMessage } from "./schemas/edge-message";
+export type {
+  EdgeAlarmMessage,
+  EdgeCameraEventMessage,
+  EdgeClipMessage,
+} from "./schemas/edge-message";
 
 export {
   getEdgeStatus,

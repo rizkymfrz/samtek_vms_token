@@ -75,7 +75,12 @@ const moment = (day: string, time: string, offsetMinutes = 0) => {
   );
 };
 
-const customWindow = (filters: Filters) => {
+export type TimeFilters = Pick<
+  Filters,
+  "range" | "from" | "to" | "fromTime" | "toTime"
+>;
+
+const customWindow = (filters: TimeFilters) => {
   if (filters.range !== CUSTOM_RANGE || !filters.from || !filters.to) {
     return null;
   }
@@ -84,7 +89,7 @@ const customWindow = (filters: Filters) => {
   return end > since ? { since, end } : null;
 };
 
-export const rangeKey = (filters: Filters) => {
+export const rangeKey = (filters: TimeFilters) => {
   if (customWindow(filters))
     return `custom:${filters.from}T${filters.fromTime}:${filters.to}T${filters.toTime}`;
   const hours =
@@ -93,7 +98,7 @@ export const rangeKey = (filters: Filters) => {
   return `last:${hours}`;
 };
 
-export const alertWindow = (filters: Filters, now: number) => {
+export const alertWindow = (filters: TimeFilters, now: number) => {
   const custom = customWindow(filters);
   if (custom) {
     return {

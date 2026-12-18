@@ -24,6 +24,7 @@ import {
   type EdgeStatusMessage,
   edgeStatusSchema,
   eventAlarmSchema,
+  eventCameraSchema,
   eventClipSchema,
   eventRecognitionSchema,
   playbackBboxesSchema,
@@ -437,6 +438,15 @@ const receive = (topic: string, payload: Uint8Array) => {
       kind: "clip",
       edgeId: topicEdge,
       data: clip.data.data,
+    });
+    return;
+  }
+  const cameraEvent = eventCameraSchema.safeParse(json);
+  if (cameraEvent.success) {
+    publishEdgeEvent(cameraEvent.data.id, {
+      kind: "camera",
+      edgeId: topicEdge,
+      data: cameraEvent.data.data,
     });
     return;
   }

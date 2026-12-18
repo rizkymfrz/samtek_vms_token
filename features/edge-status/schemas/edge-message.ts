@@ -389,9 +389,26 @@ export const eventRecognitionSchema = z.object({
   }),
 });
 
+export const eventCameraSchema = z.object({
+  type: z.literal("event.camera"),
+  ...eventEnvelope,
+  data: z.object({
+    event_id: z.string().min(1),
+    device_id: z.string().min(1).optional(),
+    occurred_at: z.iso.datetime(),
+    kind: z.string(),
+    topic: z.string(),
+    operation: z.string(),
+    source: z.record(z.string(), z.string()).catch({}),
+    data: z.record(z.string(), z.string()).catch({}),
+  }),
+});
+
 export type EdgeAlarmMessage = z.output<typeof eventAlarmSchema>["data"];
 export type EdgeClipMessage = z.output<typeof eventClipSchema>["data"];
 
 export type EdgeRecognitionMessage = z.output<
   typeof eventRecognitionSchema
 >["data"];
+
+export type EdgeCameraEventMessage = z.output<typeof eventCameraSchema>["data"];

@@ -1577,6 +1577,35 @@ password.`
 - Edge yang belum melaporkan `nvrs` ditolak API (`NVRS_NOT_SUPPORTED`);
   pesannya tampil apa adanya di dialog.
 
+### 3.33 Camera events
+
+Halaman `/events` (`features/camera-events`), menu `Camera events` di grup
+Monitoring. Page title sama dengan menu. Tata letak mengikuti halaman
+Alarms (§3.12): panel samping kiri (`SidePanel`) berisi filter dan daftar
+kamera dengan hitungan, di kanan baris alat (hitungan `1–20 of 57`, tombol
+`Previous page` dan `Next page`) dan tabel. Tidak ada tampilan grid dan
+tombol ekspor, karena event tidak punya gambar.
+
+Data: `GET /v1/camera-events` tiap Edge (lewat `app/api/camera-events`),
+digabung dan diurutkan terbaru dulu. Event baru masuk langsung lewat MQTT
+`event.camera` (semua topic yang diteruskan Edge, termasuk yang tidak
+disimpan); riwayat HTTP hanya memuat topic di `Topics to keep` (§3.21).
+Tanpa MQTT, halaman memuat ulang tiap 15 detik. Event yang masuk lewat MQTT
+tidak dimuat ulang bila tab ditutup dan tidak ada di riwayat bila topic-nya
+tidak disimpan. Ini bukan alarm: tidak ada gambar, klip, atau tiket.
+
+| Teks                | Aturan                                                                                                                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel `Filters`    | Pencarian `Search events…`, `Time range` (sama dengan Alarms; `Custom range` memunculkan `From`, `From time`, `To`, `To time`), `Type`, `State`, tombol `Reset`.                     |
+| Panel `Cameras`    | `All cameras` dan kamera yang punya event, masing-masing dengan hitungan; klik kamera yang sama lagi untuk membatalkan.                                                              |
+| `Type`             | `All types` dan label tiap jenis event yang ada. `State`: `Changed` (bawaan), `Initial state`, `Removed`, `All states`.                                                              |
+| Kolom              | `Time` (jam dan tanggal), `Event`, `Camera`, `Edge server`, `Details`.                                                                                                              |
+| Label event        | Peta `kind` ke label di `features/camera-events/lib/event-labels.ts` (`Motion`, `Cell motion`, `Tamper`, `Sound detected`, dan seterusnya); kind lain dibuat sentence case.        |
+| Badge pada `Event` | Hanya bila bukan `Changed`: `Initial state` (keadaan saat langganan dibuat, bukan kejadian baru) atau `Removed`.                                                                    |
+| Details            | Isi `data` ONVIF sebagai `Key: value` dipisah koma, nama kunci dipecah per kata (`Is motion: true`); `—` bila kosong.                                                               |
+| Empty state        | `No events found` / `Events appear here after a camera reports them. Turn on Camera events on the camera.`; dengan filter: `No events match the filters.`                           |
+| Loading dan galat  | Hitungan menampilkan `Loading…`; edge yang gagal: toast `Some edge servers did not respond`.                                                                                        |
+
 ## 4. Quality rules
 
 1. Panel title tidak diakhiri titik.

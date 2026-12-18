@@ -1,5 +1,6 @@
 import type {
   EdgeAlarmMessage,
+  EdgeCameraEventMessage,
   EdgeClipMessage,
   EdgeRecognitionMessage,
 } from "../schemas/edge-message";
@@ -7,6 +8,7 @@ import type {
 export type EdgeEvent =
   | { kind: "alarm"; edgeId: string; data: EdgeAlarmMessage }
   | { kind: "clip"; edgeId: string; data: EdgeClipMessage }
+  | { kind: "camera"; edgeId: string; data: EdgeCameraEventMessage }
   | { kind: "recognition"; edgeId: string; data: EdgeRecognitionMessage };
 
 const SEEN_LIMIT = 500;
