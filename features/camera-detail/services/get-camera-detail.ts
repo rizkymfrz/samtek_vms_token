@@ -22,6 +22,7 @@ type Device = {
   perimeters?: CameraDetail["perimeters"] | null;
   searchIndex?: CameraDetail["searchIndex"];
   speakerRule?: CameraDetail["speakerRule"];
+  cameraEvents?: CameraDetail["cameraEvents"];
 };
 
 type Server = {
@@ -58,6 +59,7 @@ const toDetail = (
   perimeters: device.perimeters ?? emptyPerimeters(),
   searchIndex: device.searchIndex,
   speakerRule: device.speakerRule,
+  cameraEvents: device.cameraEvents,
 });
 
 export const getCameraDetail = async (

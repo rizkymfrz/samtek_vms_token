@@ -18,6 +18,7 @@ import type { ParamSpec } from "@/features/edge-status";
 import { LicenseHint, useLicense, withLicenseMark } from "@/features/license";
 import { OFF_SEARCH_INDEX } from "@/lib/api/search-index";
 import { AnalyticParamFields } from "./analytic-params";
+import { CameraEventsFields } from "./camera-events-fields";
 import { RecordingFields } from "./recording-fields";
 import { SearchIndexFields } from "./search-index-fields";
 import { SpeakerRuleFields } from "./speaker-rule-fields";
@@ -150,6 +151,7 @@ export const CameraForm = ({
             <RecordingFields detail={detail} form={form} />
             <SearchIndexFields detail={detail} form={form} specs={specs} />
             <SpeakerRuleFields detail={detail} form={form} specs={specs} />
+            <CameraEventsFields detail={detail} form={form} />
           </div>
           <Separator orientation="vertical" className="max-lg:hidden" />
           <div className="flex min-w-0 flex-col gap-4">

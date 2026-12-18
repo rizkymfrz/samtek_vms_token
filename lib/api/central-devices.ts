@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { analyticParamsSchema } from "./analytic-params";
+import { cameraEventsSchema } from "./camera-events";
 import { createCentralClient, failureMessage } from "./central-client";
 import { fetchAllPages } from "./central-pages";
 import type { CentralServer } from "./edge-registry";
@@ -29,6 +30,7 @@ export const deviceSchema = z.object({
   recordingRemote: recordingRemoteSchema.nullable().optional(),
   searchIndex: searchIndexSchema.nullable().optional(),
   speakerRule: speakerRuleSchema.nullable().optional(),
+  cameraEvents: cameraEventsSchema.nullable().optional(),
   applyStatus: z.enum(["applied", "rejected"]).nullable().catch(null),
   applyError: applyErrorSchema.nullable().catch(null),
 });

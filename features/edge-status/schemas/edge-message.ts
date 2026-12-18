@@ -130,6 +130,17 @@ export const edgeStateSchema = z.object({
       )
       .optional()
       .catch(undefined),
+    camera_events: z
+      .array(
+        z.object({
+          device_id: z.string(),
+          status: z.enum(["connecting", "connected", "error"]),
+          reason: z.string().optional().catch(undefined),
+          since: z.iso.datetime(),
+        }),
+      )
+      .optional()
+      .catch(undefined),
   }),
 });
 

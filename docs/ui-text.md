@@ -980,6 +980,7 @@ Page title: nama kamera (fallback `Camera`). Tab: `Configuration`,
 | Search index              | Pengaturan indeks untuk Object search (§3.13): label yang diindeks dan interval. Perubahannya me-restart analisis.                                              | Toggle `Object search`.                                                                                                                                                                                                         | Embedding index           | `Index status`             |
 | Speaker rule              | Aturan memutar audio di speaker SIP saat alarm kamera cocok (`speakerRule`). Toggle mati menghapus aturannya.                                                   | Toggle `Speaker`. Field: `Speakers`, `Audio file`, `Repeat`, `Maximum duration (seconds)`, `Alarm types`, `Labels`, `Cooldown (seconds)`, `Only play on a schedule` (`Days`, `From`, `Until`, `Time zone`), tombol `Test rule`. | Alarm sound, Horn rule    | `Test rule`                |
 | Recording target          | Tujuan rekaman kamera saat toggle `Recording` nyala: `Edge server` (`isRecordingEnabled`) atau satu NVR milik server yang sama (`recordingRemote`). Keduanya tidak pernah menyala bersamaan. | Field `Record to` (daftar: `Edge server` dan nama NVR; NVR nonaktif memakai akhiran `(disabled)`) dan `Channel (optional)` (hanya untuk NVR; kosong berarti edge mencarinya dari IP stream utama). | Remote recording, Storage | `Record to`                |
+| Camera events             | Event analitik yang dilaporkan kamera lewat ONVIF (gerakan, sabotase, suara, dan lainnya), dibaca edge (`cameraEvents`). Bukan alarm analytic dan bukan Profile M penuh. Toggle mati menghapus pengaturannya. | Toggle `Camera events`. Field: `Event source` (`Camera` atau `NVR`; tampil bila kamera merekam ke NVR), `ONVIF port` (hanya sumber `Camera`), `Topics to read` (kosong berarti semua topic), `Topics to keep` (disimpan di edge untuk riwayat). | ONVIF event, Profile M | `Topics to read` |
 | Index status              | Status indeks: `Off`, `Starting`, `Active`, `Unavailable`.                                                                                                      | Badge. `Off` berarti indeks mati, berbeda dari `Disabled` pada kamera.                                                                                                                                                          |                           | `Active`                   |
 | Labels to index           | Jenis objek yang diindeks (`person`, dan sebagainya).                                                                                                           | Field.                                                                                                                                                                                                                          |                           | `Labels to index`          |
 | Indexing                  | Proses membuat embedding teks-gambar untuk objek. Interval dalam detik.                                                                                         | Teks UI. Istilah teknis `embedding` tidak ditampilkan.                                                                                                                                                                          | Embedding                 | `Seconds between indexing` |
@@ -1023,6 +1024,22 @@ view`, `Pause live view`, `Restart camera`, `Pause analytics`.
   one on the NVRs page.`; tanpa izin: `You do not have permission to view
   NVRs.`; NVR yang tidak dikenal: `Unknown NVR (ID {id})`. Galat channel:
   `Channel must be between 1 and 256.`
+- Toggle `Camera events` tampil bila API mengirim `cameraEvents`. Bila edge
+  belum melaporkan `camera_events` di `edge.state`, toggle tidak bisa
+  dinyalakan: `This edge server cannot read camera events yet.` (edge
+  online) atau `Camera events are available when the edge server is
+  online.`. Status per kamera tampil satu baris di bawah field saat toggle
+  nyala: `Reading events from the camera.` (`connected`, hijau),
+  `Connecting…` (`connecting`, kuning), dan untuk `error` (merah) teks menurut
+  alasannya: `The main stream has no address.`, `The main stream has no user
+  name or password.`, `Finding this camera on the NVR…`, `The NVR channel of
+  this camera is not known. Enter the channel.`, `The camera rejected the
+  user name or password.`, serta alasan NVR yang sama dengan status channel
+  rekaman; cadangan `The events cannot be read right now.`. Galat validasi:
+  `Enter a port from 1 to 65535.`, `Stored topics must be among the topics to
+  read.`, `Record this camera on an NVR to read events through it.`. Topic
+  ditampilkan tanpa awalan `tns1:`; daftar pilihannya saran, bukan katalog
+  dari edge.
 - Label parameter analytic datang dari Edge: `title` tiap properti di
   `params_schema`; label dibuat dari kunci hanya bila `title` kosong.
   Keterangan (`description`) hanya dipakai untuk toggle; parameter lain

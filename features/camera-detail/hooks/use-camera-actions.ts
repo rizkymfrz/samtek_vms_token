@@ -10,6 +10,7 @@ import {
 } from "@/features/cameras";
 import { licenseErrorMessage } from "@/features/license";
 import type { AnalyticParams } from "@/lib/api/analytic-params";
+import type { CameraEventsInput } from "@/lib/api/camera-events";
 import type { Perimeters } from "@/lib/api/perimeters";
 import type { SearchIndexConfig } from "@/lib/api/search-index";
 import type { SpeakerRuleInput } from "@/lib/api/speaker-rule";
@@ -26,12 +27,14 @@ export const useCameraActions = (record: CameraRecord) => {
       analyticParams,
       searchIndex,
       speakerRule,
+      cameraEvents,
     }: {
       draft: Draft;
       perimeters?: Perimeters;
       analyticParams?: AnalyticParams;
       searchIndex?: SearchIndexConfig | null;
       speakerRule?: SpeakerRuleInput | null;
+      cameraEvents?: CameraEventsInput | null;
     }) => {
       await updateCamera(record, {
         ...toUpdatePayload(draft, record),
@@ -39,6 +42,7 @@ export const useCameraActions = (record: CameraRecord) => {
         perimeters,
         searchIndex,
         speakerRule,
+        cameraEvents,
       });
     },
     onSuccess: () => {

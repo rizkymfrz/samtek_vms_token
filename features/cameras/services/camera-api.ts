@@ -1,4 +1,5 @@
 import type { AnalyticParams } from "@/lib/api/analytic-params";
+import type { CameraEventsInput } from "@/lib/api/camera-events";
 import type { Perimeters } from "@/lib/api/perimeters";
 import type { RecordingRemoteInput } from "@/lib/api/recording-remote";
 import type { SearchIndexConfig } from "@/lib/api/search-index";
@@ -30,6 +31,7 @@ type UpdatePayload = {
   perimeters?: Perimeters;
   searchIndex?: SearchIndexConfig | null;
   speakerRule?: SpeakerRuleInput | null;
+  cameraEvents?: CameraEventsInput | null;
 };
 
 export const createCamera = async (serverId: string, payload: CreatePayload) =>

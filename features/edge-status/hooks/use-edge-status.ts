@@ -6,6 +6,7 @@ import {
   faultKey,
   getAllAlarmEvents,
   getBodyworn,
+  getEdgeCameraEvents,
   getEdgeCatalog,
   getEdgeRecording,
   getEdgeSearchIndex,
@@ -16,6 +17,7 @@ import {
   getRecordingDevice,
   getServerAlarmEvents,
   getServerBodyworn,
+  getServerEdgeCameraEvents,
   getServerEdgeCatalog,
   getServerEdgeRecording,
   getServerEdgeSearchIndex,
@@ -139,4 +141,11 @@ export const useAlarmEvents = () =>
     subscribeEdgeStatus,
     getAllAlarmEvents,
     getServerAlarmEvents,
+  );
+
+export const useEdgeCameraEvents = (edgeId: string) =>
+  useSyncExternalStore(
+    subscribeEdgeStatus,
+    () => getEdgeCameraEvents(edgeId),
+    getServerEdgeCameraEvents,
   );

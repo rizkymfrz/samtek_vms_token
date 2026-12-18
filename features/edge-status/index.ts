@@ -16,6 +16,7 @@ export {
   useAnalyticCatalog,
   useBodyworn,
   useDeviceFault,
+  useEdgeCameraEvents,
   useDeviceFaulty,
   useEdgeRecording,
   useEdgeSearchIndex,
@@ -29,6 +30,7 @@ export {
 export type {
   AlarmEventSpec,
   BodywornState,
+  CameraEventsStatus,
   DetailField,
   DetailFieldType,
   EdgeEntry,
@@ -52,6 +54,7 @@ export {
 } from "./lib/edge-event-bus";
 
 export { ulid } from "./lib/ulid";
+
 export type { EdgeAlarmMessage, EdgeClipMessage } from "./schemas/edge-message";
 
 export {

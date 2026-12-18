@@ -1,5 +1,6 @@
 import type { CameraRecord } from "@/features/cameras";
 import type { AnalyticParams } from "@/lib/api/analytic-params";
+import type { CameraEvents } from "@/lib/api/camera-events";
 import type { Perimeters } from "@/lib/api/perimeters";
 import type { RecordingRemote } from "@/lib/api/recording-remote";
 import type { SearchIndexConfig } from "@/lib/api/search-index";
@@ -31,6 +32,7 @@ export type CameraDetail = {
   perimeters: Perimeters;
   searchIndex: SearchIndexConfig | null | undefined;
   speakerRule: SpeakerRule | null | undefined;
+  cameraEvents: CameraEvents | null | undefined;
 };
 
 export type Tool = "line" | "polygon" | null;

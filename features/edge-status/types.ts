@@ -40,6 +40,12 @@ export type EdgeSearchIndex = {
   devices: ReadonlyMap<string, SearchIndexStatus>;
 };
 
+export type CameraEventsStatus = {
+  status: "connecting" | "connected" | "error";
+  reason: string | null;
+  since: number;
+};
+
 export type NvrHealth = {
   status: "online" | "offline" | "unknown";
   reason: string | null;
@@ -106,6 +112,7 @@ export type EdgeStatusState = {
   searchIndex: ReadonlyMap<string, EdgeSearchIndex>;
   recordingStatus: ReadonlyMap<string, ReadonlyMap<string, RecordingDevice>>;
   nvrs: ReadonlyMap<string, ReadonlyMap<string, NvrHealth>>;
+  cameraEvents: ReadonlyMap<string, ReadonlyMap<string, CameraEventsStatus>>;
 };
 
 export type DetectionStatus = "unknown" | "ok" | "warning" | "alert";

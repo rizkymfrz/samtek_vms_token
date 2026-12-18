@@ -33,6 +33,7 @@ import type {
   AlarmEventSpec,
   AnalyticDescriptor,
   BodywornState,
+  CameraEventsStatus,
   EdgeEntry,
   EdgeRecording,
   EdgeSample,
@@ -65,6 +66,7 @@ const EMPTY: EdgeStatusState = {
   searchIndex: new Map(),
   recordingStatus: new Map(),
   nvrs: new Map(),
+  cameraEvents: new Map(),
 };
 
 let state = EMPTY;
@@ -308,6 +310,31 @@ const setNvrs = (
   setState({ nvrs });
 };
 
+const setCameraEvents = (
+  edgeId: string,
+  next: z.infer<typeof edgeStateSchema>["data"]["camera_events"] | null,
+) => {
+  if (!next && !state.cameraEvents.has(edgeId)) return;
+  const cameraEvents = new Map(state.cameraEvents);
+  if (!next) cameraEvents.delete(edgeId);
+  else {
+    cameraEvents.set(
+      edgeId,
+      new Map<string, CameraEventsStatus>(
+        next.map((entry) => [
+          entry.device_id,
+          {
+            status: entry.status,
+            reason: entry.reason ?? null,
+            since: Date.parse(entry.since),
+          },
+        ]),
+      ),
+    );
+  }
+  setState({ cameraEvents });
+};
+
 const toTime = (value: string | undefined) =>
   value === undefined ? null : Date.parse(value);
 
@@ -492,6 +519,10 @@ const receive = (topic: string, payload: Uint8Array) => {
       );
     }
     setNvrs(topicEdge, online ? announced.data.data.nvrs : null);
+    setCameraEvents(
+      topicEdge,
+      online ? announced.data.data.camera_events : null,
+    );
     if (!online) {
       setSearchIndex(topicEdge, null);
       setCatalog(topicEdge, null);
@@ -651,6 +682,12 @@ export const getNvrHealth = (edgeId: string, nvrId: string) =>
   state.nvrs.get(edgeId)?.get(nvrId) ?? NO_NVR;
 
 export const getServerNvrHealth = () => NO_NVR;
+const NO_CAMERA_EVENTS: ReadonlyMap<string, CameraEventsStatus> | null = null;
+
+export const getEdgeCameraEvents = (edgeId: string) =>
+  state.cameraEvents.get(edgeId) ?? NO_CAMERA_EVENTS;
+
+export const getServerEdgeCameraEvents = () => NO_CAMERA_EVENTS;
 const NO_SEARCH_INDEX: EdgeSearchIndex | null = null;
 
 export const getEdgeSearchIndex = (edgeId: string) =>
