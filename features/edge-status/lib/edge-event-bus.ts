@@ -9,7 +9,8 @@ export type EdgeEvent =
   | { kind: "alarm"; edgeId: string; data: EdgeAlarmMessage }
   | { kind: "clip"; edgeId: string; data: EdgeClipMessage }
   | { kind: "camera"; edgeId: string; data: EdgeCameraEventMessage }
-  | { kind: "recognition"; edgeId: string; data: EdgeRecognitionMessage };
+  | { kind: "recognition"; edgeId: string; data: EdgeRecognitionMessage }
+  | { kind: "backup"; edgeId: string };
 
 const SEEN_LIMIT = 500;
 const seen = new Set<string>();

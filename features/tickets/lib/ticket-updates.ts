@@ -1,9 +1,10 @@
 import type { MqttClient } from "mqtt";
 import { mqttConfig } from "@/config/mqtt";
-import { connectMqtt } from "@/lib/mqtt/browser-client";
+import { sharedMqtt } from "@/lib/mqtt/shared-client";
 import { ticketUpdatedMessageSchema } from "../schemas/ticket";
 
-const TICKETS_TOPIC = "samtek/v1/tickets/+";
+const TICKETS_PREFIX = "samtek/v1/tickets/";
+const TICKETS_TOPIC = `${TICKETS_PREFIX}+`;
 
 type Listener = () => void;
 
@@ -15,7 +16,8 @@ const notify = () => {
   for (const listener of listeners) listener();
 };
 
-const receive = (_topic: string, payload: Uint8Array) => {
+const receive = (topic: string, payload: Uint8Array) => {
+  if (!topic.startsWith(TICKETS_PREFIX)) return;
   let json: unknown;
   try {
     json = JSON.parse(new TextDecoder().decode(payload));
@@ -27,22 +29,31 @@ const receive = (_topic: string, payload: Uint8Array) => {
   notify();
 };
 
+let hasConnected = false;
+
+const onConnect = () => {
+  client?.subscribe(TICKETS_TOPIC, { qos: 1 });
+  if (hasConnected) notify();
+  hasConnected = true;
+};
+
+const onError = (error: Error) =>
+  console.error("[tickets] broker error:", error.message);
+
 const start = () => {
-  client = connectMqtt();
-  let hasConnected = false;
-  client?.on("connect", () => {
-    client?.subscribe(TICKETS_TOPIC, { qos: 1 });
-    if (hasConnected) notify();
-    hasConnected = true;
-  });
+  client = sharedMqtt();
+  hasConnected = false;
+  client?.on("connect", onConnect);
   client?.on("message", receive);
-  client?.on("error", (error) =>
-    console.error("[tickets] broker error:", error.message),
-  );
+  client?.on("error", onError);
+  if (client?.connected) onConnect();
 };
 
 const stop = () => {
-  client?.end(true);
+  client?.off("connect", onConnect);
+  client?.off("message", receive);
+  client?.off("error", onError);
+  client?.unsubscribe(TICKETS_TOPIC);
   client = null;
 };
 

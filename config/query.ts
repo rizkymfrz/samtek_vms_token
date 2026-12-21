@@ -11,6 +11,7 @@ export const QUERY_KEYS = {
   users: ["users"],
   speakers: ["speakers"],
   nvrs: ["nvrs"],
+  storage: ["storage"],
   speakerAudio: ["speaker-audio"],
   speakerCalls: ["speaker-calls"],
   cameraEvents: ["camera-events"],

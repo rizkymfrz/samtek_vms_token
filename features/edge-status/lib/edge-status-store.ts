@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { EDGE_UP_TOPIC, mqttConfig } from "@/config/mqtt";
 import { EDGE_STATUS_TIMEOUT_MS } from "@/config/server-status";
 import type { DeviceFault } from "@/lib/device-state";
-import { connectMqtt } from "@/lib/mqtt/browser-client";
+import { sharedMqtt } from "@/lib/mqtt/shared-client";
 import { mergeEvents, toDescriptors } from "./analytic-catalog";
 import { toDetectionObject } from "./detection-object";
 import { ingestDetections } from "./detection-store";
@@ -18,6 +18,7 @@ import { buildEnvelope } from "./envelope";
 import { ingestPlaybackBoxes } from "./playback-box-store";
 import {
   detectionBboxesSchema,
+  edgeBackupSchema,
   type EdgeResultData,
   edgeResultSchema,
   edgeStateSchema,
@@ -375,6 +376,7 @@ const setRecordingStatus = (
 };
 
 const receive = (topic: string, payload: Uint8Array) => {
+  if (!topic.endsWith("/up")) return;
   let json: unknown;
   try {
     json = JSON.parse(new TextDecoder().decode(payload));
@@ -448,6 +450,11 @@ const receive = (topic: string, payload: Uint8Array) => {
       edgeId: topicEdge,
       data: cameraEvent.data.data,
     });
+    return;
+  }
+  const backup = edgeBackupSchema.safeParse(json);
+  if (backup.success) {
+    publishEdgeEvent(backup.data.id, { kind: "backup", edgeId: topicEdge });
     return;
   }
   const recognition = eventRecognitionSchema.safeParse(json);
@@ -557,16 +564,18 @@ const tick = () => {
 
 export const startEdgeStatus = () => {
   if (isStarted) return;
-  client = connectMqtt();
+  client = sharedMqtt();
   if (!client) return;
   isStarted = true;
   let hasConnected = false;
-  client.on("connect", () => {
+  const onConnect = () => {
     client?.subscribe(EDGE_UP_TOPIC, { qos: 1 });
     setState({ isConnected: true, error: null });
     if (hasConnected) publishEdgeReconnect();
     hasConnected = true;
-  });
+  };
+  client.on("connect", onConnect);
+  if (client.connected) onConnect();
   client.on("close", () => {
     setState({ isConnected: false, online: new Set() });
   });

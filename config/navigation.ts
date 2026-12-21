@@ -6,6 +6,7 @@ import {
   Building2Icon,
   CctvIcon,
   ContactIcon,
+  DatabaseIcon,
   FileAudioIcon,
   HardDriveIcon,
   HistoryIcon,
@@ -89,6 +90,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: HardDriveIcon,
         children: "nvrs",
       },
+      { href: "/storage", title: "Storage", icon: DatabaseIcon },
     ],
   },
   {

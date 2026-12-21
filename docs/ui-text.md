@@ -42,6 +42,8 @@ kecuali bagian bertanda **[Keputusan produk]**.
     ditulis mengikuti Speakers (§3.31).
   - **NVRs** (`/nvrs`, `features/nvrs`): teksnya ditulis mengikuti
     Speakers (§3.32).
+  - **Storage** (`/storage`, `features/storage`): teksnya ditulis
+    mengikuti NVRs (§3.34).
   - **Analytics** (`/analytics`, `features/analytics`): diaudit
     teksnya (§3.19). Halaman kelola wajah (`faces`) belum diaudit.
   - **Edge servers** (`/servers`, `features/servers`): diaudit
@@ -1606,6 +1608,69 @@ tidak disimpan. Ini bukan alarm: tidak ada gambar, klip, atau tiket.
 | Details            | Isi `data` ONVIF sebagai `Key: value` dipisah koma, nama kunci dipecah per kata (`Is motion: true`); `—` bila kosong.                                                               |
 | Empty state        | `No events found` / `Events appear here after a camera reports them. Turn on Camera events on the camera.`; dengan filter: `No events match the filters.`                           |
 | Loading dan galat  | Hitungan menampilkan `Loading…`; edge yang gagal: toast `Some edge servers did not respond`.                                                                                        |
+
+### 3.34 Storage
+
+Menu dan page title: `Storage` (rute `/storage`, grup `Devices`). Satu
+halaman untuk backup ke disk eksternal di tiap edge server, mengikuti NVRs
+(§3.32): panel samping dengan filter dan daftar edge server, kartu status
+backup per edge server, tabel disk, dialog `Allow disk` dan `Edit disk`,
+dan hapus. Daftar disk menggabungkan dua sumber berdasarkan UUID: disk yang
+sedang dicolok (HTTP lokal Edge `GET /v1/storage/backup/disks`) dan disk yang
+diizinkan (API central `/v1/edge-servers/{serverId}/backup-disks`). Status
+backup dari API central `GET /v1/edge-servers/{serverId}/backup`. Pesan MQTT
+`edge.backup` dan `edge.backup_disks` (disk dicolok atau dicabut) hanya memicu
+muat ulang lewat BFF; data tetap dari HTTP. Tanpa MQTT, halaman memuat ulang
+tiap 15 detik. `edge.backup` dikirim tiap perubahan dan tiap 5 menit, tidak
+retained, jadi laporan bisa tertinggal sampai 5 menit bila pesan hilang.
+
+Toolbar: `Allow disk` (aksi utama) dan `Back up now` (`secondary`). `Back up
+now` memakai edge server yang dipilih di panel samping, atau satu-satunya
+edge server; tanpa itu tombol nonaktif dengan accessible description `Select
+an edge server to back up.`
+
+| Canonical     | Definition                                                                                                                                  | Context & preferred wording                                                                                                  | Avoid                | Example                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------- | ----------------------- |
+| Storage       | Disk eksternal (HDD atau SSD) tempat edge server menyalin datanya. Bukan disk utama edge server (itu kartu metrik `Storage usage`, §3.18).      | Menu, page title, tabel.                                                                                                     | Backup disk, Drive   | `Storage`               |
+| Backup        | Salinan terjadwal harian rekaman, bukti alarm, dan data analitik ke disk eksternal. Data di disk utama tidak berubah.                          | Kartu status, tombol `Back up now`.                                                                                          | Mirror, Sync         | `Last backup`           |
+| Disk ID       | UUID filesystem disk seperti dilaporkan udev (`uuid`). Tidak bisa diubah setelah disk diizinkan.                                              | Field dialog.                                                                                                                | UUID, Serial         | `401c12db1c12cc32`      |
+| Access        | Apakah edge server boleh me-mount disk: `Allowed`, `Disabled` (tercatat, `isEnabled` mati), `Not allowed` (dicolok tetapi belum diizinkan).  | Kolom `Access` dan filter.                                                                                                   | Permission           | `Allowed`               |
+| Status (disk) | Keadaan disk di edge server: `Ready`, `Not prepared`, `Not mounted`, `Not connected`, atau masalahnya (`Same disk as the data`, `Unsupported filesystem`, `Not writable`, `Unavailable`). | Kolom `Status`. Disk yang sama dengan data dan belum diizinkan disembunyikan.                                            | Mounted, Detected    | `Ready`                 |
+| Configuration | `applyStatus` terakhir yang dilaporkan edge untuk disk: `Applied`, `Rejected`, `Pending`. `Applied` bukan berarti disk sedang dicolok.        | Kolom tabel. Tooltip memuat `applyError.message`. Sama dengan NVRs.                                                          |                      | `Applied`               |
+| Backup status | `state` laporan backup: `Off`, `Scheduled`, `Waiting for a disk`, `Backing up`, `Disk full`, `Failed`.                                        | Kartu status. Tooltip pada `Failed` memuat alasannya (`Same disk as the data`, `The disk could not be mounted.`, dan seterusnya). |                      | `Scheduled`             |
+
+Catatan:
+
+- Kartu status memuat `Status`, `Disk` (titik mount), `Free space`
+  (`{free} of {total}`), `Last backup` (`Never` bila belum ada), `Next backup`,
+  `Copied` (`{n} files, {size}`) dan `Skipped` (`{n} files`). Singular dan
+  plural benar (`1 file`).
+- Edge server tanpa laporan: `The edge server has not reported a backup.`
+  Backup mati di edge server (route HTTP 404): `Backup is off on this edge
+  server.` Edge server tidak menjawab: `The edge server does not answer.`
+- Kolom tabel: `Disk` (nama dan device atau Disk ID), `Edge server`,
+  `Filesystem`, `Space`, `Access`, `Status`, `Configuration`, `Created`,
+  `Actions`. Aksi per baris: `Prepare disk` (hanya disk yang sudah
+  ter-mount, bisa dipakai, dan belum bertanda; menulis penanda tanpa
+  memformat) dan hapus. Klik baris membuka dialog.
+- Dialog: `Allow disk` / `Allow an edge server to use a disk for backup.`,
+  `Edit disk` / `Change the details of this disk.` Field: `Edge server` (hanya
+  saat izin baru), `Disk ID` (terkunci saat ubah), `Disk name (optional)`,
+  toggle `Enabled` / `A disabled disk is not used for backup.`
+- Hapus: `Remove this disk?` / `The edge server can no longer use the disk for
+  backup.` / `Remove disk`. Disk dilepas dari daftar izin; isi disk tidak
+  dihapus. Kata `Remove`, bukan `Delete`, karena tidak ada data yang dihapus.
+- Empty state: `No disks` / `Connect a disk to an edge server, then allow it.`;
+  `No disks found` / `No disks match the filters.`
+- Toast galat: `Failed to remove the disk`, `Failed to start the backup`,
+  `Failed to prepare the disk`; `Some data did not load` bila edge server atau
+  API tidak menjawab.
+- Pesan tanpa izin: `You do not have permission to view storage.`
+- `Prepare` dan `Back up now` langsung ke Edge lewat BFF (`app/api/storage/`).
+  Sebelum meneruskan, BFF membaca `backup-disks` server itu dari API central
+  sehingga pengguna tanpa izin `backup-disks.read` ditolak (403). API central
+  belum punya izin khusus untuk menjalankan atau menyiapkan backup, jadi
+  izin yang diperiksa hanya baca.
 
 ## 4. Quality rules
 
