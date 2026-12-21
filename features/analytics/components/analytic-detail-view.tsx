@@ -10,6 +10,7 @@ import Link from "next/link";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { SidePanel } from "@/components/layout/side-panel";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Toolbar } from "@/components/shared/list-toolbar";
 import { Pick } from "@/components/shared/pick";
 import { Button } from "@/components/ui/button";
 import type { AnalyticGroup } from "@/features/analytic-catalog";
@@ -42,46 +43,52 @@ export const AnalyticDetailView = ({
         ref={stage}
         className="flex min-w-0 flex-1 flex-col gap-4 p-4 lg:min-h-0"
       >
-        <div className="flex flex-wrap items-center justify-start gap-2">
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label="Fullscreen"
-            title="Fullscreen"
-            onClick={() => stage.current?.requestFullscreen?.()}
-          >
-            <MaximizeIcon />
-          </Button>
-          <Pick
-            label="Stream"
-            icon={SignalIcon}
-            items={QUALITY_ITEMS}
-            value={quality}
-            onChange={(next) => setQuality(next as StreamQuality)}
-          />
-          {group.hasStats && (
-            <Button
-              variant="secondary"
-              className="ml-auto"
-              nativeButton={false}
-              render={<Link href={`/analytics/${group.slug}/stats`} />}
-            >
-              <ChartColumnIcon />
-              Statistics
-            </Button>
-          )}
-          {group.slug === FACE_RECOGNITION_SLUG && (
-            <Button
-              variant="secondary"
-              className="ml-auto"
-              nativeButton={false}
-              render={<Link href={`/analytics/${group.slug}/faces`} />}
-            >
-              <ScanFaceIcon />
-              Manage faces
-            </Button>
-          )}
-        </div>
+        <Toolbar
+          actions={
+            <>
+              {group.hasStats && (
+                <Button
+                  variant="secondary"
+                  nativeButton={false}
+                  render={<Link href={`/analytics/${group.slug}/stats`} />}
+                >
+                  <ChartColumnIcon />
+                  Statistics
+                </Button>
+              )}
+              {group.slug === FACE_RECOGNITION_SLUG && (
+                <Button
+                  variant="secondary"
+                  nativeButton={false}
+                  render={<Link href={`/analytics/${group.slug}/faces`} />}
+                >
+                  <ScanFaceIcon />
+                  Manage faces
+                </Button>
+              )}
+            </>
+          }
+          controls={
+            <>
+              <Pick
+                label="Stream"
+                icon={SignalIcon}
+                items={QUALITY_ITEMS}
+                value={quality}
+                onChange={(next) => setQuality(next as StreamQuality)}
+              />
+              <Button
+                variant="secondary"
+                size="icon"
+                aria-label="Fullscreen"
+                title="Fullscreen"
+                onClick={() => stage.current?.requestFullscreen?.()}
+              >
+                <MaximizeIcon />
+              </Button>
+            </>
+          }
+        />
         {tiles.length === 0 ? (
           <EmptyState
             icon={<CctvIcon />}

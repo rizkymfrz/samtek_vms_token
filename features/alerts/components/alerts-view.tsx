@@ -1,8 +1,6 @@
 "use client";
 import {
   BellIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   DownloadIcon,
   Grid3x3Icon,
   LayoutGridIcon,
@@ -17,6 +15,7 @@ import {
 import { PageShell } from "@/components/layout/page-shell";
 import { SidePanel } from "@/components/layout/side-panel";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { Pick } from "@/components/shared/pick";
 import { Button } from "@/components/ui/button";
 import { useFailureToast } from "@/hooks/use-failure-toast";
@@ -89,7 +88,6 @@ export const AlertsView = ({
     () => countByCamera(data.rows, filters, data.now),
     [data.rows, data.now, filters],
   );
-  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   const visible = matches.slice(page * pageSize, (page + 1) * pageSize);
   const open: AlertRow | null =
     data.rows.find((row) => row.id === openId) ?? null;
@@ -112,54 +110,40 @@ export const AlertsView = ({
         />
       </SidePanel>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 lg:min-h-0">
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <span className="mr-2 text-xs text-muted-foreground tabular-nums">
-            {isLoading
-              ? "Loading…"
-              : matches.length === 0
-                ? "0 alarms"
-                : `${page * pageSize + 1}–${Math.min((page + 1) * pageSize, matches.length)} of ${matches.length}`}
-          </span>
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label="Previous page"
-            disabled={page === 0}
-            onClick={() => setPage(page - 1)}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label="Next page"
-            disabled={page >= pages - 1}
-            onClick={() => setPage(page + 1)}
-          >
-            <ChevronRightIcon />
-          </Button>
-          <Pick
-            label="View"
-            icon={LayoutGridIcon}
-            items={VIEW_ITEMS}
-            value={view}
-            onChange={(next) => {
-              setView(next as View);
-              setPage(0);
-            }}
-          />
-          {view === "grid" && (
-            <Pick
-              label="Grid"
-              icon={Grid3x3Icon}
-              items={gridItems}
-              value={grid}
-              onChange={(next) => {
-                setGrid(next);
-                setPage(0);
-              }}
-            />
-          )}
+        <ListToolbar
+          noun="alarms"
+          page={page}
+          pageSize={pageSize}
+          total={matches.length}
+          isLoading={isLoading}
+          onPageChange={setPage}
+          controls={
+            <>
+              <Pick
+                label="View"
+                icon={LayoutGridIcon}
+                items={VIEW_ITEMS}
+                value={view}
+                onChange={(next) => {
+                  setView(next as View);
+                  setPage(0);
+                }}
+              />
+              {view === "grid" && (
+                <Pick
+                  label="Grid"
+                  icon={Grid3x3Icon}
+                  items={gridItems}
+                  value={grid}
+                  onChange={(next) => {
+                    setGrid(next);
+                    setPage(0);
+                  }}
+                />
+              )}
+            </>
+          }
+        >
           <Button
             disabled={isLoading || matches.length === 0}
             onClick={() => setIsExportOpen(true)}
@@ -167,7 +151,7 @@ export const AlertsView = ({
             <DownloadIcon />
             Export alarms
           </Button>
-        </div>
+        </ListToolbar>
         {matches.length === 0 ? (
           <EmptyState
             icon={<BellIcon />}

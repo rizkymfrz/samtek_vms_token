@@ -2,8 +2,6 @@
 import {
   ActivityIcon,
   BellIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   Grid3x3Icon,
   LoaderIcon,
   MaximizeIcon,
@@ -15,6 +13,7 @@ import { type CSSProperties, useRef, useState } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { SidePanel } from "@/components/layout/side-panel";
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageStepper } from "@/components/shared/list-toolbar";
 import { Pick } from "@/components/shared/pick";
 import { TileSlot } from "@/components/shared/tile-slot";
 import { Button } from "@/components/ui/button";
@@ -180,31 +179,15 @@ export const PlaybackView = ({ data }: { data: LiveData }) => {
                 onChange={(next) => setQuality(next as StreamQuality)}
               />
               {pages > 1 && (
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    aria-label="Previous page"
-                    disabled={page === 0}
-                    onClick={() => setPageIndex(page - 1)}
-                  >
-                    <ChevronLeftIcon />
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    aria-label="Next page"
-                    disabled={page === pages - 1}
-                    onClick={() => setPageIndex(page + 1)}
-                  >
-                    <ChevronRightIcon />
-                  </Button>
-                </div>
+                <PageStepper
+                  page={page}
+                  pages={pages}
+                  onPageChange={setPageIndex}
+                />
               )}
               <Button
                 variant="secondary"
                 size="icon"
-                className="ml-auto"
                 aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                 title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                 onClick={toggleFullscreen}

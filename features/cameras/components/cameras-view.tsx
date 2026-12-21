@@ -1,8 +1,6 @@
 "use client";
 import {
   CctvIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   Grid3x3Icon,
   LayoutGridIcon,
   PlusIcon,
@@ -15,6 +13,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { SidePanel } from "@/components/layout/side-panel";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { Pick } from "@/components/shared/pick";
 import { Button } from "@/components/ui/button";
 import {
@@ -150,70 +149,53 @@ export const CamerasView = ({ data }: { data: CameraData }) => {
         />
       </SidePanel>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 lg:min-h-0">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Button
-              onClick={() => {
-                setInitial(null);
-                setDialog("new");
-              }}
-            >
-              <PlusIcon />
-              Add camera
-            </Button>
-            <Button variant="secondary" onClick={() => setIsScanOpen(true)}>
-              <ScanSearchIcon />
-              Scan cameras
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <span className="mr-2 text-xs text-muted-foreground tabular-nums">
-              {matches.length === 0
-                ? "0 cameras"
-                : `${safePage * pageSize + 1}–${Math.min((safePage + 1) * pageSize, matches.length)} of ${matches.length}`}
-            </span>
-            <Button
-              variant="secondary"
-              size="icon"
-              aria-label="Previous page"
-              disabled={safePage === 0}
-              onClick={() => setPage(safePage - 1)}
-            >
-              <ChevronLeftIcon />
-            </Button>
-            <Button
-              variant="secondary"
-              size="icon"
-              aria-label="Next page"
-              disabled={safePage >= pages - 1}
-              onClick={() => setPage(safePage + 1)}
-            >
-              <ChevronRightIcon />
-            </Button>
-            <Pick
-              label="View"
-              icon={LayoutGridIcon}
-              items={VIEW_ITEMS}
-              value={view}
-              onChange={(next) => {
-                setView(next as View);
-                setPage(0);
-              }}
-            />
-            {view === "grid" && (
+        <ListToolbar
+          noun="cameras"
+          page={safePage}
+          pageSize={pageSize}
+          total={matches.length}
+          onPageChange={setPage}
+          controls={
+            <>
               <Pick
-                label="Grid"
-                icon={Grid3x3Icon}
-                items={gridItems}
-                value={grid}
+                label="View"
+                icon={LayoutGridIcon}
+                items={VIEW_ITEMS}
+                value={view}
                 onChange={(next) => {
-                  setGrid(next);
+                  setView(next as View);
                   setPage(0);
                 }}
               />
-            )}
-          </div>
-        </div>
+              {view === "grid" && (
+                <Pick
+                  label="Grid"
+                  icon={Grid3x3Icon}
+                  items={gridItems}
+                  value={grid}
+                  onChange={(next) => {
+                    setGrid(next);
+                    setPage(0);
+                  }}
+                />
+              )}
+            </>
+          }
+        >
+          <Button
+            onClick={() => {
+              setInitial(null);
+              setDialog("new");
+            }}
+          >
+            <PlusIcon />
+            Add camera
+          </Button>
+          <Button variant="secondary" onClick={() => setIsScanOpen(true)}>
+            <ScanSearchIcon />
+            Scan cameras
+          </Button>
+        </ListToolbar>
         {matches.length === 0 ? (
           <EmptyState
             icon={<CctvIcon />}

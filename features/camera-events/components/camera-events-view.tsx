@@ -1,10 +1,10 @@
 "use client";
-import { ChevronLeftIcon, ChevronRightIcon, RadioIcon } from "lucide-react";
+import { RadioIcon } from "lucide-react";
 import { type Dispatch, type SetStateAction, useMemo, useState } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { SidePanel } from "@/components/layout/side-panel";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Button } from "@/components/ui/button";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { useDeviceList } from "@/features/cameras";
 import { useFailureToast } from "@/hooks/use-failure-toast";
 import { CameraEventsTable } from "./camera-events-table";
@@ -78,33 +78,14 @@ export const CameraEventsView = ({
         />
       </SidePanel>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 lg:min-h-0">
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <span className="mr-2 text-xs text-muted-foreground tabular-nums">
-            {isLoading
-              ? "Loading…"
-              : matches.length === 0
-                ? "0 events"
-                : `${safePage * PAGE_SIZE + 1}–${Math.min((safePage + 1) * PAGE_SIZE, matches.length)} of ${matches.length}`}
-          </span>
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label="Previous page"
-            disabled={safePage === 0}
-            onClick={() => setPage(safePage - 1)}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label="Next page"
-            disabled={safePage >= pages - 1}
-            onClick={() => setPage(safePage + 1)}
-          >
-            <ChevronRightIcon />
-          </Button>
-        </div>
+        <ListToolbar
+          noun="events"
+          page={safePage}
+          pageSize={PAGE_SIZE}
+          total={matches.length}
+          isLoading={isLoading}
+          onPageChange={setPage}
+        />
         {matches.length === 0 ? (
           <EmptyState
             icon={<RadioIcon />}

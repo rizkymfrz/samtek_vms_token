@@ -263,6 +263,18 @@ const checkJsx = (file, node, ancestors, hasField, report) => {
       'Button has no "outline" variant; use "secondary"',
     );
   if (file.startsWith("components/ui/")) return;
+  const pageLabel = literalValue(findAttribute(node, "aria-label"));
+  if (
+    (pageLabel === "Previous page" || pageLabel === "Next page") &&
+    !file.startsWith("components/shared/") &&
+    file !== "features/analytics/components/compact-pager.tsx"
+  )
+    report(
+      "error",
+      "8.6",
+      line,
+      "page buttons belong in ListToolbar or PageStepper (components/shared/list-toolbar.tsx)",
+    );
   const needsIcon = {
     DialogHeader: "8.2",
     ConfirmDialog: "8.2",

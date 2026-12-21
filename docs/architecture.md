@@ -508,6 +508,36 @@ Aturan penulisan teks UI, glossary istilah, dan pola copy ada di
 `docs/ui-text.md`. Baca dokumen itu sebelum menambah atau mengubah teks
 yang tampil di UI.
 
+### 8.6 Toolbar Halaman
+
+Baris tombol di atas konten halaman (di bawah app header, di atas
+tabel, grid, atau peta) punya satu susunan di semua halaman:
+
+- **Kiri: aksi.** Tombol yang membuat atau mengubah data atau membuka
+  alur lain: Add, Scan, Export, Rules, Statistics, Manage faces, dan
+  filter cepat. Aksi utama (`default`) paling kiri, aksi lain
+  (`secondary`) di sebelah kanannya (§8.1).
+- **Kanan: kontrol tampilan.** Hanya mengatur cara data dilihat. Urutan
+  dari kiri ke kanan: info `1–25 of N`, tombol Previous/Next page,
+  `View`, `Grid`, `Stream`, lalu `Fullscreen` paling ujung kanan.
+- Halaman tanpa aksi (Live view, Playback, Camera events) hanya memuat
+  sisi kanan. Sisi kiri dibiarkan kosong, bukan diisi kontrol tampilan.
+- Jangan memakai `ml-auto` atau `justify-end` untuk memindah satu tombol
+  ke sisi lain. Penempatan sudah ditentukan slot komponennya.
+
+Pakai komponen di `components/shared/list-toolbar.tsx`:
+
+| Komponen      | Dipakai untuk                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `ListToolbar` | Halaman berdaftar dengan pagination. `children` = aksi (kiri), `controls` = View/Grid/dll. (kanan, setelah info dan tombol halaman). |
+| `Toolbar`     | Halaman tanpa pagination. `actions` (kiri) dan `controls` (kanan).                                                                   |
+| `PageStepper` | Hanya tombol Previous/Next page, untuk toolbar khusus seperti Live view dan Playback yang punya mode fullscreen sendiri.             |
+
+Tombol dengan `aria-label` `Previous page` atau `Next page` tidak boleh
+ditulis ulang di luar `components/shared/`. Pengecualian: `CompactPager`
+di panel riwayat analytic, yang bukan toolbar halaman. Pemeriksaannya
+ada di `scripts/check-architecture.mjs` (§8.6).
+
 ## 9. Naming and File Organization
 
 Gunakan konvensi berikut:

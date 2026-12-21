@@ -22,6 +22,7 @@ import {
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
 import { z } from "zod";
 import { PageShell } from "@/components/layout/page-shell";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -653,37 +654,32 @@ export const SampleView = ({ data }: { data: RowsData }) => {
               .join(" · ")}
           </div>
         )}
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <span className="mr-2 text-xs text-muted-foreground tabular-nums">
-            {matches.length === 0
-              ? "0 items"
-              : `${page * pageSize + 1}–${Math.min((page + 1) * pageSize, matches.length)} of ${matches.length}`}
-          </span>
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label="Previous page"
-            disabled={page === 0}
-            onClick={() => setPage(page - 1)}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <button
-            type="button"
-            onClick={() => {
-              setView(view === "grid" ? "list" : "grid");
-              setPage(0);
-            }}
-          >
-            {gridItems.length}
-          </button>
-          {view === "grid" && (
-            <input
-              value={filters.query}
-              onChange={(event) => change({ query: event.target.value })}
-            />
-          )}
-        </div>
+        <ListToolbar
+          noun="items"
+          page={page}
+          pageSize={pageSize}
+          total={matches.length}
+          onPageChange={setPage}
+          controls={
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setView(view === "grid" ? "list" : "grid");
+                  setPage(0);
+                }}
+              >
+                {gridItems.length}
+              </button>
+              {view === "grid" && (
+                <input
+                  value={filters.query}
+                  onChange={(event) => change({ query: event.target.value })}
+                />
+              )}
+            </>
+          }
+        />
         {matches.length === 0 ? (
           <p className="flex flex-1 items-center justify-center border text-xs text-muted-foreground max-lg:py-16">
             Nothing matches the filters.

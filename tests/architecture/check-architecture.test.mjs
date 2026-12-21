@@ -96,6 +96,19 @@ const cases = [
     { "features/a/a.tsx": '<Button variant="outline" />;' },
     ["error:8.1"],
   ],
+  [
+    "page button outside the shared toolbar",
+    { "features/a/a.tsx": '<Button aria-label="Previous page" />;' },
+    ["error:8.6"],
+  ],
+  [
+    "page button in the shared toolbar",
+    {
+      "components/shared/list-toolbar.tsx":
+        '<Button aria-label="Next page" />;',
+    },
+    [],
+  ],
   ["outline badge", { "features/a/a.tsx": '<Badge variant="outline" />;' }, []],
   [
     "disabled opacity",
