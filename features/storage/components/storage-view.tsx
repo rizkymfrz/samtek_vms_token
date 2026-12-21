@@ -8,15 +8,21 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import { Button } from "@/components/ui/button";
+import { mqttConfig } from "@/config/mqtt";
+import { useEdgeStatus } from "@/features/edge-status";
+import { StorageCard } from "@/features/servers/components/storage-card";
+import { toMetrics } from "@/features/servers/lib/edge-metrics";
 import { useFailureToast } from "@/hooks/use-failure-toast";
 import { BackupStatusCard } from "./backup-status-card";
 import { type DialogTarget, DiskDialog } from "./disk-dialog";
 import { DiskTable } from "./disk-table";
+import { DiskUsageCard } from "./disk-usage-card";
 import { SettingsDialog, type SettingsTarget } from "./settings-dialog";
 import { StorageFilterPanel } from "./storage-filter-panel";
 import { useStorage } from "../hooks/use-storage";
 import { useStorageActions } from "../hooks/use-storage-actions";
 import { buildRows } from "../lib/disk-rows";
+import { serverDisks } from "../lib/disk-usage";
 import { newDraft, toDraft } from "../lib/edit-disk";
 import { DEFAULT_SETTINGS } from "../lib/edit-settings";
 import {
@@ -56,6 +62,7 @@ export const StorageView = ({ data }: { data: StorageData }) => {
   useFailureToast("Failed to remove the disk", [errors.removeError]);
   useFailureToast("Failed to start the backup", [errors.runError]);
   useFailureToast("Failed to prepare the disk", [errors.prepareError]);
+  const { entries, recording } = useEdgeStatus();
   const rows = useMemo(() => buildRows(servers), [servers]);
   const matches = useMemo(() => filterDisks(rows, filters), [rows, filters]);
   const counts = useMemo(() => countByServer(rows, filters), [rows, filters]);
@@ -148,10 +155,43 @@ export const StorageView = ({ data }: { data: StorageData }) => {
             Backup settings
           </Button>
         </ListToolbar>
-        {shown.map(
-          (server) =>
-            server && <BackupStatusCard key={server.id} server={server} />,
-        )}
+        {shown.map((server) => {
+          if (!server) return null;
+          const entry = entries.get(server.id);
+          const empty =
+            server.edge === "unreachable"
+              ? "No data. The edge server is offline."
+              : !entry
+                ? mqttConfig
+                  ? "Waiting for the first report."
+                  : "Metrics are not available from the API yet."
+                : undefined;
+          return (
+            <div key={server.id} className="flex flex-col gap-4">
+              <BackupStatusCard server={server} />
+              <div className="grid gap-4 md:grid-cols-2">
+                <StorageCard
+                  storage={
+                    entry
+                      ? toMetrics(
+                          entry,
+                          recording.get(server.id)?.retentionDays ?? null,
+                        ).storage
+                      : {
+                          recordings: 0,
+                          analytics: 0,
+                          system: 0,
+                          free: 0,
+                          retentionDays: null,
+                        }
+                  }
+                  empty={empty}
+                />
+                <DiskUsageCard disks={serverDisks(rows, server.id)} />
+              </div>
+            </div>
+          );
+        })}
         {matches.length === 0 ? (
           <EmptyState
             icon={<DatabaseIcon />}

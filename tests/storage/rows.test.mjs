@@ -183,3 +183,32 @@ test("payloads send only what changed", () => {
     },
   );
 });
+
+test("disk usage reports used space and skips disks without capacity", async () => {
+  const { diskTotals, diskUsage } =
+    await import("../../features/storage/lib/disk-usage.ts");
+  const row = (patch) => ({
+    key: "a",
+    serverId: "s",
+    serverName: "S",
+    uuid: null,
+    name: "A",
+    device: "sdb1",
+    filesystem: "ext4",
+    totalBytes: 1000,
+    freeBytes: 250,
+    allowed: null,
+    plugged: null,
+    ...patch,
+  });
+  const full = diskUsage(row({}));
+  assert.equal(full.usedBytes, 750);
+  assert.equal(full.percent, 75);
+  const missing = diskUsage(row({ totalBytes: null, freeBytes: null }));
+  assert.equal(missing.percent, null);
+  const totals = diskTotals([full, missing]);
+  assert.deepEqual(
+    [totals.connected, totals.used, totals.total, totals.percent],
+    [1, 750, 1000, 75],
+  );
+});

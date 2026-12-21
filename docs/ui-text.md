@@ -1651,6 +1651,15 @@ Catatan:
   (`{free} of {total}`), `Last backup` (`Never` bila belum ada), `Next backup`,
   `Copied` (`{n} files, {size}`) dan `Skipped` (`{n} files`). Singular dan
   plural benar (`1 file`).
+- Di bawah kartu status ada dua kartu berdampingan. `Storage usage` adalah
+  kartu disk utama edge server yang sama dengan §3.18 (data MQTT edge-status;
+  kosong bertuliskan `Waiting for the first report.`, `No data. The edge server
+  is offline.`, atau `Metrics are not available from the API yet.`).
+  `External disks` / `{n} of {m} connected` menampilkan satu bar per disk
+  (`{used} used · {n}%`, `{free} free of {total}`); badge `Warning` mulai 80%
+  dan `Critical` mulai 90% (aturan `Metric level` §3.18). Disk yang tidak
+  terbaca edge server memakai `Not connected`. Kartu ini mengikuti disk di
+  tabel, jadi disk yang belum diizinkan ikut tampil.
 - Edge server tanpa laporan: `The edge server has not reported a backup.`
   Backup mati di edge server (route HTTP 404): `Backup is off on this edge
   server.` Edge server tidak menjawab: `The edge server does not answer.`
