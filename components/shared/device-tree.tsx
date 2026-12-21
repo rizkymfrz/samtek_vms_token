@@ -186,7 +186,7 @@ export const DeviceTree = ({
         onChange={onQuery}
         placeholder={`Search ${noun}…`}
       />
-      <div className="flex flex-col">
+      <div className="flex flex-col bg-background">
         {nodes.map((node) => (
           <TreeItem key={node.id} node={node} />
         ))}

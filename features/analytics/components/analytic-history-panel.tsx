@@ -70,7 +70,7 @@ export const HistoryPanel = <T extends { id: string }>({
           description={emptyDescription}
         />
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col border max-lg:max-h-svh">
+        <div className="flex min-h-0 flex-1 flex-col border bg-background max-lg:max-h-svh">
           <ul key={page} className="min-h-0 flex-1 overflow-y-auto">
             {visible.map((item) => (
               <li key={item.id} className="border-b last:border-b-0">

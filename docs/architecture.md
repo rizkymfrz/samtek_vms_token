@@ -555,6 +555,12 @@ scroll samping. Warnanya hanya dari token (`--primary`, sama dengan
 Matikan pola dengan `hasPattern={false}` hanya jika dasar panel berisi
 kontrol yang harus terbaca penuh.
 
+Pola berada di bawah isi, jadi daftar dan kotak di dalam panel memakai
+`bg-background` supaya kotak tidak tembus pandang: `PanelOption`,
+`PanelSelected`, `DeviceTree`, daftar server, dan kotak daftar di
+`HistoryPanel`. Isi baru yang berupa daftar atau kotak berbatas mengikuti
+aturan yang sama. Teks lepas di sela elemen dibiarkan tanpa latar.
+
 ## 9. Naming and File Organization
 
 Gunakan konvensi berikut:

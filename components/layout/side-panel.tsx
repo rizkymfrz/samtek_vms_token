@@ -194,7 +194,7 @@ export const PanelOption = ({
       aria-pressed={isSelected}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2 p-2 text-left text-xs outline-none hover:bg-accent focus-visible:bg-accent",
+        "flex w-full items-center gap-2 bg-background p-2 text-left text-xs outline-none hover:bg-accent focus-visible:bg-accent",
         isSelected && "bg-accent font-medium",
       )}
     >
@@ -333,7 +333,7 @@ export const PanelSelected = ({
   children?: ReactNode;
 }) => {
   return (
-    <section className="flex flex-col gap-2 rounded border p-4">
+    <section className="flex flex-col gap-2 rounded border bg-background p-4">
       <span className="truncate text-sm font-medium">{title}</span>
       {state && (
         <PanelDetail label="Status">
