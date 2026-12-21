@@ -18,21 +18,64 @@ import {
 } from "@/lib/device-state";
 import { cn } from "@/lib/utils";
 
+const CELL = 16;
+const GAP = 2;
+const COLUMNS = 22;
+const PERIOD = 22;
+const BASE = 5;
+const AMPLITUDE = 3.5;
+
+const HEIGHTS = Array.from({ length: COLUMNS }, (_, column) =>
+  Math.round(BASE + AMPLITUDE * Math.sin((column * 2 * Math.PI) / PERIOD)),
+);
+
+const ROWS = Math.max(...HEIGHTS);
+
+const WAVE_CELLS = HEIGHTS.flatMap((height, column) =>
+  Array.from({ length: height }, (_, row) => ({ column, row })),
+);
+
+const PanelPattern = () => {
+  return (
+    <svg
+      viewBox={`0 0 ${COLUMNS * CELL} ${ROWS * CELL}`}
+      width={COLUMNS * CELL}
+      height={ROWS * CELL}
+      aria-hidden
+      className="pointer-events-none absolute bottom-0 left-0 -z-10 max-w-none"
+    >
+      {WAVE_CELLS.map(({ column, row }) => (
+        <rect
+          key={`${column}-${row}`}
+          x={column * CELL}
+          y={(ROWS - 1 - row) * CELL}
+          width={CELL - GAP}
+          height={CELL - GAP}
+          rx={2}
+          className="fill-primary/30"
+        />
+      ))}
+    </svg>
+  );
+};
+
 export const SidePanel = ({
   side = "left",
   isFixed,
+  hasPattern = true,
   className,
   children,
 }: {
   side?: "left" | "right";
   isFixed?: boolean;
+  hasPattern?: boolean;
   className?: string;
   children: ReactNode;
 }) => {
   return (
     <aside
       className={cn(
-        "w-full shrink-0 border-t bg-background max-lg:order-last lg:h-full lg:w-88 lg:border-t-0",
+        "isolate w-full shrink-0 overflow-x-hidden border-t bg-background max-lg:order-last lg:h-full lg:w-88 lg:border-t-0",
         isFixed ? "lg:overflow-hidden" : "lg:overflow-y-auto",
         side === "left" ? "lg:border-r" : "lg:border-l",
         className,
@@ -40,11 +83,12 @@ export const SidePanel = ({
     >
       <div
         className={cn(
-          "flex flex-col gap-4 p-4",
+          "relative flex flex-col gap-4 p-4",
           isFixed ? "lg:h-full" : "min-h-full",
         )}
       >
         {children}
+        {hasPattern && <PanelPattern />}
       </div>
     </aside>
   );

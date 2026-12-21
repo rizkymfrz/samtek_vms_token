@@ -538,6 +538,23 @@ ditulis ulang di luar `components/shared/`. Pengecualian: `CompactPager`
 di panel riwayat analytic, yang bukan toolbar halaman. Pemeriksaannya
 ada di `scripts/check-architecture.mjs` (§8.6).
 
+### 8.7 Side Panel
+
+`SidePanel` (`components/layout/side-panel.tsx`) menempelkan ilustrasi
+gelombang di dasar panel yang tersusun dari kotak-kotak bersegmen (seperti
+progress bar atau blok Tetris): satu badan gelombang terisi penuh, tanpa
+garis lain di atasnya. Tinggi tiap kolom dihitung dari
+fungsi sinus (`HEIGHTS`), bukan digambar manual. Ini dekorasi statis
+tanpa animasi, gradasi, atau efek pudar: `aria-hidden`, tidak bisa diklik,
+tidak memakai ruang layout (`absolute` di dasar isi panel, jadi elemen yang
+memakai `mt-auto` seperti kalender Playback bisa menimpanya), dan berada di
+bawah isi panel (`-z-10` di dalam `aside` yang `isolate`). Panel memotong
+luapan horizontal (`overflow-x-hidden`) supaya pola tidak memunculkan
+scroll samping. Warnanya hanya dari token (`--primary`, sama dengan
+`PageBackdrop`) dengan satu opasitas untuk semua kotak, tanpa warna tetap.
+Matikan pola dengan `hasPattern={false}` hanya jika dasar panel berisi
+kontrol yang harus terbaca penuh.
+
 ## 9. Naming and File Organization
 
 Gunakan konvensi berikut:
