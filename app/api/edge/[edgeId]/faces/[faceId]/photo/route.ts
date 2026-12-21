@@ -1,6 +1,4 @@
-import { EdgeError, getBinaryFromEdge } from "@/lib/api/edge-client";
-import { findEdgeServer } from "@/lib/api/edge-registry";
-import { requireAccessToken, UnauthorizedError } from "@/lib/auth/session";
+import { IMAGE_HEADERS, serveEdgeBinary } from "@/lib/api/edge-binary";
 
 const FACE_ID = /^[A-Za-z0-9._-]+$/;
 
@@ -10,25 +8,10 @@ export const GET = async (
 ) => {
   const { edgeId, faceId } = await params;
   if (!FACE_ID.test(faceId)) return new Response(null, { status: 400 });
-  try {
-    const edge = await findEdgeServer(await requireAccessToken(), edgeId);
-    if (!edge) return new Response(null, { status: 404 });
-    const photo = await getBinaryFromEdge(edge, `/v1/faces/${faceId}/photo`);
-    return new Response(photo, {
-      headers: {
-        "Content-Type": "image/jpeg",
-        "Cache-Control": "private, max-age=86400",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
-  } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      return new Response(null, { status: 401 });
-    }
-    if (error instanceof EdgeError && error.status === 404) {
-      return new Response(null, { status: 404 });
-    }
-    console.error("[api/edge face photo]", error);
-    return new Response(null, { status: 502 });
-  }
+  return serveEdgeBinary({
+    edgeId,
+    path: `/v1/faces/${faceId}/photo`,
+    headers: IMAGE_HEADERS,
+    scope: "api/edge face photo",
+  });
 };
