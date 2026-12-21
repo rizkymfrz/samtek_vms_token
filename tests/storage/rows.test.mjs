@@ -8,8 +8,8 @@ import {
 } from "../../features/storage/lib/disk-status.ts";
 import {
   diskDraftSchema,
-  emptyDraft,
   hasChanges,
+  newDraft,
   toCreatePayload,
   toUpdatePayload,
 } from "../../features/storage/lib/edit-disk.ts";
@@ -148,29 +148,28 @@ test("Back up now targets the selected or the only edge server", () => {
   assert.equal(targetServer(two, "2")?.id, "2");
 });
 
-test("the draft rejects a Disk ID that is empty or has a slash", () => {
-  const schema = diskDraftSchema(false);
-  const draft = { ...emptyDraft("1"), uuid: "ab-12" };
-  assert.equal(schema.safeParse(draft).success, true);
-  assert.equal(schema.safeParse({ ...draft, uuid: " " }).success, false);
-  assert.equal(schema.safeParse({ ...draft, uuid: "a/b" }).success, false);
-  assert.equal(schema.safeParse({ ...draft, serverId: null }).success, false);
+test("the draft rejects a disk name longer than 64 characters", () => {
+  const draft = { uuid: "ab-12", name: "x".repeat(64), isEnabled: true };
+  assert.equal(diskDraftSchema.safeParse(draft).success, true);
   assert.equal(
-    diskDraftSchema(true).safeParse({ ...draft, serverId: null }).success,
-    true,
+    diskDraftSchema.safeParse({ ...draft, name: "x".repeat(65) }).success,
+    false,
   );
 });
 
 test("payloads send only what changed", () => {
-  const draft = { ...emptyDraft("1"), uuid: " ab-12 ", name: " " };
-  assert.deepEqual(toCreatePayload(draft), {
+  assert.deepEqual(toCreatePayload(newDraft("ab-12", " ")), {
     uuid: "ab-12",
     name: undefined,
     isEnabled: true,
   });
+  assert.equal(toCreatePayload(newDraft("ab-12", "HDD")).name, "HDD");
+  assert.equal(
+    toCreatePayload(newDraft("ab-12", "x".repeat(70))).name.length,
+    64,
+  );
   const original = allowed();
   const same = {
-    serverId: "1",
     uuid: original.uuid,
     name: "Work disk",
     isEnabled: true,

@@ -10,6 +10,7 @@ import { requireAccessToken } from "@/lib/auth/session";
 import {
   allowedDiskSchema,
   backupReportResponseSchema,
+  backupSettingsResponseSchema,
   type EdgeDisk,
   edgeDisksResponseSchema,
 } from "../schemas/storage";
@@ -65,13 +66,21 @@ export const getStorage = async (): Promise<StorageData> => {
   const servers = await getCentralServers(token);
   const settled = await Promise.allSettled(
     servers.map(async (server): Promise<StorageServer & { note?: string }> => {
-      const [report, disks, edge] = await Promise.all([
+      const [report, settings, disks, edge] = await Promise.all([
         client
           .get<unknown>(`/v1/edge-servers/${server.id}/backup`)
           .then((response) => backupReportResponseSchema.parse(response.data))
           .then((body) => body.data)
           .catch((error: unknown) => {
             console.error(`[storage report ${server.id}]`, error);
+            return null;
+          }),
+        client
+          .get<unknown>(`/v1/edge-servers/${server.id}/backup/settings`)
+          .then((response) => backupSettingsResponseSchema.parse(response.data))
+          .then((body) => body.data)
+          .catch((error: unknown) => {
+            console.error(`[storage settings ${server.id}]`, error);
             return null;
           }),
         fetchAllPages(
@@ -85,6 +94,7 @@ export const getStorage = async (): Promise<StorageData> => {
         id: server.id,
         name: server.name,
         report,
+        settings,
         disks,
         plugged: edge.plugged,
         edge: edge.edge,

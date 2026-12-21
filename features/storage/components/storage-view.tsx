@@ -1,5 +1,6 @@
 "use client";
-import { DatabaseIcon, PlayIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { DatabaseIcon, PlayIcon, SettingsIcon, Trash2Icon } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { SidePanel } from "@/components/layout/side-panel";
@@ -11,11 +12,13 @@ import { useFailureToast } from "@/hooks/use-failure-toast";
 import { BackupStatusCard } from "./backup-status-card";
 import { type DialogTarget, DiskDialog } from "./disk-dialog";
 import { DiskTable } from "./disk-table";
+import { SettingsDialog, type SettingsTarget } from "./settings-dialog";
 import { StorageFilterPanel } from "./storage-filter-panel";
 import { useStorage } from "../hooks/use-storage";
 import { useStorageActions } from "../hooks/use-storage-actions";
 import { buildRows } from "../lib/disk-rows";
-import { emptyDraft, toDraft } from "../lib/edit-disk";
+import { newDraft, toDraft } from "../lib/edit-disk";
+import { DEFAULT_SETTINGS } from "../lib/edit-settings";
 import {
   ALL,
   countByServer,
@@ -37,8 +40,17 @@ export const StorageView = ({ data }: { data: StorageData }) => {
   );
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [page, setPage] = useState(0);
-  const { save, remove, run, prepare, saveError, ...errors } =
-    useStorageActions();
+  const {
+    save,
+    saveSettings,
+    remove,
+    run,
+    prepare,
+    saveError,
+    settingsError,
+    ...errors
+  } = useStorageActions();
+  const [settingsTarget, setSettingsTarget] = useState<SettingsTarget>(null);
   const [dialog, setDialog] = useState<DialogTarget>(null);
   const [pendingRemove, setPendingRemove] = useState<DiskRow | null>(null);
   useFailureToast("Failed to remove the disk", [errors.removeError]);
@@ -62,16 +74,26 @@ export const StorageView = ({ data }: { data: StorageData }) => {
   const open = (row: DiskRow) =>
     setDialog(
       row.allowed
-        ? { original: row.allowed, draft: toDraft(row.allowed) }
-        : {
-            original: null,
-            draft: {
-              ...emptyDraft(row.serverId),
-              uuid: row.uuid ?? "",
-              name: row.plugged?.label ?? "",
-            },
-          },
+        ? {
+            serverId: row.serverId,
+            original: row.allowed,
+            draft: toDraft(row.allowed),
+          }
+        : row.uuid
+          ? {
+              serverId: row.serverId,
+              original: null,
+              draft: newDraft(row.uuid, row.plugged?.label ?? null),
+            }
+          : null,
     );
+  const linkedId = useSearchParams().get("id");
+  const [syncedId, setSyncedId] = useState<string | null>(null);
+  if (linkedId !== syncedId) {
+    setSyncedId(linkedId);
+    const linked = rows.find((row) => row.key === linkedId);
+    if (linked) open(linked);
+  }
   return (
     <PageShell>
       <SidePanel>
@@ -95,18 +117,6 @@ export const StorageView = ({ data }: { data: StorageData }) => {
           onPageChange={setPage}
         >
           <Button
-            onClick={() =>
-              setDialog({
-                original: null,
-                draft: emptyDraft(target?.id ?? null),
-              })
-            }
-          >
-            <PlusIcon />
-            Allow disk
-          </Button>
-          <Button
-            variant="secondary"
             disabled={!target || run.isPending}
             aria-description={
               target ? undefined : "Select an edge server to back up."
@@ -115,6 +125,27 @@ export const StorageView = ({ data }: { data: StorageData }) => {
           >
             <PlayIcon />
             Back up now
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={!target}
+            aria-description={
+              target ? undefined : "Select an edge server to change."
+            }
+            onClick={() =>
+              target &&
+              setSettingsTarget({
+                serverId: target.id,
+                serverName: target.name,
+                original:
+                  target.settings ??
+                  target.report?.settings ??
+                  DEFAULT_SETTINGS,
+              })
+            }
+          >
+            <SettingsIcon />
+            Backup settings
           </Button>
         </ListToolbar>
         {shown.map(
@@ -135,7 +166,7 @@ export const StorageView = ({ data }: { data: StorageData }) => {
           <div className="flex flex-col overflow-hidden rounded border lg:min-h-80 lg:flex-1">
             <DiskTable
               rows={visible}
-              isPreparing={prepare.isPending}
+              isBusy={prepare.isPending}
               onSelect={open}
               onPrepare={(row) =>
                 row.plugged?.mount &&
@@ -150,17 +181,33 @@ export const StorageView = ({ data }: { data: StorageData }) => {
         )}
         <DiskDialog
           target={dialog}
-          servers={servers}
           isPending={save.isPending}
           error={saveError}
           onClose={() => {
             setDialog(null);
             save.reset();
           }}
-          onSave={async (draft, original) => {
+          onSave={async ({ serverId, original }, draft) => {
             try {
-              await save.mutateAsync({ draft, original });
+              await save.mutateAsync({ serverId, draft, original });
               setDialog(null);
+            } catch {
+              return;
+            }
+          }}
+        />
+        <SettingsDialog
+          target={settingsTarget}
+          isPending={saveSettings.isPending}
+          error={settingsError}
+          onClose={() => {
+            setSettingsTarget(null);
+            saveSettings.reset();
+          }}
+          onSave={async ({ serverId, original }, draft) => {
+            try {
+              await saveSettings.mutateAsync({ serverId, draft, original });
+              setSettingsTarget(null);
             } catch {
               return;
             }

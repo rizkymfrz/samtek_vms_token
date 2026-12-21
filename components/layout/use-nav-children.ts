@@ -11,6 +11,8 @@ import { fetchNvrs } from "@/features/nvrs/services/fetch-nvrs";
 import { SERVERS_QUERY_KEY } from "@/features/servers/hooks/use-servers";
 import { fetchServers } from "@/features/servers/services/fetch-servers";
 import { fetchSpeakers } from "@/features/speakers/services/fetch-speakers";
+import { buildRows } from "@/features/storage/lib/disk-rows";
+import { fetchStorage } from "@/features/storage/services/fetch-storage";
 
 const subscribe = () => () => {};
 
@@ -47,6 +49,11 @@ export const useNavChildren = () => {
     queryFn: fetchNvrs,
     staleTime: LIVE_STALE_TIME_MS,
   });
+  const storage = useQuery({
+    queryKey: QUERY_KEYS.storage,
+    queryFn: fetchStorage,
+    staleTime: LIVE_STALE_TIME_MS,
+  });
   return {
     servers: (hydrated ? (servers.data?.servers ?? []) : []).map(
       ({ id, name }) => ({
@@ -74,6 +81,13 @@ export const useNavChildren = () => {
         id: `${edgeServerId}-${id}`,
         title: name,
         href: `/nvrs?id=${edgeServerId}-${id}`,
+      }),
+    ),
+    storage: (hydrated ? buildRows(storage.data?.servers ?? []) : []).map(
+      ({ key, name }) => ({
+        id: key,
+        title: name,
+        href: `/storage?id=${key}`,
       }),
     ),
     floorplan: (hydrated ? (floorplan.data?.plans ?? []) : []).map(

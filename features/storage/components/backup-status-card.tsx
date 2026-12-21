@@ -5,7 +5,9 @@ import {
   CopyIcon,
   FileWarningIcon,
   HardDriveIcon,
+  HistoryIcon,
   PieChartIcon,
+  ShieldIcon,
 } from "lucide-react";
 import { DetailField } from "@/components/shared/detail-fields";
 import { StatusDot } from "@/components/shared/status-dot";
@@ -94,6 +96,24 @@ export const BackupStatusCard = ({ server }: { server: StorageServer }) => {
             label="Skipped"
             value={count(report.skippedCount, "file")}
           />
+          {report.settings && (
+            <>
+              <DetailField
+                icon={HistoryIcon}
+                label="Retention"
+                value={
+                  report.settings.retentionDays === 0
+                    ? "Keep everything"
+                    : count(report.settings.retentionDays, "day")
+                }
+              />
+              <DetailField
+                icon={ShieldIcon}
+                label="Reserved space"
+                value={formatBytes(report.settings.reserveMb * 1024 * 1024)}
+              />
+            </>
+          )}
         </div>
       )}
     </section>

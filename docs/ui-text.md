@@ -1623,11 +1623,17 @@ backup dari API central `GET /v1/edge-servers/{serverId}/backup`. Pesan MQTT
 muat ulang lewat BFF; data tetap dari HTTP. Tanpa MQTT, halaman memuat ulang
 tiap 15 detik. `edge.backup` dikirim tiap perubahan dan tiap 5 menit, tidak
 retained, jadi laporan bisa tertinggal sampai 5 menit bila pesan hilang.
+Selama ada edge server yang `Backing up`, halaman memuat ulang tiap 5 detik
+karena jumlah berkas yang disalin tidak dikirim lewat MQTT. Sesudah izin,
+ubah, hapus, atau pengaturan disimpan, halaman memuat ulang lagi pada detik
+ke-3, 8, 15, dan 30 karena edge me-mount disk di pemeriksaan berikutnya
+(paling lama 10 detik) tanpa mengirim pesan.
 
-Toolbar: `Allow disk` (aksi utama) dan `Back up now` (`secondary`). `Back up
-now` memakai edge server yang dipilih di panel samping, atau satu-satunya
-edge server; tanpa itu tombol nonaktif dengan accessible description `Select
-an edge server to back up.`
+Toolbar: `Back up now` (aksi utama, `default`) dan `Backup settings`
+(`secondary`). Keduanya memakai edge server yang dipilih di panel samping, atau
+satu-satunya edge server; tanpa itu tombol nonaktif dengan accessible
+description `Select an edge server to back up.` dan `Select an edge server to
+change.`
 
 | Canonical     | Definition                                                                                                                                  | Context & preferred wording                                                                                                  | Avoid                | Example                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------- | ----------------------- |
@@ -1648,15 +1654,30 @@ Catatan:
 - Edge server tanpa laporan: `The edge server has not reported a backup.`
   Backup mati di edge server (route HTTP 404): `Backup is off on this edge
   server.` Edge server tidak menjawab: `The edge server does not answer.`
+- Dialog `Backup settings` / `Applies to {edge server}.` mengubah empat
+  pengaturan lewat API central (`PATCH /v1/edge-servers/{serverId}/backup/settings`,
+  dikirim ke Edge lewat `backup.apply`): `Backup time` (`HH:mm`, waktu lokal
+  Edge), `Retention (days)` (0 menyimpan semuanya; hari terlama dihapus hanya
+  bila disk butuh ruang; tanpa teks petunjuk di dialog), `Reserved space (MB)` dan toggle `Keep disk mounted` /
+  `Leave the disk mounted after a backup.` Nilai awal dari API central (bawaan
+  `02:00`, mati, `0`, `1024`); kartu status menampilkan yang berlaku di Edge
+  (`Retention`, `Reserved space`). Edge menolak seluruh command bila satu nilai
+  salah, dan penolakan tampil di kolom `Configuration` tiap disk. Izin: sama
+  dengan daftar disk (`backup-disks.read` dan `backup-disks.update`).
+- Backup tidak bisa dimatikan di Edge (env `SAMTEK_BACKUP_ENABLED` dihapus),
+  jadi state `Off` praktis tidak muncul; `Backup is off on this edge server.`
+  hanya untuk Edge yang id-nya tidak bisa menjadi nama folder di disk.
 - Kolom tabel: `Disk` (nama dan device atau Disk ID), `Edge server`,
   `Filesystem`, `Space`, `Access`, `Status`, `Configuration`, `Created`,
-  `Actions`. Aksi per baris: `Prepare disk` (hanya disk yang sudah
-  ter-mount, bisa dipakai, dan belum bertanda; menulis penanda tanpa
-  memformat) dan hapus. Klik baris membuka dialog.
+  `Actions`. Aksi per baris: `Prepare disk` (hanya disk yang sudah ter-mount, bisa
+  dipakai, dan belum bertanda; menulis penanda tanpa memformat) dan hapus.
+  Disk tidak bisa ditambah dengan mengetik Disk ID: hanya disk yang terbaca
+  edge server yang bisa diizinkan. Klik baris disk yang belum diizinkan membuka dialog `Allow disk` (nama
+  terisi label disk); klik baris yang sudah diizinkan membuka `Edit disk`.
 - Dialog: `Allow disk` / `Allow an edge server to use a disk for backup.`,
-  `Edit disk` / `Change the details of this disk.` Field: `Edge server` (hanya
-  saat izin baru), `Disk ID` (terkunci saat ubah), `Disk name (optional)`,
-  toggle `Enabled` / `A disabled disk is not used for backup.`
+  `Edit disk` / `Change the details of this disk.` Field: `Disk ID` (terkunci,
+  terisi dari disk yang dipilih), `Disk name (optional)`, toggle `Enabled` / `A disabled disk is
+  not used for backup.`
 - Hapus: `Remove this disk?` / `The edge server can no longer use the disk for
   backup.` / `Remove disk`. Disk dilepas dari daftar izin; isi disk tidak
   dihapus. Kata `Remove`, bukan `Delete`, karena tidak ada data yang dihapus.

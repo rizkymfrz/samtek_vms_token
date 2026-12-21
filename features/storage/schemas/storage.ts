@@ -20,6 +20,28 @@ export const allowedDiskSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 
+export const SCHEDULE_PATTERN = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+export const RETENTION_DAYS_MAX = 3650;
+export const RESERVE_MB_MAX = 10_485_760;
+
+export const backupSettingsSchema = z.object({
+  schedule: z.string().regex(SCHEDULE_PATTERN),
+  isKeepMounted: z.boolean(),
+  retentionDays: z.number().int().min(0).max(RETENTION_DAYS_MAX),
+  reserveMb: z.number().int().min(0).max(RESERVE_MB_MAX),
+});
+
+export const backupSettingsResponseSchema = z.object({
+  data: backupSettingsSchema,
+});
+
+export const updateSettingsInputSchema = z.strictObject({
+  schedule: z.string().regex(SCHEDULE_PATTERN).optional(),
+  isKeepMounted: z.boolean().optional(),
+  retentionDays: z.number().int().min(0).max(RETENTION_DAYS_MAX).optional(),
+  reserveMb: z.number().int().min(0).max(RESERVE_MB_MAX).optional(),
+});
+
 export const backupReportSchema = z.object({
   state: z.enum([
     "disabled",
@@ -43,6 +65,7 @@ export const backupReportSchema = z.object({
   copiedFiles: bytes,
   copiedBytes: bytes,
   skippedCount: bytes,
+  settings: backupSettingsSchema.nullable().catch(null),
   reportedAt: z.iso.datetime(),
 });
 

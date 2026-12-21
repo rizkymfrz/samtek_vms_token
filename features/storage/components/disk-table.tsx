@@ -47,13 +47,13 @@ const size = (row: DiskRow) =>
 
 export const DiskTable = ({
   rows,
-  isPreparing,
+  isBusy,
   onSelect,
   onPrepare,
   onRemove,
 }: {
   rows: DiskRow[];
-  isPreparing: boolean;
+  isBusy: boolean;
   onSelect: (row: DiskRow) => void;
   onPrepare: (row: DiskRow) => void;
   onRemove: (row: DiskRow) => void;
@@ -142,7 +142,7 @@ export const DiskTable = ({
                   {canPrepare(row) && (
                     <Button
                       variant="secondary"
-                      disabled={isPreparing}
+                      disabled={isBusy}
                       onClick={() => onPrepare(row)}
                     >
                       Prepare disk

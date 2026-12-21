@@ -11,6 +11,7 @@ import { fetchStorage } from "../services/fetch-storage";
 import type { StorageData } from "../types";
 
 const POLL_INTERVAL_MS = 15_000;
+const RUNNING_POLL_INTERVAL_MS = 5_000;
 
 export const useStorage = (initialData: StorageData) => {
   const queryClient = useQueryClient();
@@ -32,6 +33,12 @@ export const useStorage = (initialData: StorageData) => {
     queryFn: fetchStorage,
     initialData,
     staleTime: LIVE_STALE_TIME_MS,
-    refetchInterval: mqttConfig === null ? POLL_INTERVAL_MS : false,
+    refetchInterval: (query) => {
+      if (mqttConfig === null) return POLL_INTERVAL_MS;
+      const isRunning = query.state.data?.servers.some(
+        (server) => server.report?.state === "running",
+      );
+      return isRunning ? RUNNING_POLL_INTERVAL_MS : false;
+    },
   });
 };

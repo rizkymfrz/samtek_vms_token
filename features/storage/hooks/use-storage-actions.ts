@@ -8,41 +8,48 @@ import {
   toCreatePayload,
   toUpdatePayload,
 } from "../lib/edit-disk";
+import { type SettingsDraft, toSettingsPayload } from "../lib/edit-settings";
 import {
   createDisk,
   deleteDisk,
   prepareDisk,
   runBackup,
   updateDisk,
+  updateSettings,
 } from "../services/storage-api";
-import type { AllowedDisk } from "../types";
+import type { AllowedDisk, BackupSettings } from "../types";
+
+const FOLLOW_UP_MS = [3000, 8000, 15000, 30000];
 
 export const useStorageActions = () => {
   const queryClient = useQueryClient();
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.storage });
+  const refreshUntilApplied = () => {
+    for (const delay of FOLLOW_UP_MS) setTimeout(refresh, delay);
+    return refresh();
+  };
   const save = useMutation({
     mutationFn: async ({
+      serverId,
       draft,
       original,
     }: {
+      serverId: string;
       draft: Draft;
       original: AllowedDisk | null;
     }) => {
-      if (!original) {
-        if (!draft.serverId) return;
-        return createDisk(draft.serverId, toCreatePayload(draft));
-      }
+      if (!original) return createDisk(serverId, toCreatePayload(draft));
       const patch = toUpdatePayload(draft, original);
       if (hasChanges(patch)) {
         await updateDisk(original.edgeServerId, original.id, patch);
       }
     },
-    onSettled: refresh,
+    onSettled: refreshUntilApplied,
   });
   const remove = useMutation({
     mutationFn: (disk: AllowedDisk) => deleteDisk(disk.edgeServerId, disk.id),
-    onSettled: refresh,
+    onSettled: refreshUntilApplied,
   });
   const run = useMutation({
     mutationFn: (serverId: string) => runBackup(serverId),
@@ -53,8 +60,25 @@ export const useStorageActions = () => {
       prepareDisk(serverId, mount),
     onSettled: refresh,
   });
+  const saveSettings = useMutation({
+    mutationFn: async ({
+      serverId,
+      draft,
+      original,
+    }: {
+      serverId: string;
+      draft: SettingsDraft;
+      original: BackupSettings;
+    }) => {
+      const patch = toSettingsPayload(draft, original);
+      if (hasChanges(patch)) await updateSettings(serverId, patch);
+    },
+    onSettled: refreshUntilApplied,
+  });
   return {
     save,
+    saveSettings,
+    settingsError: saveSettings.error ? messageOf(saveSettings.error) : null,
     remove,
     run,
     prepare,

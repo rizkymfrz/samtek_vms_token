@@ -1,5 +1,6 @@
 import { http } from "@/lib/axios/browser-client";
 import type { toCreatePayload, toUpdatePayload } from "../lib/edit-disk";
+import type { toSettingsPayload } from "../lib/edit-settings";
 
 type CreatePayload = ReturnType<typeof toCreatePayload>;
 type UpdatePayload = ReturnType<typeof toUpdatePayload>;
@@ -29,4 +30,11 @@ export const runBackup = async (serverId: string) => {
 
 export const prepareDisk = async (serverId: string, mount: string) => {
   await http.post(`/api/storage/${serverId}/prepare`, { mount });
+};
+
+export const updateSettings = async (
+  serverId: string,
+  payload: ReturnType<typeof toSettingsPayload>,
+) => {
+  await http.patch(`/api/edge-servers/${serverId}/backup/settings`, payload);
 };

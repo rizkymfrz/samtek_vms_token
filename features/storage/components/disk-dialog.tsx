@@ -1,10 +1,9 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { HardDriveIcon, PowerIcon } from "lucide-react";
-import { useId, useMemo } from "react";
+import { useId } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { DialogToggles } from "@/components/shared/dialog-toggles";
-import { Pick } from "@/components/shared/pick";
 import { ToggleCard } from "@/components/shared/toggle-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,42 +23,38 @@ import { diskDraftSchema, type Draft } from "../lib/edit-disk";
 import type { AllowedDisk } from "../types";
 
 export type DialogTarget = {
+  serverId: string;
   original: AllowedDisk | null;
   draft: Draft;
 } | null;
 
-type ServerOption = { id: string; name: string };
-
-const NO_SERVER = "none";
-
 const Form = ({
   target,
-  servers,
   isPending,
   error,
   onSave,
   onClose,
 }: {
   target: NonNullable<DialogTarget>;
-  servers: ServerOption[];
   isPending: boolean;
   error: string | null;
-  onSave: (draft: Draft, original: AllowedDisk | null) => void | Promise<void>;
+  onSave: (
+    target: NonNullable<DialogTarget>,
+    draft: Draft,
+  ) => void | Promise<void>;
   onClose: () => void;
 }) => {
   const { original: editing, draft } = target;
   const formId = useId();
-  const schema = useMemo(() => diskDraftSchema(!!editing), [editing]);
   const {
     register,
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<Draft>({ resolver: zodResolver(schema), defaultValues: draft });
-  const serverItems = [
-    { value: NO_SERVER, label: "Select an edge server" },
-    ...servers.map((server) => ({ value: server.id, label: server.name })),
-  ];
+  } = useForm<Draft>({
+    resolver: zodResolver(diskDraftSchema),
+    defaultValues: draft,
+  });
   return (
     <>
       <DialogHeader icon={HardDriveIcon}>
@@ -76,38 +71,15 @@ const Form = ({
           id={formId}
           noValidate
           className="contents"
-          onSubmit={handleSubmit((values) => onSave(values, editing))}
+          onSubmit={handleSubmit((values) => onSave(target, values))}
         >
           <DialogSection>
-            {!editing && (
-              <Field data-invalid={!!errors.serverId}>
-                <FieldLabel>Edge server</FieldLabel>
-                <Controller
-                  control={control}
-                  name="serverId"
-                  render={({ field }) => (
-                    <Pick
-                      label="Edge server"
-                      items={serverItems}
-                      value={field.value ?? NO_SERVER}
-                      onChange={(value) =>
-                        field.onChange(value === NO_SERVER ? null : value)
-                      }
-                      className="w-full"
-                    />
-                  )}
-                />
-                {errors.serverId && (
-                  <FieldError>{errors.serverId.message}</FieldError>
-                )}
-              </Field>
-            )}
             <Field data-invalid={!!errors.uuid}>
               <FieldLabel htmlFor={`${formId}-uuid`}>Disk ID</FieldLabel>
               <Input
                 id={`${formId}-uuid`}
                 autoComplete="off"
-                readOnly={!!editing}
+                readOnly
                 placeholder="e.g. 401c12db1c12cc32"
                 {...register("uuid")}
                 aria-invalid={!!errors.uuid}
@@ -162,17 +134,18 @@ const Form = ({
 
 export const DiskDialog = ({
   target,
-  servers,
   isPending,
   error,
   onSave,
   onClose,
 }: {
   target: DialogTarget;
-  servers: ServerOption[];
   isPending: boolean;
   error: string | null;
-  onSave: (draft: Draft, original: AllowedDisk | null) => void | Promise<void>;
+  onSave: (
+    target: NonNullable<DialogTarget>,
+    draft: Draft,
+  ) => void | Promise<void>;
   onClose: () => void;
 }) => {
   return (
@@ -182,7 +155,6 @@ export const DiskDialog = ({
           <Form
             key={target.original?.id ?? `new-${target.draft.uuid}`}
             target={target}
-            servers={servers}
             isPending={isPending}
             error={error}
             onSave={onSave}

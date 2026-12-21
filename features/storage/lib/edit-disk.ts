@@ -1,46 +1,34 @@
 import { z } from "zod";
-import { requiredText } from "@/lib/forms/required-text";
 import type { AllowedDisk } from "../types";
 
 export type Draft = {
-  serverId: string | null;
   uuid: string;
   name: string;
   isEnabled: boolean;
 };
 
-export const emptyDraft = (serverId: string | null = null): Draft => ({
-  serverId,
-  uuid: "",
-  name: "",
+export const newDraft = (uuid: string, label: string | null): Draft => ({
+  uuid,
+  name: label?.trim().slice(0, 64) ?? "",
   isEnabled: true,
 });
 
 export const toDraft = (disk: AllowedDisk): Draft => ({
-  serverId: disk.edgeServerId,
   uuid: disk.uuid,
   name: disk.name ?? "",
   isEnabled: disk.isEnabled,
 });
 
-export const diskDraftSchema = (editing: boolean) =>
-  z.object({
-    serverId: z
-      .string()
-      .nullable()
-      .refine((value) => editing || value !== null, "Edge server is required."),
-    uuid: requiredText("Disk ID", 64).refine(
-      (value) => /^[A-Za-z0-9-]*$/.test(value.trim()),
-      "Disk ID can only have letters, digits and hyphens.",
+export const diskDraftSchema = z.object({
+  uuid: z.string(),
+  name: z
+    .string()
+    .refine(
+      (value) => value.trim().length <= 64,
+      "Disk name can be at most 64 characters.",
     ),
-    name: z
-      .string()
-      .refine(
-        (value) => value.trim().length <= 64,
-        "Disk name can be at most 64 characters.",
-      ),
-    isEnabled: z.boolean(),
-  });
+  isEnabled: z.boolean(),
+});
 
 export const toCreatePayload = (draft: Draft) => ({
   uuid: draft.uuid.trim(),

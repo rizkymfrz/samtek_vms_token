@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 
 export type NavChildren =
-  "floorplan" | "cameras" | "servers" | "speakers" | "nvrs";
+  "floorplan" | "cameras" | "servers" | "speakers" | "nvrs" | "storage";
 
 export type NavItem = {
   href: string;
@@ -90,7 +90,12 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: HardDriveIcon,
         children: "nvrs",
       },
-      { href: "/storage", title: "Storage", icon: DatabaseIcon },
+      {
+        href: "/storage",
+        title: "Storage",
+        icon: DatabaseIcon,
+        children: "storage",
+      },
     ],
   },
   {

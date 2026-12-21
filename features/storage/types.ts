@@ -1,6 +1,13 @@
 export type BackupState =
   "disabled" | "idle" | "waiting_for_disk" | "running" | "disk_full" | "failed";
 
+export type BackupSettings = {
+  schedule: string;
+  isKeepMounted: boolean;
+  retentionDays: number;
+  reserveMb: number;
+};
+
 export type BackupReport = {
   state: BackupState;
   reason: string | null;
@@ -15,6 +22,7 @@ export type BackupReport = {
   copiedFiles: number;
   copiedBytes: number;
   skippedCount: number;
+  settings: BackupSettings | null;
   reportedAt: string;
 };
 
@@ -55,6 +63,7 @@ export type StorageServer = {
   id: string;
   name: string;
   report: BackupReport | null;
+  settings: BackupSettings | null;
   disks: AllowedDisk[];
   plugged: PluggedDisk[];
   edge: EdgeLink;
