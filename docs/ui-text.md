@@ -1647,10 +1647,22 @@ change.`
 
 Catatan:
 
-- Kartu status memuat `Status`, `Disk` (titik mount), `Free space`
-  (`{free} of {total}`), `Last backup` (`Never` bila belum ada), `Next backup`,
-  `Copied` (`{n} files, {size}`) dan `Skipped` (`{n} files`). Singular dan
-  plural benar (`1 file`).
+- Kartu status punya empat zona yang dipisah garis. Header: nama edge server,
+  badge status (titik berkedip saat `Backing up`), `Last backup` (`Never` bila
+  belum ada) dan `Next backup`. Pada `Failed` dan `Disk full` header memuat
+  banner alasan (`The disk has no space left for the next backup.`, alasan
+  dari `REASON_LABEL`, atau `The backup failed.`). Zona disk: titik mount,
+  filesystem, bar kapasitas, `{free} free` dan `{used} used of {total}`; bar
+  merah mulai 90% atau saat `Disk full`. Tanpa disk: `No disk connected` /
+  `Connect an allowed disk to the edge server.` Zona hasil: `Copied`
+  (`{n} files, {size}`), `Already on disk` (`{n} files, {size}`) dan `Skipped`
+  (`{n} files`) sebagai angka besar. `Copied` hanya berkas yang disalin run
+  terakhir; `Already on disk` (`presentFiles`, `presentBytes`) berkas yang run
+  itu temukan sudah ada dengan ukuran sama, jadi backup inkremental dengan satu
+  rekaman baru tidak tampak seperti `1 file` di disk. Edge lama tidak
+  mengirimnya (`null`), dan figur itu tidak tampil.
+  Zona pengaturan: chip `Retention` dan `Reserved space`. Singular dan plural
+  benar (`1 file`).
 - Di bawah kartu status ada dua kartu berdampingan. `Storage usage` adalah
   kartu disk utama edge server yang sama dengan §3.18 (data MQTT edge-status;
   kosong bertuliskan `Waiting for the first report.`, `No data. The edge server

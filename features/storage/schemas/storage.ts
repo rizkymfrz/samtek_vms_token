@@ -64,6 +64,8 @@ export const backupReportSchema = z.object({
   nextRunAt: z.iso.datetime().nullable(),
   copiedFiles: bytes,
   copiedBytes: bytes,
+  presentFiles: bytes.nullish().transform((value) => value ?? null),
+  presentBytes: bytes.nullish().transform((value) => value ?? null),
   skippedCount: bytes,
   settings: backupSettingsSchema.nullable().catch(null),
   reportedAt: z.iso.datetime(),

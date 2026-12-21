@@ -90,3 +90,25 @@ test("a report without valid settings still parses", () => {
     settings,
   );
 });
+
+test("the files already on the disk are optional and default to null", () => {
+  const report = {
+    state: "idle",
+    reason: null,
+    disk: null,
+    lastSuccessAt: null,
+    nextRunAt: null,
+    copiedFiles: 1,
+    copiedBytes: 52,
+    skippedCount: 0,
+    reportedAt: "2026-12-21T10:00:00.000Z",
+  };
+  const old = backupReportSchema.parse(report);
+  assert.deepEqual([old.presentFiles, old.presentBytes], [null, null]);
+  const current = backupReportSchema.parse({
+    ...report,
+    presentFiles: 40,
+    presentBytes: 9000,
+  });
+  assert.deepEqual([current.presentFiles, current.presentBytes], [40, 9000]);
+});

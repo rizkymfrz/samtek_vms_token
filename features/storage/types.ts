@@ -21,6 +21,8 @@ export type BackupReport = {
   nextRunAt: string | null;
   copiedFiles: number;
   copiedBytes: number;
+  presentFiles: number | null;
+  presentBytes: number | null;
   skippedCount: number;
   settings: BackupSettings | null;
   reportedAt: string;
