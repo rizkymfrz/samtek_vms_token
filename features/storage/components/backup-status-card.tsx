@@ -190,20 +190,14 @@ export const BackupStatusCard = ({ server }: { server: StorageServer }) => {
         <>
           <DiskZone report={report} />
           <Zone>
-            <div
-              className={cn(
-                "grid grid-cols-1 divide-y rounded border sm:divide-x sm:divide-y-0",
-                report.presentFiles === null
-                  ? "sm:grid-cols-2"
-                  : "sm:grid-cols-3",
-              )}
-            >
-              <RunFigure
-                label="Copied"
-                value={report.copiedFiles}
-                unit={`${report.copiedFiles === 1 ? "file" : "files"}, ${formatBytes(report.copiedBytes)}`}
-              />
-              {report.presentFiles !== null && (
+            <div className="grid grid-cols-1 divide-y rounded border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+              {report.presentFiles === null ? (
+                <RunFigure
+                  label="Copied"
+                  value={report.copiedFiles}
+                  unit={`${report.copiedFiles === 1 ? "file" : "files"}, ${formatBytes(report.copiedBytes)}`}
+                />
+              ) : (
                 <RunFigure
                   label="Already on disk"
                   value={report.presentFiles}

@@ -1654,13 +1654,13 @@ Catatan:
   dari `REASON_LABEL`, atau `The backup failed.`). Zona disk: titik mount,
   filesystem, bar kapasitas, `{free} free` dan `{used} used of {total}`; bar
   merah mulai 90% atau saat `Disk full`. Tanpa disk: `No disk connected` /
-  `Connect an allowed disk to the edge server.` Zona hasil: `Copied`
-  (`{n} files, {size}`), `Already on disk` (`{n} files, {size}`) dan `Skipped`
-  (`{n} files`) sebagai angka besar. `Copied` hanya berkas yang disalin run
-  terakhir; `Already on disk` (`presentFiles`, `presentBytes`) berkas yang run
-  itu temukan sudah ada dengan ukuran sama, jadi backup inkremental dengan satu
-  rekaman baru tidak tampak seperti `1 file` di disk. Edge lama tidak
-  mengirimnya (`null`), dan figur itu tidak tampil.
+  `Connect an allowed disk to the edge server.` Zona hasil: `Already on disk`
+  (`{n} files, {size}`; `presentFiles` dan `presentBytes`, berkas yang run
+  terakhir temukan sudah ada di disk dengan ukuran sama) dan `Skipped`
+  (`{n} files`) sebagai angka besar. `Copied` (`copiedFiles`, `copiedBytes`)
+  hanya berkas yang disalin run terakhir, jadi backup inkremental dengan satu
+  rekaman baru tampak seperti `1 file`; karena itu `Copied` hanya tampil untuk
+  edge lama yang tidak mengirim `presentFiles` (`null`).
   Zona pengaturan: chip `Retention` dan `Reserved space`. Singular dan plural
   benar (`1 file`).
 - Di bawah kartu status ada dua kartu berdampingan. `Storage usage` adalah
