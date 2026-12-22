@@ -141,7 +141,11 @@ const RunProgress = ({ report }: { report: BackupReport }) => {
           {formatBytes(progress.plannedBytes)}
         </span>
       </div>
-      <Progress value={percent} aria-label={`Backup progress of ${percent}%`} />
+      <Progress
+        variant="segmented"
+        value={percent}
+        aria-label={`Backup progress of ${percent}%`}
+      />
       <div className="flex flex-wrap justify-between gap-x-4 text-xs text-muted-foreground tabular-nums">
         <span>
           {report.copiedFiles} of {progress.plannedFiles}{" "}

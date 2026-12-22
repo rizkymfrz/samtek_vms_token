@@ -68,6 +68,7 @@ const ItemRow = ({
       {status === "pending" && (
         <>
           <Progress
+            variant="segmented"
             value={Math.min(
               100,
               Math.round(((job?.progressSeconds ?? 0) / requested) * 100),
