@@ -36,6 +36,7 @@ import {
 import type { DiskRow, StorageData } from "../types";
 
 const PAGE_SIZE = 20;
+const START_WAIT_MS = 15_000;
 
 export const StorageView = ({ data }: { data: StorageData }) => {
   const { data: current } = useStorage(data);
@@ -57,6 +58,7 @@ export const StorageView = ({ data }: { data: StorageData }) => {
     ...errors
   } = useStorageActions();
   const [settingsTarget, setSettingsTarget] = useState<SettingsTarget>(null);
+  const [starting, setStarting] = useState<string[]>([]);
   const [dialog, setDialog] = useState<DialogTarget>(null);
   const [pendingRemove, setPendingRemove] = useState<DiskRow | null>(null);
   useFailureToast("Failed to remove the disk", [errors.removeError]);
@@ -77,6 +79,26 @@ export const StorageView = ({ data }: { data: StorageData }) => {
     (safePage + 1) * PAGE_SIZE,
   );
   const target = targetServer(servers, filters.server);
+  const runningIds = servers
+    .filter((server) => server.report?.state === "running")
+    .map((server) => server.id);
+  if (starting.some((id) => runningIds.includes(id))) {
+    setStarting(starting.filter((id) => !runningIds.includes(id)));
+  }
+  const isStarting =
+    !!target &&
+    (starting.includes(target.id) || runningIds.includes(target.id));
+  const startBackup = (serverId: string) =>
+    run.mutate(serverId, {
+      onSuccess: () => {
+        setStarting((current) => [...current, serverId]);
+        setTimeout(
+          () =>
+            setStarting((current) => current.filter((id) => id !== serverId)),
+          START_WAIT_MS,
+        );
+      },
+    });
   const shown = filters.server === ALL ? servers : [target].filter(Boolean);
   const open = (row: DiskRow) =>
     setDialog(
@@ -124,14 +146,16 @@ export const StorageView = ({ data }: { data: StorageData }) => {
           onPageChange={setPage}
         >
           <Button
-            disabled={!target || run.isPending}
+            disabled={!target || run.isPending || isStarting}
             aria-description={
               target ? undefined : "Select an edge server to back up."
             }
-            onClick={() => target && run.mutate(target.id)}
+            onClick={() => target && startBackup(target.id)}
           >
             <PlayIcon />
-            Back up now
+            {run.isPending || (isStarting && !runningIds.includes(target.id))
+              ? "Starting backup…"
+              : "Back up now"}
           </Button>
           <Button
             variant="secondary"

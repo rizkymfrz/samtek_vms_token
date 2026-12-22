@@ -53,7 +53,7 @@ export const useStorageActions = () => {
   });
   const run = useMutation({
     mutationFn: (serverId: string) => runBackup(serverId),
-    onSettled: refresh,
+    onSettled: refreshUntilApplied,
   });
   const prepare = useMutation({
     mutationFn: ({ serverId, mount }: { serverId: string; mount: string }) =>

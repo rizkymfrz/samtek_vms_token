@@ -1636,6 +1636,11 @@ Toolbar: `Back up now` (aksi utama, `default`) dan `Backup settings`
 satu-satunya edge server; tanpa itu tombol nonaktif dengan accessible
 description `Select an edge server to back up.` dan `Select an edge server to
 change.`
+Edge baru memulai backup pada pemeriksaan berikutnya (paling lama 10 detik)
+sesudah `POST /v1/storage/backup/run` dijawab 202. Selama itu tombol
+`Back up now` nonaktif dan berlabel `Starting backup…`, sampai state menjadi
+`Backing up` atau 15 detik lewat; tombol juga nonaktif selama `Backing up`,
+supaya tidak terkirim dua kali (Edge menjawab 429 `busy`).
 
 | Canonical     | Definition                                                                                                                                  | Context & preferred wording                                                                                                  | Avoid                | Example                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------- | ----------------------- |
