@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   CAMERA_EVENT_STORE,
   CAMERA_EVENT_TOPIC,
+  type CameraEventFeed,
   type CameraEventOrigin,
   type CameraEvents,
   type CameraEventsInput,
@@ -15,6 +16,7 @@ import {
 export type CameraEventsDraft = {
   isOn: boolean;
   origin: CameraEventOrigin;
+  feed: CameraEventFeed;
   port: number;
   topics: string[];
   store: string[];
@@ -23,6 +25,7 @@ export type CameraEventsDraft = {
 export const OFF_CAMERA_EVENTS: CameraEventsDraft = {
   isOn: false,
   origin: "camera",
+  feed: "pull",
   port: DEFAULT_CAMERA_EVENT_PORT,
   topics: [],
   store: [],
@@ -35,6 +38,7 @@ export const toCameraEventsDraft = (
     ? {
         isOn: events.isEnabled,
         origin: events.origin,
+        feed: events.feed,
         port: events.port ?? DEFAULT_CAMERA_EVENT_PORT,
         topics: events.topics,
         store: events.store,
@@ -48,12 +52,16 @@ const isCovered = (entry: string, topics: string[]) => {
   return topics.some((topic) => topic.startsWith(prefix));
 };
 
+export const readsPort = (draft: Pick<CameraEventsDraft, "origin" | "feed">) =>
+  draft.origin === "camera" && draft.feed === "pull";
+
 const tooLong = `Each topic must be at most ${MAX_CAMERA_EVENT_TOPIC_LENGTH} characters.`;
 
 export const cameraEventsDraftSchema = z
   .object({
     isOn: z.boolean(),
     origin: z.enum(["camera", "nvr"]),
+    feed: z.enum(["pull", "metadata"]),
     port: z.number().catch(Number.NaN),
     topics: z.array(z.string()),
     store: z.array(z.string()),
@@ -62,7 +70,7 @@ export const cameraEventsDraftSchema = z
     if (!draft.isOn) return;
     const fail = (path: string, message: string) =>
       context.addIssue({ code: "custom", path: [path], message });
-    if (draft.origin === "camera") {
+    if (readsPort(draft)) {
       const port = z
         .number()
         .int()
@@ -96,7 +104,11 @@ export const toCameraEventsPayload = (
 ): CameraEventsInput => ({
   isEnabled: true,
   origin: draft.origin,
-  port: draft.origin === "camera" ? draft.port : undefined,
+  feed:
+    draft.origin === "camera" && draft.feed === "metadata"
+      ? "metadata"
+      : undefined,
+  port: readsPort(draft) ? draft.port : undefined,
   topics: draft.topics.length > 0 ? draft.topics : undefined,
   store: draft.store.length > 0 ? draft.store : undefined,
 });

@@ -60,6 +60,7 @@ test("the payload leaves out what the edge server defaults", () => {
   assert.deepEqual(toCameraEventsPayload(on), {
     isEnabled: true,
     origin: "camera",
+    feed: undefined,
     port: 80,
     topics: undefined,
     store: undefined,
@@ -74,6 +75,7 @@ test("the payload leaves out what the edge server defaults", () => {
     {
       isEnabled: true,
       origin: "nvr",
+      feed: undefined,
       port: undefined,
       topics: ["t"],
       store: ["t"],
@@ -88,11 +90,36 @@ test("a saved setting becomes a draft and none becomes off", () => {
     toCameraEventsDraft({
       isEnabled: true,
       origin: "nvr",
+      feed: "pull",
       port: null,
       topics: ["t"],
       store: [],
     }),
-    { isOn: true, origin: "nvr", port: 80, topics: ["t"], store: [] },
+    {
+      isOn: true,
+      origin: "nvr",
+      feed: "pull",
+      port: 80,
+      topics: ["t"],
+      store: [],
+    },
+  );
+});
+
+test("the metadata feed has no port and is sent only for a camera", () => {
+  const metadata = { ...on, feed: "metadata" };
+  assert.deepEqual(issues({ ...metadata, port: 0 }), []);
+  assert.deepEqual(toCameraEventsPayload(metadata), {
+    isEnabled: true,
+    origin: "camera",
+    feed: "metadata",
+    port: undefined,
+    topics: undefined,
+    store: undefined,
+  });
+  assert.equal(
+    toCameraEventsPayload({ ...metadata, origin: "nvr" }).feed,
+    undefined,
   );
 });
 

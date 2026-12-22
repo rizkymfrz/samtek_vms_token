@@ -16,6 +16,7 @@ import {
 } from "@/lib/api/camera-events";
 import { cameraEventsLine } from "../lib/camera-events-status";
 import type { DetailDraft } from "../lib/detail-draft";
+import { readsPort } from "../lib/edit-camera-events";
 import type { CameraDetail } from "../types";
 
 const CAMERA_TOPICS = [
@@ -37,6 +38,11 @@ const NVR_TOPICS = [
 const ORIGINS = [
   { value: "camera", label: "Camera" },
   { value: "nvr", label: "NVR" },
+];
+
+const FEEDS = [
+  { value: "pull", label: "Event service" },
+  { value: "metadata", label: "Stream metadata" },
 ];
 
 const unique = (items: string[]) => [...new Set(items)];
@@ -134,6 +140,24 @@ export const CameraEventsFields = ({
             </Field>
           )}
           {events.origin === "camera" && (
+            <Field>
+              <FieldLabel>Event feed</FieldLabel>
+              <Controller
+                control={control}
+                name="cameraEvents.feed"
+                render={({ field }) => (
+                  <Pick
+                    label="Event feed"
+                    items={FEEDS}
+                    value={field.value}
+                    onChange={field.onChange}
+                    className="w-full"
+                  />
+                )}
+              />
+            </Field>
+          )}
+          {readsPort(events) && (
             <Field data-invalid={!!errors?.port}>
               <FieldLabel htmlFor={`${formId}-port`}>ONVIF port</FieldLabel>
               <Controller
