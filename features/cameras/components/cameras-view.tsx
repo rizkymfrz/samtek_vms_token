@@ -240,6 +240,7 @@ export const CamerasView = ({ data }: { data: CameraData }) => {
             <CameraTable
               cameras={visible}
               servers={servers}
+              isToggling={toggle.isPending}
               onSelect={(id) => router.push(`/cameras/${id}`)}
               onToggle={(id, patch) => toggle.mutate({ id, patch })}
               onDelete={setPendingDelete}

@@ -79,6 +79,7 @@ export const UserMenu = () => {
           <SidebarMenuButton
             tooltip="Sign out"
             className="text-destructive hover:text-destructive"
+            disabled={signOut.isPending}
             onClick={handleLogout}
           >
             <LogOutIcon />

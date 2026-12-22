@@ -44,12 +44,14 @@ const APPLY_DOT = {
 export const CameraTable = ({
   cameras,
   servers,
+  isToggling,
   onSelect,
   onToggle,
   onDelete,
 }: {
   cameras: CameraRecord[];
   servers: ServerOption[];
+  isToggling: boolean;
   onSelect: (id: string) => void;
   onDelete: (camera: CameraRecord) => void;
   onToggle: (
@@ -132,6 +134,7 @@ export const CameraTable = ({
                 <Switch
                   size="sm"
                   checked={camera.isEnabled}
+                  disabled={isToggling}
                   aria-label={`${camera.name} enabled`}
                   onCheckedChange={(isEnabled) =>
                     onToggle(camera.id, { isEnabled })
@@ -142,6 +145,7 @@ export const CameraTable = ({
                 <Switch
                   size="sm"
                   checked={camera.isRecordingEnabled}
+                  disabled={isToggling}
                   aria-label={`${camera.name} recording`}
                   onCheckedChange={(isRecordingEnabled) =>
                     onToggle(camera.id, { isRecordingEnabled })
