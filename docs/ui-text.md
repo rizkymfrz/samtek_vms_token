@@ -1659,7 +1659,7 @@ Catatan:
   belum ada) dan `Next backup`. Pada `Failed` dan `Disk full` header memuat
   banner alasan (`The disk has no space left for the next backup.`, alasan
   dari `REASON_LABEL`, atau `The backup failed.`). Zona disk: titik mount,
-  filesystem, bar kapasitas, `{free} free` dan `{used} used of {total}`; bar
+  filesystem, bar kapasitas (segmented), `{free} free` dan `{used} used of {total}`; bar
   merah mulai 90% atau saat `Disk full`. Tanpa disk: `No disk connected` /
   `Connect an allowed disk to the edge server.` Zona hasil: `Already on disk`
   (`{n} files, {size}`; `presentFiles` dan `presentBytes`, berkas yang run
@@ -1682,10 +1682,10 @@ Catatan:
   kartu disk utama edge server yang sama dengan §3.18 (data MQTT edge-status;
   kosong bertuliskan `Waiting for the first report.`, `No data. The edge server
   is offline.`, atau `Metrics are not available from the API yet.`).
-  `External disks` / `{n} of {m} connected` menampilkan satu bar per disk
+  `External disks` / `{n} of {m} connected` menampilkan satu bar segmented per disk
   (`{used} used · {n}%`, `{free} free of {total}`); badge `Warning` mulai 80%
   dan `Critical` mulai 90% (aturan `Metric level` §3.18). Disk yang tidak
-  terbaca edge server memakai `Not connected`. Kartu ini mengikuti disk di
+  terbaca edge server memakai `Not connected` dan bar segmented kosong. Kartu ini mengikuti disk di
   tabel, jadi disk yang belum diizinkan ikut tampil.
 - Edge server tanpa laporan: `The edge server has not reported a backup.`
   Backup mati di edge server (route HTTP 404): `Backup is off on this edge

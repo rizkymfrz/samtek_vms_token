@@ -47,7 +47,11 @@ export const DiskUsageCard = ({ disks }: { disks: DiskUsage[] }) => {
                   </div>
                   {disk.percent === null ? (
                     <>
-                      <div className="h-4 bg-muted" />
+                      <Progress
+                        variant="segmented"
+                        value={0}
+                        aria-label={`${disk.name} is not connected`}
+                      />
                       <span className="text-xs text-muted-foreground">
                         Not connected
                       </span>
