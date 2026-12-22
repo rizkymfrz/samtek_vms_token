@@ -1,8 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { LevelBadge } from "@/features/servers/components/level-badge";
 import { percentLevel } from "@/features/servers/lib/metric-level";
 import { formatBytes } from "@/lib/format-bytes";
-import { cn } from "@/lib/utils";
 import { diskTotals, type DiskUsage } from "../lib/disk-usage";
 
 export const DiskUsageCard = ({ disks }: { disks: DiskUsage[] }) => {
@@ -54,21 +54,16 @@ export const DiskUsageCard = ({ disks }: { disks: DiskUsage[] }) => {
                     </>
                   ) : (
                     <>
-                      <div
-                        className="flex h-4 gap-0.5"
-                        role="img"
+                      <Progress
+                        variant="segmented"
+                        value={disk.percent}
+                        filledClassName={
+                          level === "critical"
+                            ? "data-filled:bg-destructive"
+                            : "data-filled:bg-chart-3"
+                        }
                         aria-label={`${disk.name} is ${disk.percent}% used`}
-                      >
-                        <div
-                          className={cn(
-                            level === "critical"
-                              ? "bg-destructive"
-                              : "bg-chart-3",
-                          )}
-                          style={{ width: `${disk.percent}%` }}
-                        />
-                        <div className="flex-1 bg-muted" />
-                      </div>
+                      />
                       <div className="flex justify-between gap-2 text-xs text-muted-foreground tabular-nums">
                         <span>
                           {formatBytes(disk.usedBytes ?? 0)} used ·{" "}

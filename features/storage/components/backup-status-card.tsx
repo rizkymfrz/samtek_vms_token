@@ -106,17 +106,14 @@ const DiskZone = ({ report }: { report: BackupReport }) => {
         </span>
         <span className="text-muted-foreground">{disk.filesystem}</span>
       </div>
-      <div
-        className="flex h-2.5 gap-0.5"
-        role="img"
+      <Progress
+        variant="segmented"
+        value={percent}
+        filledClassName={
+          isCritical ? "data-filled:bg-destructive" : "data-filled:bg-chart-3"
+        }
         aria-label={`${percent}% of the disk is used`}
-      >
-        <div
-          className={isCritical ? "bg-destructive" : "bg-chart-3"}
-          style={{ width: `${percent}%` }}
-        />
-        <div className="flex-1 border bg-background" />
-      </div>
+      />
       <div className="flex flex-wrap justify-between gap-x-4 text-xs text-muted-foreground tabular-nums">
         <span>{formatBytes(disk.freeBytes)} free</span>
         <span>
