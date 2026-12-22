@@ -9,11 +9,13 @@ import {
 import type { ComponentProps } from "react";
 import { DetailField } from "@/components/shared/detail-fields";
 import { StatusDot } from "@/components/shared/status-dot";
+import { Progress } from "@/components/ui/progress";
 import { percentLevel } from "@/features/servers/lib/metric-level";
 import { formatBytes } from "@/lib/format-bytes";
 import { formatShortDateTime } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { REASON_LABEL, STATE_LABEL, STATE_TONE } from "../lib/disk-status";
+import { progressPercent, speedText } from "../lib/progress-text";
 import type { BackupReport, StorageServer } from "../types";
 
 const count = (value: number, noun: string) =>
@@ -125,6 +127,32 @@ const DiskZone = ({ report }: { report: BackupReport }) => {
   );
 };
 
+const RunProgress = ({ report }: { report: BackupReport }) => {
+  const { progress } = report;
+  if (report.state !== "running" || !progress) return null;
+  const percent = progressPercent(report.copiedBytes, progress.plannedBytes);
+  const speed = speedText(progress);
+  return (
+    <Zone>
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-medium tabular-nums">{percent}%</span>
+        <span className="text-muted-foreground tabular-nums">
+          {formatBytes(report.copiedBytes)} of{" "}
+          {formatBytes(progress.plannedBytes)}
+        </span>
+      </div>
+      <Progress value={percent} aria-label={`Backup progress of ${percent}%`} />
+      <div className="flex flex-wrap justify-between gap-x-4 text-xs text-muted-foreground tabular-nums">
+        <span>
+          {report.copiedFiles} of {progress.plannedFiles}{" "}
+          {progress.plannedFiles === 1 ? "file" : "files"}
+        </span>
+        {speed && <span>{speed}</span>}
+      </div>
+    </Zone>
+  );
+};
+
 export const BackupStatusCard = ({ server }: { server: StorageServer }) => {
   const { report } = server;
   const warning = report ? problem(report) : null;
@@ -189,6 +217,7 @@ export const BackupStatusCard = ({ server }: { server: StorageServer }) => {
       {report && (
         <>
           <DiskZone report={report} />
+          <RunProgress report={report} />
           <Zone>
             <div className="grid grid-cols-1 divide-y rounded border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
               {report.presentFiles === null ? (

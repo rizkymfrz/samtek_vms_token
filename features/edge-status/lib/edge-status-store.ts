@@ -454,7 +454,23 @@ const receive = (topic: string, payload: Uint8Array) => {
   }
   const backup = edgeBackupSchema.safeParse(json);
   if (backup.success) {
-    publishEdgeEvent(backup.data.id, { kind: "backup", edgeId: topicEdge });
+    const { type, data } = backup.data;
+    publishEdgeEvent(backup.data.id, {
+      kind: "backup",
+      edgeId: topicEdge,
+      live:
+        type === "edge.backup" && data.state !== undefined
+          ? {
+              state: data.state,
+              plannedFiles: data.planned_files ?? 0,
+              plannedBytes: data.planned_bytes ?? 0,
+              copiedFiles: data.copied_files ?? 0,
+              copiedBytes: data.copied_bytes ?? 0,
+              bytesPerSecond: data.bytes_per_second ?? 0,
+              etaSeconds: data.eta_seconds ?? null,
+            }
+          : null,
+    });
     return;
   }
   const recognition = eventRecognitionSchema.safeParse(json);

@@ -8,6 +8,13 @@ export type BackupSettings = {
   reserveMb: number;
 };
 
+export type BackupProgress = {
+  plannedFiles: number;
+  plannedBytes: number;
+  bytesPerSecond: number;
+  etaSeconds: number | null;
+};
+
 export type BackupReport = {
   state: BackupState;
   reason: string | null;
@@ -25,6 +32,7 @@ export type BackupReport = {
   presentBytes: number | null;
   skippedCount: number;
   settings: BackupSettings | null;
+  progress?: BackupProgress | null;
   reportedAt: string;
 };
 

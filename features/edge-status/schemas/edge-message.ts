@@ -407,7 +407,16 @@ export const eventCameraSchema = z.object({
 export const edgeBackupSchema = z.object({
   type: z.enum(["edge.backup", "edge.backup_disks"]),
   ...eventEnvelope,
-  data: z.object({ edge_id: z.string().min(1) }),
+  data: z.object({
+    edge_id: z.string().min(1),
+    state: z.string().optional(),
+    planned_files: z.number().int().nonnegative().optional(),
+    planned_bytes: z.number().nonnegative().optional(),
+    copied_files: z.number().int().nonnegative().optional(),
+    copied_bytes: z.number().nonnegative().optional(),
+    bytes_per_second: z.number().nonnegative().optional(),
+    eta_seconds: z.number().nonnegative().optional(),
+  }),
 });
 
 export type EdgeAlarmMessage = z.output<typeof eventAlarmSchema>["data"];

@@ -5,12 +5,22 @@ import type {
   EdgeRecognitionMessage,
 } from "../schemas/edge-message";
 
+export type EdgeBackupLive = {
+  state: string;
+  plannedFiles: number;
+  plannedBytes: number;
+  copiedFiles: number;
+  copiedBytes: number;
+  bytesPerSecond: number;
+  etaSeconds: number | null;
+};
+
 export type EdgeEvent =
   | { kind: "alarm"; edgeId: string; data: EdgeAlarmMessage }
   | { kind: "clip"; edgeId: string; data: EdgeClipMessage }
   | { kind: "camera"; edgeId: string; data: EdgeCameraEventMessage }
   | { kind: "recognition"; edgeId: string; data: EdgeRecognitionMessage }
-  | { kind: "backup"; edgeId: string };
+  | { kind: "backup"; edgeId: string; live: EdgeBackupLive | null };
 
 const SEEN_LIMIT = 500;
 const seen = new Set<string>();

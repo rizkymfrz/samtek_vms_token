@@ -1619,12 +1619,14 @@ dan hapus. Daftar disk menggabungkan dua sumber berdasarkan UUID: disk yang
 sedang dicolok (HTTP lokal Edge `GET /v1/storage/backup/disks`) dan disk yang
 diizinkan (API central `/v1/edge-servers/{serverId}/backup-disks`). Status
 backup dari API central `GET /v1/edge-servers/{serverId}/backup`. Pesan MQTT
-`edge.backup` dan `edge.backup_disks` (disk dicolok atau dicabut) hanya memicu
-muat ulang lewat BFF; data tetap dari HTTP. Tanpa MQTT, halaman memuat ulang
+`edge.backup` dan `edge.backup_disks` (disk dicolok atau dicabut) memicu muat
+ulang lewat BFF; data tetap dari HTTP. Selama `Backing up`, `edge.backup`
+juga membawa progress (lihat zona `Progress` di bawah) yang dipakai langsung. Tanpa MQTT, halaman memuat ulang
 tiap 15 detik. `edge.backup` dikirim tiap perubahan dan tiap 5 menit, tidak
 retained, jadi laporan bisa tertinggal sampai 5 menit bila pesan hilang.
-Selama ada edge server yang `Backing up`, halaman memuat ulang tiap 5 detik
-karena jumlah berkas yang disalin tidak dikirim lewat MQTT. Sesudah izin,
+Selama ada edge server yang `Backing up` tanpa progress dari MQTT, halaman
+memuat ulang tiap 5 detik; dengan progress MQTT (sekitar tiap detik) tidak
+ada muat ulang sampai state berubah. Sesudah izin,
 ubah, hapus, atau pengaturan disimpan, halaman memuat ulang lagi pada detik
 ke-3, 8, 15, dan 30 karena edge me-mount disk di pemeriksaan berikutnya
 (paling lama 10 detik) tanpa mengirim pesan.
@@ -1663,6 +1665,14 @@ Catatan:
   edge lama yang tidak mengirim `presentFiles` (`null`).
   Zona pengaturan: chip `Retention` dan `Reserved space`. Singular dan plural
   benar (`1 file`).
+  Saat `Backing up` dan Edge mengirim progress, zona `Progress` tampil di bawah
+  zona disk: `{n}%`, `{copied} of {planned}` (byte), bar, `{n} of {m} files` dan
+  `{speed}/s · {eta} left` (`45s`, `13m`, `1h 5m`, satuan §2; kecepatan dan ETA
+  disembunyikan saat 0 atau belum ada). Angka datang langsung dari pesan MQTT
+  `edge.backup` (sekitar tiap detik; `planned_*`, `copied_*`, `bytes_per_second`,
+  `eta_seconds`), bukan dari API central, dan bergerak tanpa refetch; tanpa
+  MQTT zona ini tidak tampil. `copied_bytes` adalah byte yang sudah ditulis edge,
+  bisa sedikit mendahului media pada disk USB lambat.
 - Di bawah kartu status ada dua kartu berdampingan. `Storage usage` adalah
   kartu disk utama edge server yang sama dengan §3.18 (data MQTT edge-status;
   kosong bertuliskan `Waiting for the first report.`, `No data. The edge server

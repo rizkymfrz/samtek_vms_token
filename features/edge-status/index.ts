@@ -46,6 +46,7 @@ export type {
 } from "./types";
 
 export {
+  type EdgeBackupLive,
   type EdgeEvent,
   subscribeEdgeEvents,
   subscribeEdgeReconnect,
