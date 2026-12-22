@@ -8,6 +8,7 @@ import { AlarmToaster } from "@/features/alerts/components/alarm-toaster";
 import { AlertNotifications } from "@/features/alerts/components/alert-notifications";
 import { UserMenu } from "@/features/auth/components/user-menu";
 import { DeviceStatus } from "@/features/cameras/components/device-status";
+import { StreamLossNotice } from "@/features/cameras/components/stream-loss-notice";
 import { EdgeStatusConnector } from "@/features/edge-status";
 import { GlobalSearch } from "@/features/search/components/global-search";
 import { EndpointsSync } from "@/features/settings/components/endpoints-sync";
@@ -20,6 +21,7 @@ const AppLayout = ({ children }: LayoutProps<"/">) => {
       <EdgeStatusConnector />
       <Toaster>
         <AlarmToaster />
+        <StreamLossNotice />
         <SidebarProvider>
           <Suspense fallback={null}>
             <AppSidebar footer={<UserMenu />} />
