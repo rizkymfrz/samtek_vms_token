@@ -44,6 +44,8 @@ kecuali bagian bertanda **[Keputusan produk]**.
     Speakers (§3.32).
   - **Storage** (`/storage`, `features/storage`): teksnya ditulis
     mengikuti NVRs (§3.34).
+  - **Actions** (`/actions`, `features/actions`): teksnya ditulis
+    mengikuti NVRs (§3.35).
   - **Analytics** (`/analytics`, `features/analytics`): diaudit
     teksnya (§3.19). Halaman kelola wajah (`faces`) belum diaudit.
   - **Edge servers** (`/servers`, `features/servers`): diaudit
@@ -1741,6 +1743,67 @@ backup.` / `Remove disk`. Disk dilepas dari daftar izin; isi disk tidak
   sehingga pengguna tanpa izin `backup-disks.read` ditolak (403). API central
   belum punya izin khusus untuk menjalankan atau menyiapkan backup, jadi
   izin yang diperiksa hanya baca.
+
+### 3.35 Actions
+
+Menu dan page title: `Actions` (rute `/actions`, grup `Devices`). Satu
+halaman tanpa tab, mengikuti NVRs (§3.32): panel samping dengan filter dan
+daftar edge server, tabel, pagination, dialog `Add action` dan
+`Edit action`, dan hapus (`/v1/edge-servers/{serverId}/actions`). Panel
+samping: section `Filters` (`Search actions…` pada nama dan alamat, `Status`
+dengan `All statuses`, `Enabled`, `Disabled`, `Protocol` dengan `All
+protocols`, `HTTP`, `WebSocket`, `Modbus TCP`, tombol `Reset`) dan section
+`Edge servers` (sama dengan NVRs). Kolom `Actions` di tabel adalah tombol
+per baris dan tidak ada hubungannya dengan halaman ini.
+
+| Canonical     | Definition                                                                                                                                  | Context & preferred wording                                | Avoid                      | Example                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------- | -------------------------------- |
+| Action        | Target tempat edge server meneruskan alarm kamera: permintaan HTTP, pesan WebSocket, atau tulis Modbus TCP. Dimiliki satu edge server.      | Seluruh halaman Actions.                                   | Webhook, trigger, automation | `Actions`                      |
+| Protocol      | `protocol`: `HTTP`, `WebSocket`, `Modbus TCP`. Dipilih saat membuat dan tidak bisa diganti.                                                | Kolom, filter, dan field dialog (terkunci saat ubah).      | Type                       | `Modbus TCP`                     |
+| Target        | Alamat tujuan: `url` untuk HTTP dan WebSocket, `host:port` untuk Modbus TCP.                                                                | Kolom `Target`.                                            | Endpoint, destination      | `https://ops.example.com/hook`   |
+| Enabled       | `isEnabled`. Action yang dinonaktifkan tidak dikirimi alarm.                                                                                | Kolom `Status`, filter. Sama dengan speaker.               | Active                     | `Disabled`                       |
+| Configuration | `applyStatus` terakhir yang dilaporkan edge: `Applied`, `Rejected`, `Pending`. `Applied` berarti diterima dan disimpan, bukan target menjawab. | Kolom tabel. Tooltip memuat `applyError.message`.          |                            | `Applied`                        |
+
+Catatan:
+
+- Edge tidak melaporkan apakah target menjawab (`edge.state.actions` hanya
+  penanda kemampuan), jadi tidak ada kolom `Connection`. Hasil tiap pengiriman
+  ada di riwayat pengiriman milik edge.
+- Header tidak pernah tampil: API hanya mengirim `headerNames`. Field
+  `Headers (optional)` kosong saat ubah berarti tidak berubah; nama header
+  yang tersimpan tampil sebagai petunjuk (`Saved: Authorization`). Tombol
+  `Clear headers` menghapus semuanya.
+- Dialog: `Add action` / `Add a target that an edge server forwards alarms to.`,
+  `Edit action` / `Change the details of this action.` Field umum: `Edge
+  server` (hanya saat tambah), `Action name`, `Protocol` (terkunci saat
+  ubah), `Timeout (seconds)`, toggle `Enabled`.
+- Field `HTTP`: `Method`, `URL`, `Query (optional)` (satu `name=value` per
+  baris), `Headers (optional)` (satu `Name: value` per baris), `Body format`
+  (`JSON`, `Text`), `Body template (optional)`, `Maximum body size (bytes)`,
+  toggle `Include images` dan `Verify TLS certificate`. Placeholder
+  `{{name}}` boleh di path, query, header, dan body template, tidak di host.
+- Field `WebSocket`: seperti HTTP tanpa `Method` dan `Query`. `URL` diawali
+  `ws://` atau `wss://` dan tanpa placeholder.
+- Field `Modbus TCP`: `Host`, `Port` (default 502), `Unit ID` (default 1),
+  `Function` (`Write coil`, `Write register`), `Address`, `Value`
+  (`On` atau `Off` untuk coil, angka 0 sampai 65535 untuk register),
+  `Pulse (ms)` (0 menahan nilai sampai dilepas), `Release value` (hanya
+  register).
+- Teks bantuan field: `URL` `Credentials in the address are not allowed. Use
+  a header.`; `Body template` `Leave blank to send the alarm as it is.`;
+  `Pulse (ms)` `0 holds the value until you release it.`
+- Hapus: `Delete this action?` / `The action is removed from its edge
+  server. An action used by a camera rule cannot be deleted.` / `Delete
+  action`. Ditolak API (`ACTION_IN_USE`) selama `actionRule` sebuah kamera
+  masih menyebutnya; pesan API tampil di toast `Failed to delete the action`.
+- Empty state: `No actions` / `Add the first one.`;
+  `No actions found` / `No actions match the filters.`
+- Pesan tanpa izin: `You do not have permission to view actions.`
+- Edge yang belum melaporkan `actions` ditolak API (`ACTIONS_NOT_SUPPORTED`);
+  pesannya tampil apa adanya di dialog.
+- **[Belum diimplementasi]** Tombol `Test` dan `Release` per baris
+  (`actions.test`), riwayat pengiriman, dan aturan action di `/cameras/[id]`
+  (`actionRule`). Teksnya ditulis saat fiturnya dibuat.
 
 ## 4. Quality rules
 

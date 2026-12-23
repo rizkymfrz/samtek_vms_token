@@ -171,6 +171,7 @@ model Device {
   analyticId         String?   @map("analytic_id") @db.VarChar(64)
   analyticParams     Json?     @map("analytic_params")
   perimeters         Json?
+  actionRule         Json?     @map("action_rule")
   isRecordingEnabled Boolean   @default(false) @map("is_recording_enabled")
   applyStatus        String?   @map("apply_status") @db.VarChar(16)
   applyErrorCode     String?   @map("apply_error_code") @db.VarChar(64)
@@ -189,6 +190,29 @@ model Device {
   tickets          Ticket[]
 
   @@map("devices")
+}
+
+model Action {
+  id                BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  edgeServerId      BigInt    @map("edge_server_id") @db.UnsignedBigInt
+  name              String    @db.VarChar(100)
+  isEnabled         Boolean   @default(true) @map("is_enabled")
+  protocol          String    @db.VarChar(16)
+  config            Json
+  headers           Json?
+  applyStatus       String?   @map("apply_status") @db.VarChar(16)
+  applyErrorCode    String?   @map("apply_error_code") @db.VarChar(64)
+  applyErrorField   String?   @map("apply_error_field") @db.VarChar(128)
+  applyErrorMessage String?   @map("apply_error_message") @db.VarChar(512)
+  applyReportedAt   DateTime? @map("apply_reported_at") @db.Timestamp(0)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt         DateTime? @updatedAt @map("updated_at") @db.Timestamp(0)
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamp(0)
+
+  edgeServer EdgeServer @relation(fields: [edgeServerId], references: [id], onDelete: Restrict, map: "fk_actions_edge_server_id")
+
+  @@index([edgeServerId, deletedAt], map: "idx_actions_edge_server_id_deleted_at")
+  @@map("actions")
 }
 
 model Layout {
@@ -458,6 +482,10 @@ model TicketLinkDelivery {
 - **Live video** is delivered per edge server through `EdgeServer.webrtcUrl` (public) or `webrtcUrlLocal` (LAN), the address of the edge relay's HTTP port (`http://<host>:<relay HTTP port>`, 7500 in a deployment). The player POSTs its SDP offer to `<webrtcUrl>/<app>/<stream>/whep` (WHEP) and expects `201` with the answer. Before it builds the peer connection it sends an `OPTIONS` to the same address and uses the `Link: rel="ice-server"` headers of the answer as `iceServers` (the edge puts its STUN and TURN servers there when `SAMTEK_RELAY_ONLINE` is on); no answer or an error means no ICE servers and the player goes on. A page served over `https:` cannot call a `http:` relay (`pickRelayUrl` then gives no address), so behind TLS the relay address must be `https:` too.
 - **Online state:** `EdgeServer.isActive` is the switch, `EdgeServer.lastSeenAt` is the heartbeat. A camera is only
   watchable when `Device.isEnabled`, its server `isActive`, and `lastSeenAt` is recent.
+- **Actions** are targets an edge server forwards alarms to (`Action.protocol`: `http`, `websocket`, `modbus_tcp`). The API
+  returns `protocol`, `settings` (the fields of that protocol, defaults filled in), `headerNames`, `applyStatus` and
+  `applyError`. `Action.headers` is write-only and never reaches the browser. `Device.actionRule` (`isEnabled`, `actionIds`,
+  `trigger`, `schedule`) points at actions of the same server; the edge reports `actions` in `edge.state` when it supports them.
 - **Soft delete:** most tables have `deletedAt`. Hide rows where it is not null.
 - **Layouts are per user.** A layout is an ordered list of cameras: `LayoutDevice.position` (from 1, unique per layout, at most
   100) is the order, and a camera can appear once per layout. The API has no `rows`/`columns`. `isDefault` marks the layout
