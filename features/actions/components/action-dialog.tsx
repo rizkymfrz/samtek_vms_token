@@ -22,18 +22,27 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { useAlarmEvents } from "@/features/edge-status";
+import { PlaceholderPicker } from "./placeholder-picker";
 import {
   actionDraftSchema,
   type Draft,
   emptyDraft,
   toDraft,
 } from "../lib/edit-action";
+import {
+  detailNames,
+  insertAt,
+  type PlaceholderItem,
+} from "../lib/placeholders";
 import { PROTOCOL_LABEL } from "../lib/protocols";
 import type { ActionRecord, ActionServerOption } from "../types";
 
 export type DialogTarget = "new" | ActionRecord | null;
 
 const NO_SERVER = "none";
+
+type InsertField = "url" | "query" | "headers" | "bodyTemplate";
 
 const PROTOCOL_ITEMS = Object.entries(PROTOCOL_LABEL).map(([value, label]) => ({
   value,
@@ -82,6 +91,7 @@ const Form = ({
     register,
     control,
     setValue,
+    getValues,
     handleSubmit,
     formState: { errors },
   } = useForm<Draft>({
@@ -90,6 +100,31 @@ const Form = ({
   });
   const protocol = useWatch({ control, name: "protocol" });
   const modbusFunction = useWatch({ control, name: "function" });
+  const alarmEvents = useAlarmEvents();
+  const details = useMemo(() => detailNames(alarmEvents), [alarmEvents]);
+  const insert = (
+    name: InsertField,
+    { snippet, cursorBack }: PlaceholderItem,
+  ) => {
+    const element = document.getElementById(`${formId}-${name}`) as
+      HTMLInputElement | HTMLTextAreaElement | null;
+    const current = getValues(name);
+    const start = element?.selectionStart ?? current.length;
+    const end = element?.selectionEnd ?? current.length;
+    const next = insertAt(current, snippet, start, end, cursorBack);
+    setValue(name, next.text, { shouldDirty: true, shouldValidate: true });
+    requestAnimationFrame(() => {
+      element?.focus();
+      element?.setSelectionRange(next.cursor, next.cursor);
+    });
+  };
+  const picker = (name: InsertField, hasBlocks = false) => (
+    <PlaceholderPicker
+      detailNames={details}
+      hasBlocks={hasBlocks}
+      onInsert={(item) => insert(name, item)}
+    />
+  );
   const serverItems = [
     { value: NO_SERVER, label: "Select an edge server" },
     ...servers.map((server) => ({ value: server.id, label: server.name })),
@@ -97,10 +132,17 @@ const Form = ({
   const text = (
     name: FieldPath<Draft>,
     label: string,
-    options: { placeholder?: string; numeric?: boolean } = {},
+    options: {
+      placeholder?: string;
+      numeric?: boolean;
+      insertable?: InsertField;
+    } = {},
   ) => (
     <Field data-invalid={!!errors[name]}>
-      <FieldLabel htmlFor={`${formId}-${name}`}>{label}</FieldLabel>
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel htmlFor={`${formId}-${name}`}>{label}</FieldLabel>
+        {options.insertable && picker(options.insertable)}
+      </div>
       <Input
         id={`${formId}-${name}`}
         autoComplete="off"
@@ -115,10 +157,17 @@ const Form = ({
   const area = (
     name: "query" | "headers" | "bodyTemplate",
     label: string,
-    options: { placeholder?: string } = {},
+    options: {
+      placeholder?: string;
+      hasPicker?: boolean;
+      hasBlocks?: boolean;
+    } = {},
   ) => (
     <Field data-invalid={!!errors[name]}>
-      <FieldLabel htmlFor={`${formId}-${name}`}>{label}</FieldLabel>
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel htmlFor={`${formId}-${name}`}>{label}</FieldLabel>
+        {options.hasPicker && picker(name, options.hasBlocks)}
+      </div>
       <Textarea
         id={`${formId}-${name}`}
         spellCheck={false}
@@ -241,24 +290,11 @@ const Form = ({
                 )}
               />
             </Field>
-          </DialogSection>
-          <DialogDivider />
-          <DialogSection>
             {protocol === "modbus_tcp" ? (
               <>
                 {text("host", "Host", { placeholder: "e.g. 192.168.1.50" })}
                 {text("port", "Port", { numeric: true })}
                 {text("unitId", "Unit ID", { numeric: true })}
-                {pick("function", "Function", FUNCTION_ITEMS, (value) =>
-                  setValue("value", value === "write_single_coil" ? "on" : "0"),
-                )}
-                {text("address", "Address", { numeric: true })}
-                {modbusFunction === "write_single_coil"
-                  ? pick("value", "Value", COIL_ITEMS)
-                  : text("value", "Value", { numeric: true })}
-                {text("pulseMs", "Pulse (milliseconds)", { numeric: true })}
-                {modbusFunction === "write_single_register" &&
-                  text("releaseValue", "Release value", { numeric: true })}
               </>
             ) : (
               <>
@@ -268,16 +304,19 @@ const Form = ({
                     protocol === "http"
                       ? "e.g. https://ops.example.com/hooks/alarm"
                       : "e.g. wss://ops.example.com/alarms",
+                  insertable: protocol === "http" ? "url" : undefined,
                 })}
                 {protocol === "http" &&
                   area("query", "Query (optional)", {
                     placeholder: "e.g. kind={{kind}}",
+                    hasPicker: true,
                   })}
                 {area("headers", "Headers (optional)", {
                   placeholder:
                     savedHeaders.length > 0
                       ? `Saved: ${savedHeaders.join(", ")}. Leave blank to keep them.`
                       : "e.g. Authorization: Bearer 7f3a9c",
+                  hasPicker: protocol === "http",
                 })}
                 {savedHeaders.length > 0 && (
                   <Controller
@@ -294,8 +333,31 @@ const Form = ({
                     )}
                   />
                 )}
+              </>
+            )}
+          </DialogSection>
+          <DialogDivider />
+          <DialogSection>
+            {protocol === "modbus_tcp" ? (
+              <>
+                {pick("function", "Function", FUNCTION_ITEMS, (value) =>
+                  setValue("value", value === "write_single_coil" ? "on" : "0"),
+                )}
+                {text("address", "Address", { numeric: true })}
+                {modbusFunction === "write_single_coil"
+                  ? pick("value", "Value", COIL_ITEMS)
+                  : text("value", "Value", { numeric: true })}
+                {text("pulseMs", "Pulse (milliseconds)", { numeric: true })}
+                {modbusFunction === "write_single_register" &&
+                  text("releaseValue", "Release value", { numeric: true })}
+              </>
+            ) : (
+              <>
                 {pick("bodyFormat", "Body format", FORMAT_ITEMS)}
-                {area("bodyTemplate", "Body template (optional)")}
+                {area("bodyTemplate", "Body template (optional)", {
+                  hasPicker: true,
+                  hasBlocks: true,
+                })}
                 {text("maxBodyBytes", "Maximum body size (bytes)", {
                   numeric: true,
                 })}
@@ -368,7 +430,7 @@ export const ActionDialog = ({
 }) => {
   return (
     <Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent size="md">
+      <DialogContent size="lg">
         {target && (
           <Form
             key={target === "new" ? "new" : target.id}

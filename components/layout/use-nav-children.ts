@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import type { NavChildren } from "@/config/navigation";
 import { LIVE_STALE_TIME_MS, QUERY_KEYS } from "@/config/query";
+import { fetchActions } from "@/features/actions/services/fetch-actions";
 import { CAMERAS_QUERY_KEY } from "@/features/cameras/hooks/use-cameras";
 import { fetchCameras } from "@/features/cameras/services/fetch-cameras";
 import { FLOORPLAN_QUERY_KEY } from "@/features/floorplan/hooks/use-floorplan";
@@ -49,6 +50,11 @@ export const useNavChildren = () => {
     queryFn: fetchNvrs,
     staleTime: LIVE_STALE_TIME_MS,
   });
+  const actions = useQuery({
+    queryKey: QUERY_KEYS.actions,
+    queryFn: fetchActions,
+    staleTime: LIVE_STALE_TIME_MS,
+  });
   const storage = useQuery({
     queryKey: QUERY_KEYS.storage,
     queryFn: fetchStorage,
@@ -81,6 +87,13 @@ export const useNavChildren = () => {
         id: `${edgeServerId}-${id}`,
         title: name,
         href: `/nvrs?id=${edgeServerId}-${id}`,
+      }),
+    ),
+    actions: (hydrated ? (actions.data?.actions ?? []) : []).map(
+      ({ id, edgeServerId, name }) => ({
+        id: `${edgeServerId}-${id}`,
+        title: name,
+        href: `/actions?id=${edgeServerId}-${id}`,
       }),
     ),
     storage: (hydrated ? buildRows(storage.data?.servers ?? []) : []).map(
