@@ -66,7 +66,7 @@ export const ActionsView = ({ data }: { data: ActionsData }) => {
       description:
         call?.status === "success"
           ? undefined
-          : reasonText(call?.reason ?? null),
+          : `${reasonText(call?.reason ?? null)}.`,
       type: call?.status === "success" ? "success" : "warning",
     });
   const runTest = (action: ActionRecord) =>
@@ -181,7 +181,7 @@ export const ActionsView = ({ data }: { data: ActionsData }) => {
           variant="destructive"
           isOpen={pendingDelete !== null}
           title="Delete this action?"
-          description="The action is removed from its edge server. An action used by a camera rule cannot be deleted."
+          description="The action is removed from its edge server."
           confirmLabel="Delete action"
           onClose={() => setPendingDelete(null)}
           onConfirm={() => {

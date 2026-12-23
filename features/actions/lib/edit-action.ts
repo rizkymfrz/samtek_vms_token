@@ -146,7 +146,7 @@ const schemeIssue = (url: string, protocol: ActionProtocol) => {
       : "URL must start with ws:// or wss://.";
   }
   if (/^[a-z]+:\/\/[^/?#]*@/i.test(url.trim())) {
-    return "Remove the user name and password from the URL. Use a header.";
+    return "Remove the username and password from the URL. Use a header.";
   }
   return null;
 };

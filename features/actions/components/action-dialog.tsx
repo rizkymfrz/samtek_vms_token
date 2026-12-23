@@ -18,12 +18,7 @@ import {
   DialogSection,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -95,7 +90,6 @@ const Form = ({
   });
   const protocol = useWatch({ control, name: "protocol" });
   const modbusFunction = useWatch({ control, name: "function" });
-  const clearHeaders = useWatch({ control, name: "clearHeaders" });
   const serverItems = [
     { value: NO_SERVER, label: "Select an edge server" },
     ...servers.map((server) => ({ value: server.id, label: server.name })),
@@ -103,7 +97,7 @@ const Form = ({
   const text = (
     name: FieldPath<Draft>,
     label: string,
-    options: { placeholder?: string; hint?: string; numeric?: boolean } = {},
+    options: { placeholder?: string; numeric?: boolean } = {},
   ) => (
     <Field data-invalid={!!errors[name]}>
       <FieldLabel htmlFor={`${formId}-${name}`}>{label}</FieldLabel>
@@ -115,14 +109,13 @@ const Form = ({
         {...register(name)}
         aria-invalid={!!errors[name]}
       />
-      {options.hint && <FieldDescription>{options.hint}</FieldDescription>}
       {errors[name] && <FieldError>{errors[name]?.message}</FieldError>}
     </Field>
   );
   const area = (
     name: "query" | "headers" | "bodyTemplate",
     label: string,
-    options: { placeholder?: string; hint?: ReactNode } = {},
+    options: { placeholder?: string } = {},
   ) => (
     <Field data-invalid={!!errors[name]}>
       <FieldLabel htmlFor={`${formId}-${name}`}>{label}</FieldLabel>
@@ -135,7 +128,6 @@ const Form = ({
         {...register(name)}
         aria-invalid={!!errors[name]}
       />
-      {options.hint && <FieldDescription>{options.hint}</FieldDescription>}
       {errors[name] && <FieldError>{errors[name]?.message}</FieldError>}
     </Field>
   );
@@ -264,10 +256,7 @@ const Form = ({
                 {modbusFunction === "write_single_coil"
                   ? pick("value", "Value", COIL_ITEMS)
                   : text("value", "Value", { numeric: true })}
-                {text("pulseMs", "Pulse (ms)", {
-                  numeric: true,
-                  hint: "0 holds the value until you release it.",
-                })}
+                {text("pulseMs", "Pulse (milliseconds)", { numeric: true })}
                 {modbusFunction === "write_single_register" &&
                   text("releaseValue", "Release value", { numeric: true })}
               </>
@@ -279,19 +268,16 @@ const Form = ({
                     protocol === "http"
                       ? "e.g. https://ops.example.com/hooks/alarm"
                       : "e.g. wss://ops.example.com/alarms",
-                  hint: "Credentials in the address are not allowed. Use a header.",
                 })}
                 {protocol === "http" &&
                   area("query", "Query (optional)", {
-                    placeholder: "kind={{kind}}",
+                    placeholder: "e.g. kind={{kind}}",
                   })}
                 {area("headers", "Headers (optional)", {
-                  placeholder: "Authorization: Bearer …",
-                  hint: clearHeaders
-                    ? "The saved headers are removed when you save."
-                    : savedHeaders.length > 0
+                  placeholder:
+                    savedHeaders.length > 0
                       ? `Saved: ${savedHeaders.join(", ")}. Leave blank to keep them.`
-                      : undefined,
+                      : "e.g. Authorization: Bearer 7f3a9c",
                 })}
                 {savedHeaders.length > 0 && (
                   <Controller
@@ -309,9 +295,7 @@ const Form = ({
                   />
                 )}
                 {pick("bodyFormat", "Body format", FORMAT_ITEMS)}
-                {area("bodyTemplate", "Body template (optional)", {
-                  hint: "Leave blank to send the alarm as it is.",
-                })}
+                {area("bodyTemplate", "Body template (optional)")}
                 {text("maxBodyBytes", "Maximum body size (bytes)", {
                   numeric: true,
                 })}
@@ -335,7 +319,7 @@ const Form = ({
               "tlsVerify",
               <ShieldCheckIcon />,
               "Verify TLS certificate",
-              "Turn off only for a self-signed certificate.",
+              "Refuse a target whose certificate cannot be verified.",
             )}
           </>
         )}

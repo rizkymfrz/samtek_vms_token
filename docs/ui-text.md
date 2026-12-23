@@ -1774,7 +1774,8 @@ Catatan:
   ada di riwayat pengiriman milik edge.
 - Header tidak pernah tampil: API hanya mengirim `headerNames`. Field
   `Headers (optional)` kosong saat ubah berarti tidak berubah; nama header
-  yang tersimpan tampil sebagai petunjuk (`Saved: Authorization`). Tombol
+  yang tersimpan tampil di placeholder (`Saved: Authorization. Leave blank to
+  keep them.`), bukan sebagai deskripsi di bawah input (§4 aturan 32). Tombol
   `Clear headers` menghapus semuanya.
 - Dialog: `Add action` / `Add a target that an edge server forwards alarms to.`,
   `Edit action` / `Change the details of this action.` Field umum: `Edge
@@ -1790,14 +1791,10 @@ Catatan:
 - Field `Modbus TCP`: `Host`, `Port` (default 502), `Unit ID` (default 1),
   `Function` (`Write coil`, `Write register`), `Address`, `Value`
   (`On` atau `Off` untuk coil, angka 0 sampai 65535 untuk register),
-  `Pulse (ms)` (0 menahan nilai sampai dilepas), `Release value` (hanya
+  `Pulse (milliseconds)` (0 menahan nilai sampai dilepas), `Release value` (hanya
   register).
-- Teks bantuan field: `URL` `Credentials in the address are not allowed. Use
-  a header.`; `Body template` `Leave blank to send the alarm as it is.`;
-  `Pulse (ms)` `0 holds the value until you release it.`
 - Hapus: `Delete this action?` / `The action is removed from its edge
-  server. An action used by a camera rule cannot be deleted.` / `Delete
-  action`. Ditolak API (`ACTION_IN_USE`) selama `actionRule` sebuah kamera
+  server.` / `Delete action`. Ditolak API (`ACTION_IN_USE`) selama `actionRule` sebuah kamera
   masih menyebutnya; pesan API tampil di toast `Failed to delete the action`.
 - Empty state: `No actions` / `Add the first one.`;
   `No actions found` / `No actions match the filters.`
@@ -1811,7 +1808,7 @@ the action`. Tes mengirim alarm contoh tanpa memeriksa aturan, jadwal, dan
 - Pelepasan (`Release {name}`, hanya action `Modbus TCP`): menulis nilai
   pelepas sekarang dan mengakhiri pulse yang berjalan. Toast `Released
 {name}` atau `{name} was not released`; gagal: `Failed to release the
-action`. Berguna untuk nilai yang tertahan (`Pulse (ms)` 0).
+action`. Berguna untuk nilai yang tertahan (`Pulse (milliseconds)` 0).
 - Bagian `Delivery history` (`action-calls` milik edge, `/api/action-calls`):
   filter `Edge server` dan status, kolom `Time`, `Edge server`, `Camera`,
   `Action`, `Trigger` (jenis alarm, atau `Manual test`), `Result` (`Sent`,
