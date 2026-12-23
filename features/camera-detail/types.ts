@@ -1,4 +1,5 @@
 import type { CameraRecord } from "@/features/cameras";
+import type { ActionRule } from "@/lib/api/action-rule";
 import type { AnalyticParams } from "@/lib/api/analytic-params";
 import type { CameraEvents } from "@/lib/api/camera-events";
 import type { Perimeters } from "@/lib/api/perimeters";
@@ -32,6 +33,7 @@ export type CameraDetail = {
   perimeters: Perimeters;
   searchIndex: SearchIndexConfig | null | undefined;
   speakerRule: SpeakerRule | null | undefined;
+  actionRule: ActionRule | null | undefined;
   cameraEvents: CameraEvents | null | undefined;
 };
 

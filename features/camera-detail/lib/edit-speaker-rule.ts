@@ -1,8 +1,6 @@
 import { z } from "zod";
 import {
   AUDIO_ID,
-  CLOCK,
-  MAX_COOLDOWN_SECONDS,
   MAX_DURATION_SECONDS,
   MAX_REPEAT_COUNT,
   MAX_RULE_SPEAKERS,
@@ -10,8 +8,7 @@ import {
   type SpeakerRule,
   type SpeakerRuleInput,
 } from "@/lib/api/speaker-rule";
-
-export const DEFAULT_TIMEZONE = "Asia/Jakarta";
+import { checkTrigger, DEFAULT_TIMEZONE } from "./rule-trigger";
 
 export type SpeakerRuleDraft = {
   isOn: boolean;
@@ -106,30 +103,12 @@ export const speakerRuleDraftSchema = z
         whole("Maximum duration", 1, MAX_DURATION_SECONDS),
         draft.maxDurationSeconds,
       ],
-      [
-        "cooldownSeconds",
-        z
-          .number("Enter a number from 0 to 86400.")
-          .min(0, "Cooldown must be from 0 to 86400 seconds.")
-          .max(
-            MAX_COOLDOWN_SECONDS,
-            "Cooldown must be from 0 to 86400 seconds.",
-          ),
-        draft.cooldownSeconds,
-      ],
     ] as const;
     for (const [path, schema, value] of checks) {
       const result = schema.safeParse(value);
       if (!result.success) fail(path, result.error.issues[0].message);
     }
-    if (draft.kinds.length === 0 && draft.labels.length === 0) {
-      fail("kinds", "Choose at least one alarm type or label.");
-    }
-    if (!draft.hasSchedule) return;
-    if (!draft.timezone.trim()) fail("timezone", "Time zone is required.");
-    if (draft.days.length === 0) fail("days", "Choose at least one day.");
-    if (!CLOCK.test(draft.start)) fail("start", "Use the HH:mm format.");
-    if (!CLOCK.test(draft.end)) fail("end", "Use the HH:mm format.");
+    checkTrigger(draft, fail);
   });
 
 export const toSpeakerRulePayload = (

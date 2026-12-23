@@ -1,86 +1,27 @@
 "use client";
 import { useMutation } from "@tanstack/react-query";
-import { CalendarClockIcon, PlayIcon, Volume2Icon } from "lucide-react";
+import { PlayIcon, Volume2Icon } from "lucide-react";
 import { useId } from "react";
 import { Controller, type UseFormReturn, useWatch } from "react-hook-form";
 import { MultiSelect } from "@/components/shared/multi-select";
 import { Pick } from "@/components/shared/pick";
-import { TimePicker } from "@/components/shared/time-picker";
 import { ToggleCard } from "@/components/shared/toggle-card";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { ALARM_KIND_LABEL, alarmKindLabel } from "@/config/display-labels";
 import { type ParamSpec, useServerOnline } from "@/features/edge-status";
 import {
   testSpeakerRule,
   useEdgeSpeakers,
   useSpeakerAudio,
 } from "@/features/speakers";
-import {
-  MAX_COOLDOWN_SECONDS,
-  MAX_DURATION_SECONDS,
-  MAX_REPEAT_COUNT,
-  SPEAKER_DAYS,
-} from "@/lib/api/speaker-rule";
+import { MAX_DURATION_SECONDS, MAX_REPEAT_COUNT } from "@/lib/api/speaker-rule";
 import { messageOf } from "@/lib/axios/browser-client";
-import { labelOptions } from "./search-index-fields";
+import { RuleNumberField, RuleTriggerFields } from "./rule-trigger-fields";
 import type { DetailDraft } from "../lib/detail-draft";
 import type { CameraDetail } from "../types";
 
 const NO_AUDIO = "none";
-
-const DAY_LABEL: Record<(typeof SPEAKER_DAYS)[number], string> = {
-  mon: "Mon",
-  tue: "Tue",
-  wed: "Wed",
-  thu: "Thu",
-  fri: "Fri",
-  sat: "Sat",
-  sun: "Sun",
-};
-
-const NumberField = ({
-  form,
-  name,
-  label,
-  min,
-  max,
-  error,
-  id,
-}: {
-  form: UseFormReturn<DetailDraft>;
-  name:
-    | "speakerRule.repeatCount"
-    | "speakerRule.maxDurationSeconds"
-    | "speakerRule.cooldownSeconds";
-  label: string;
-  min: number;
-  max: number;
-  error?: string;
-  id: string;
-}) => (
-  <Field data-invalid={!!error}>
-    <FieldLabel htmlFor={id}>{label}</FieldLabel>
-    <Controller
-      control={form.control}
-      name={name}
-      render={({ field }) => (
-        <Input
-          id={id}
-          type="number"
-          min={min}
-          max={max}
-          value={Number.isNaN(field.value) ? "" : String(field.value)}
-          aria-invalid={!!error}
-          onChange={(event) => field.onChange(event.target.valueAsNumber)}
-        />
-      )}
-    />
-    {error && <FieldError>{error}</FieldError>}
-  </Field>
-);
 
 export const SpeakerRuleFields = ({
   detail,
@@ -94,7 +35,6 @@ export const SpeakerRuleFields = ({
   const formId = useId();
   const { control } = form;
   const rule = useWatch({ control, name: "speakerRule" });
-  const params = useWatch({ control, name: "analyticParams" });
   const serverOnline = useServerOnline();
   const speakers = useEdgeSpeakers(detail.edgeServerId);
   const audio = useSpeakerAudio();
@@ -137,10 +77,6 @@ export const SpeakerRuleFields = ({
   const speakerById = new Map(
     (speakers.data ?? []).map((item) => [item.id, item]),
   );
-  const kindOptions = [
-    ...new Set([...Object.keys(ALARM_KIND_LABEL), ...rule.kinds]),
-  ];
-  const labels = [...new Set([...labelOptions(specs, params), ...rule.labels])];
   const applyError =
     detail.applyError?.field?.startsWith("speaker_rule") === true
       ? detail.applyError.message
@@ -247,7 +183,7 @@ export const SpeakerRuleFields = ({
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <NumberField
+            <RuleNumberField
               form={form}
               id={`${formId}-repeat`}
               name="speakerRule.repeatCount"
@@ -256,7 +192,7 @@ export const SpeakerRuleFields = ({
               max={MAX_REPEAT_COUNT}
               error={errors?.repeatCount?.message}
             />
-            <NumberField
+            <RuleNumberField
               form={form}
               id={`${formId}-duration`}
               name="speakerRule.maxDurationSeconds"
@@ -266,141 +202,13 @@ export const SpeakerRuleFields = ({
               error={errors?.maxDurationSeconds?.message}
             />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field data-invalid={!!errors?.kinds} className="min-w-0">
-              <FieldLabel>Alarm types</FieldLabel>
-              <Controller
-                control={control}
-                name="speakerRule.kinds"
-                render={({ field }) => (
-                  <MultiSelect
-                    options={kindOptions}
-                    format={(kind) => alarmKindLabel(kind)}
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder="Add alarm type…"
-                  />
-                )}
-              />
-              {errors?.kinds && <FieldError>{errors.kinds.message}</FieldError>}
-            </Field>
-            <Field className="min-w-0">
-              <FieldLabel>Labels</FieldLabel>
-              <Controller
-                control={control}
-                name="speakerRule.labels"
-                render={({ field }) => (
-                  <MultiSelect
-                    options={labels}
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder="Add label…"
-                  />
-                )}
-              />
-            </Field>
-          </div>
-          <NumberField
+          <RuleTriggerFields
             form={form}
-            id={`${formId}-cooldown`}
-            name="speakerRule.cooldownSeconds"
-            label="Cooldown (seconds)"
-            min={0}
-            max={MAX_COOLDOWN_SECONDS}
-            error={errors?.cooldownSeconds?.message}
+            prefix="speakerRule"
+            specs={specs}
+            scheduleLabel="Only play on a schedule"
+            scheduleDescription="Play only on the chosen days and times."
           />
-          <Controller
-            control={control}
-            name="speakerRule.hasSchedule"
-            render={({ field }) => (
-              <ToggleCard
-                id={`${formId}-schedule`}
-                icon={<CalendarClockIcon />}
-                label="Only play on a schedule"
-                description="Play only on the chosen days and times."
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            )}
-          />
-          {rule.hasSchedule && (
-            <>
-              <Field data-invalid={!!errors?.days}>
-                <FieldLabel>Days</FieldLabel>
-                <Controller
-                  control={control}
-                  name="speakerRule.days"
-                  render={({ field }) => (
-                    <MultiSelect
-                      options={[...SPEAKER_DAYS]}
-                      format={(day) =>
-                        DAY_LABEL[day as (typeof SPEAKER_DAYS)[number]]
-                      }
-                      value={field.value}
-                      onChange={(days) =>
-                        field.onChange(
-                          SPEAKER_DAYS.filter((day) => days.includes(day)),
-                        )
-                      }
-                      placeholder="Add day…"
-                    />
-                  )}
-                />
-                {errors?.days && <FieldError>{errors.days.message}</FieldError>}
-              </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field data-invalid={!!errors?.start}>
-                  <FieldLabel>From</FieldLabel>
-                  <Controller
-                    control={control}
-                    name="speakerRule.start"
-                    render={({ field }) => (
-                      <TimePicker
-                        label="From"
-                        hasSeconds={false}
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-                  {errors?.start && (
-                    <FieldError>{errors.start.message}</FieldError>
-                  )}
-                </Field>
-                <Field data-invalid={!!errors?.end}>
-                  <FieldLabel>Until</FieldLabel>
-                  <Controller
-                    control={control}
-                    name="speakerRule.end"
-                    render={({ field }) => (
-                      <TimePicker
-                        label="Until"
-                        hasSeconds={false}
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-                  {errors?.end && <FieldError>{errors.end.message}</FieldError>}
-                </Field>
-              </div>
-              <Field data-invalid={!!errors?.timezone}>
-                <FieldLabel htmlFor={`${formId}-timezone`}>
-                  Time zone
-                </FieldLabel>
-                <Input
-                  id={`${formId}-timezone`}
-                  autoComplete="off"
-                  placeholder="e.g. Asia/Jakarta"
-                  aria-invalid={!!errors?.timezone}
-                  {...form.register("speakerRule.timezone")}
-                />
-                {errors?.timezone && (
-                  <FieldError>{errors.timezone.message}</FieldError>
-                )}
-              </Field>
-            </>
-          )}
           <Button
             type="button"
             variant="secondary"

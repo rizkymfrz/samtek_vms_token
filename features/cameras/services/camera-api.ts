@@ -1,3 +1,4 @@
+import type { ActionRuleInput } from "@/lib/api/action-rule";
 import type { AnalyticParams } from "@/lib/api/analytic-params";
 import type { CameraEventsInput } from "@/lib/api/camera-events";
 import type { Perimeters } from "@/lib/api/perimeters";
@@ -31,6 +32,7 @@ type UpdatePayload = {
   perimeters?: Perimeters;
   searchIndex?: SearchIndexConfig | null;
   speakerRule?: SpeakerRuleInput | null;
+  actionRule?: ActionRuleInput | null;
   cameraEvents?: CameraEventsInput | null;
 };
 

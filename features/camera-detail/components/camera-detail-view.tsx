@@ -27,6 +27,7 @@ import {
   detailDraftSchema,
   toDetailDraft,
 } from "../lib/detail-draft";
+import { toActionRulePayload } from "../lib/edit-action-rule";
 import { isValidParams } from "../lib/edit-analytic-params";
 import { toCameraEventsPayload } from "../lib/edit-camera-events";
 import { isSamePerimeters, isValidPerimeters } from "../lib/edit-perimeters";
@@ -73,6 +74,7 @@ export const CameraDetailView = ({
       detail.analyticParams,
       detail.searchIndex,
       detail.speakerRule,
+      detail.actionRule,
       detail.cameraEvents,
     ),
   });
@@ -95,6 +97,7 @@ export const CameraDetailView = ({
   const isParamsChanged = Boolean(form.formState.dirtyFields.analyticParams);
   const isSearchIndexChanged = Boolean(form.formState.dirtyFields.searchIndex);
   const isSpeakerRuleChanged = Boolean(form.formState.dirtyFields.speakerRule);
+  const isActionRuleChanged = Boolean(form.formState.dirtyFields.actionRule);
   const isCameraEventsChanged = Boolean(
     form.formState.dirtyFields.cameraEvents,
   );
@@ -122,6 +125,12 @@ export const CameraDetailView = ({
           detail.speakerRule !== undefined && isSpeakerRuleChanged
             ? draft.speakerRule.isOn
               ? toSpeakerRulePayload(draft.speakerRule)
+              : null
+            : undefined,
+        actionRule:
+          detail.actionRule !== undefined && isActionRuleChanged
+            ? draft.actionRule.isOn
+              ? toActionRulePayload(draft.actionRule)
               : null
             : undefined,
         cameraEvents:

@@ -22,6 +22,7 @@ type Device = {
   perimeters?: CameraDetail["perimeters"] | null;
   searchIndex?: CameraDetail["searchIndex"];
   speakerRule?: CameraDetail["speakerRule"];
+  actionRule?: CameraDetail["actionRule"];
   cameraEvents?: CameraDetail["cameraEvents"];
 };
 
@@ -59,6 +60,7 @@ const toDetail = (
   perimeters: device.perimeters ?? emptyPerimeters(),
   searchIndex: device.searchIndex,
   speakerRule: device.speakerRule,
+  actionRule: device.actionRule,
   cameraEvents: device.cameraEvents,
 });
 

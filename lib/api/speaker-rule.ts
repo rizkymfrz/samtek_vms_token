@@ -18,7 +18,7 @@ export const MAX_TRIGGER_ITEMS = 32;
 export const CLOCK = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 export const AUDIO_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/;
 
-const scheduleSchema = z.object({
+export const ruleScheduleSchema = z.object({
   timezone: z.string().min(1).max(64),
   days: z.array(z.enum(SPEAKER_DAYS)).min(1),
   start: z.string().regex(CLOCK),
@@ -38,12 +38,12 @@ export const speakerRuleSchema = z.object({
     labels: z.array(z.string()).nullable().default(null),
     cooldownSeconds: z.number(),
   }),
-  schedule: scheduleSchema.nullable().default(null),
+  schedule: ruleScheduleSchema.nullable().default(null),
 });
 
 export type SpeakerRule = z.output<typeof speakerRuleSchema>;
 
-const triggerList = z.array(z.string().trim().min(1).max(64)).min(1);
+export const triggerList = z.array(z.string().trim().min(1).max(64)).min(1);
 
 export const speakerRuleInputSchema = z.strictObject({
   isEnabled: z.boolean(),
@@ -61,7 +61,7 @@ export const speakerRuleInputSchema = z.strictObject({
     labels: triggerList.max(MAX_TRIGGER_ITEMS).optional(),
     cooldownSeconds: z.number().min(0).max(MAX_COOLDOWN_SECONDS),
   }),
-  schedule: scheduleSchema.nullable(),
+  schedule: ruleScheduleSchema.nullable(),
 });
 
 export type SpeakerRuleInput = z.output<typeof speakerRuleInputSchema>;

@@ -5,6 +5,7 @@ import {
   LOCAL_TARGET,
   toDraft,
 } from "@/features/cameras";
+import type { ActionRule } from "@/lib/api/action-rule";
 import {
   type AnalyticParams,
   analyticParamsSchema,
@@ -16,6 +17,11 @@ import {
   searchIndexSchema,
 } from "@/lib/api/search-index";
 import type { SpeakerRule } from "@/lib/api/speaker-rule";
+import {
+  type ActionRuleDraft,
+  actionRuleDraftSchema,
+  toActionRuleDraft,
+} from "./edit-action-rule";
 import {
   type CameraEventsDraft,
   cameraEventsDraftSchema,
@@ -31,6 +37,7 @@ export type DetailDraft = Draft & {
   analyticParams: AnalyticParams;
   searchIndex: SearchIndexConfig;
   speakerRule: SpeakerRuleDraft;
+  actionRule: ActionRuleDraft;
   cameraEvents: CameraEventsDraft;
 };
 
@@ -42,6 +49,7 @@ export const detailDraftSchema = cameraDraftSchema
       { path: ["labels"], message: "Choose at least one label." },
     ),
     speakerRule: speakerRuleDraftSchema,
+    actionRule: actionRuleDraftSchema,
     cameraEvents: cameraEventsDraftSchema,
   })
   .superRefine((draft, context) => {
@@ -63,11 +71,13 @@ export const toDetailDraft = (
   analyticParams: AnalyticParams,
   searchIndex: SearchIndexConfig | null | undefined,
   speakerRule: SpeakerRule | null | undefined,
+  actionRule: ActionRule | null | undefined,
   cameraEvents: CameraEvents | null | undefined,
 ): DetailDraft => ({
   ...toDraft(record),
   analyticParams,
   searchIndex: searchIndex ?? OFF_SEARCH_INDEX,
   speakerRule: toSpeakerRuleDraft(speakerRule),
+  actionRule: toActionRuleDraft(actionRule),
   cameraEvents: toCameraEventsDraft(cameraEvents),
 });
