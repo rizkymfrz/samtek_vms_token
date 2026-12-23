@@ -15,6 +15,7 @@ export const QUERY_KEYS = {
   storage: ["storage"],
   speakerAudio: ["speaker-audio"],
   speakerCalls: ["speaker-calls"],
+  actionCalls: ["action-calls"],
   cameraEvents: ["camera-events"],
   contacts: ["contacts"],
   emailSettings: ["email-settings"],

@@ -3,10 +3,12 @@ import {
   CircleCheckIcon,
   EllipsisIcon,
   NetworkIcon,
+  PlayIcon,
   PowerIcon,
   ServerIcon,
   ShareIcon,
   Trash2Icon,
+  UnlockIcon,
   ZapIcon,
 } from "lucide-react";
 import { StatusDot } from "@/components/shared/status-dot";
@@ -40,12 +42,18 @@ const APPLY_DOT = {
 export const ActionTable = ({
   actions,
   servers,
+  isBusy,
   onSelect,
+  onTest,
+  onRelease,
   onDelete,
 }: {
   actions: ActionRecord[];
   servers: ActionServerOption[];
+  isBusy: boolean;
   onSelect: (action: ActionRecord) => void;
+  onTest: (action: ActionRecord) => void;
+  onRelease: (action: ActionRecord) => void;
   onDelete: (action: ActionRecord) => void;
 }) => {
   const serverName = new Map(servers.map((server) => [server.id, server.name]));
@@ -112,6 +120,28 @@ export const ActionTable = ({
               </TableCell>
               <TableCell onClick={(event) => event.stopPropagation()}>
                 <div className="flex items-center justify-end gap-2">
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    aria-label={`Test ${action.name}`}
+                    title={`Test ${action.name}`}
+                    disabled={isBusy}
+                    onClick={() => onTest(action)}
+                  >
+                    <PlayIcon />
+                  </Button>
+                  {action.protocol === "modbus_tcp" && (
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      aria-label={`Release ${action.name}`}
+                      title={`Release ${action.name}`}
+                      disabled={isBusy}
+                      onClick={() => onRelease(action)}
+                    >
+                      <UnlockIcon />
+                    </Button>
+                  )}
                   <Button
                     variant="destructive"
                     size="icon"

@@ -119,6 +119,11 @@ export const SPEAKER_NAV_ITEMS: NavItem[] = [
   { href: "/speakers/history", title: "Play history", icon: HistoryIcon },
 ];
 
+export const ACTION_NAV_ITEMS: NavItem[] = [
+  { href: "/actions", title: "Actions", icon: ZapIcon },
+  { href: "/actions/history", title: "Delivery history", icon: HistoryIcon },
+];
+
 export const NOTIFICATION_NAV_ITEMS: NavItem[] = [
   { href: "/notifications", title: "Contacts", icon: ContactIcon },
   { href: "/notifications/routes", title: "Routes", icon: RouteIcon },

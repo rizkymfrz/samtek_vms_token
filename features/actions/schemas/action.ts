@@ -153,3 +153,17 @@ export const updateActionInputSchema = z.strictObject({
 });
 
 export const actionResponseSchema = z.object({ data: actionSchema });
+
+export const actionTestResponseSchema = z.object({
+  data: z.object({
+    calls: z.array(
+      z.object({
+        actionId: z.string().nullable(),
+        status: z.string(),
+        reason: z.string().nullable(),
+        statusCode: z.number(),
+        durationMs: z.number(),
+      }),
+    ),
+  }),
+});

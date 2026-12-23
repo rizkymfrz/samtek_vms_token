@@ -8,19 +8,22 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { useFailureToast } from "@/hooks/use-failure-toast";
 import { ActionDialog, type DialogTarget } from "./action-dialog";
 import { ActionFilterPanel } from "./action-filter-panel";
+import { ActionNav } from "./action-nav";
 import { ActionTable } from "./action-table";
 import { useActionActions } from "../hooks/use-action-actions";
 import { useActions } from "../hooks/use-actions";
+import { reasonText } from "../lib/calls";
 import {
   countByServer,
   DEFAULT_FILTERS,
   filterActions,
   type Filters,
 } from "../lib/filter-actions";
-import type { ActionRecord, ActionsData } from "../types";
+import type { ActionRecord, ActionsData, ActionTestCall } from "../types";
 
 const PAGE_SIZE = 20;
 
@@ -33,7 +36,16 @@ export const ActionsView = ({ data }: { data: ActionsData }) => {
   );
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [page, setPage] = useState(0);
-  const { save, remove, saveError, removeError } = useActionActions();
+  const {
+    save,
+    remove,
+    test,
+    release,
+    saveError,
+    removeError,
+    testError,
+    releaseError,
+  } = useActionActions();
   const [dialog, setDialog] = useState<DialogTarget>(null);
   const linkedId = useSearchParams().get("id");
   const [syncedId, setSyncedId] = useState<string | null>(null);
@@ -46,6 +58,37 @@ export const ActionsView = ({ data }: { data: ActionsData }) => {
   }
   const [pendingDelete, setPendingDelete] = useState<ActionRecord | null>(null);
   useFailureToast("Failed to delete the action", [removeError]);
+  useFailureToast("Failed to test the action", [testError]);
+  useFailureToast("Failed to release the action", [releaseError]);
+  const report = (title: string, call: ActionTestCall | undefined) =>
+    toast.add({
+      title,
+      description:
+        call?.status === "success"
+          ? undefined
+          : reasonText(call?.reason ?? null),
+      type: call?.status === "success" ? "success" : "warning",
+    });
+  const runTest = (action: ActionRecord) =>
+    test.mutate(action, {
+      onSuccess: (calls) =>
+        report(
+          calls[0]?.status === "success"
+            ? `Test sent to ${action.name}`
+            : `Test to ${action.name} did not go through`,
+          calls[0],
+        ),
+    });
+  const runRelease = (action: ActionRecord) =>
+    release.mutate(action, {
+      onSuccess: (calls) =>
+        report(
+          calls[0]?.status === "success"
+            ? `Released ${action.name}`
+            : `${action.name} was not released`,
+          calls[0],
+        ),
+    });
   const matches = useMemo(
     () => filterActions(actions, filters),
     [actions, filters],
@@ -67,6 +110,7 @@ export const ActionsView = ({ data }: { data: ActionsData }) => {
   return (
     <PageShell>
       <SidePanel>
+        <ActionNav />
         <ActionFilterPanel
           filters={filters}
           servers={servers}
@@ -106,7 +150,10 @@ export const ActionsView = ({ data }: { data: ActionsData }) => {
             <ActionTable
               actions={visible}
               servers={servers}
+              isBusy={test.isPending || release.isPending}
               onSelect={setDialog}
+              onTest={runTest}
+              onRelease={runRelease}
               onDelete={setPendingDelete}
             />
           </div>

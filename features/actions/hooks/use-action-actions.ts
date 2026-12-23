@@ -11,6 +11,8 @@ import {
 import {
   createAction,
   deleteAction,
+  releaseAction,
+  testAction,
   updateAction,
 } from "../services/action-api";
 import type { ActionRecord } from "../types";
@@ -43,10 +45,26 @@ export const useActionActions = () => {
       deleteAction(action.edgeServerId, action.id),
     onSettled: refresh,
   });
+  const test = useMutation({
+    mutationFn: (action: ActionRecord) =>
+      testAction(action.edgeServerId, action.id),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.actionCalls }),
+  });
+  const release = useMutation({
+    mutationFn: (action: ActionRecord) =>
+      releaseAction(action.edgeServerId, action.id),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.actionCalls }),
+  });
   return {
     save,
     remove,
+    test,
+    release,
     saveError: save.error ? messageOf(save.error) : null,
     removeError: remove.error ? messageOf(remove.error) : null,
+    testError: test.error ? messageOf(test.error) : null,
+    releaseError: release.error ? messageOf(release.error) : null,
   };
 };

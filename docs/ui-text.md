@@ -1746,10 +1746,12 @@ backup.` / `Remove disk`. Disk dilepas dari daftar izin; isi disk tidak
 
 ### 3.35 Actions
 
-Menu dan page title: `Actions` (rute `/actions`, grup `Devices`). Satu
-halaman tanpa tab, mengikuti NVRs (§3.32): panel samping dengan filter dan
-daftar edge server, tabel, pagination, dialog `Add action` dan
-`Edit action`, dan hapus (`/v1/edge-servers/{serverId}/actions`). Panel
+Menu dan page title: `Actions` (rute `/actions`, grup `Devices`). Halaman
+punya dua bagian yang dipilih lewat daftar di panel samping, seperti
+Speakers (§3.30): `Actions` dan `Delivery history`. Bagian `Actions`
+mengikuti NVRs (§3.32): panel samping dengan filter dan daftar edge server,
+tabel, pagination, dialog `Add action` dan `Edit action`, hapus, serta tes dan
+pelepasan per baris (`/v1/edge-servers/{serverId}/actions`). Panel
 samping: section `Filters` (`Search actions…` pada nama dan alamat, `Status`
 dengan `All statuses`, `Enabled`, `Disabled`, `Protocol` dengan `All
 protocols`, `HTTP`, `WebSocket`, `Modbus TCP`, tombol `Reset`) dan section
@@ -1801,9 +1803,25 @@ Catatan:
 - Pesan tanpa izin: `You do not have permission to view actions.`
 - Edge yang belum melaporkan `actions` ditolak API (`ACTIONS_NOT_SUPPORTED`);
   pesannya tampil apa adanya di dialog.
-- **[Belum diimplementasi]** Tombol `Test` dan `Release` per baris
-  (`actions.test`), riwayat pengiriman, dan aturan action di `/cameras/[id]`
-  (`actionRule`). Teksnya ditulis saat fiturnya dibuat.
+- Tes (`Test {name}`, izin `actions.test`): toast `Test sent to {name}` atau
+  `Test to {name} did not go through` dengan alasan; gagal: `Failed to test
+the action`. Tes mengirim alarm contoh tanpa memeriksa aturan, jadwal, dan
+  cooldown. Edge menjawab setelah permintaan selesai, paling lama 60 detik.
+- Pelepasan (`Release {name}`, hanya action `Modbus TCP`): menulis nilai
+  pelepas sekarang dan mengakhiri pulse yang berjalan. Toast `Released
+{name}` atau `{name} was not released`; gagal: `Failed to release the
+action`. Berguna untuk nilai yang tertahan (`Pulse (ms)` 0).
+- Bagian `Delivery history` (`action-calls` milik edge, `/api/action-calls`):
+  filter `Edge server` dan status, kolom `Time`, `Edge server`, `Camera`,
+  `Action`, `Trigger` (jenis alarm, atau `Manual test`), `Result` (`Sent`,
+  `Failed`, `Throttled`, `Skipped`, `Outside schedule`, plus alasan dan
+  kode `HTTP {code}` bila ada), `Duration`. `Sent` berarti permintaan
+  terkirim, bukan bahwa target memprosesnya. Empty state: `No deliveries` /
+  `Deliveries appear here after a camera rule or a test.`; `No deliveries
+found` / `No deliveries match the filters.` Memuat paling banyak 200 entri
+  terbaru per edge server.
+- **[Belum diimplementasi]** Aturan action di `/cameras/[id]` (`actionRule`).
+  Teksnya ditulis saat fiturnya dibuat.
 
 ## 4. Quality rules
 
