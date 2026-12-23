@@ -800,9 +800,15 @@ group, severity, recognizer, `has_stats`), independent of license and devices. T
 - `speed_violation` (edge): no detector and no perimeters. A radar wired to the camera's Alarm In input triggers the
   camera's manual ANPR (LAPI). One `speed_violation` alarm per violation, also when the plate is unread
   (`plate_number` = `-`). It is a normal alarm, not a recognition event. Parameters: `trigger_input`, `attempts`,
-  `cooldown_seconds`, `lapi_port`. The edge reads host and credentials from the device `main_url` (`sub_url` if empty);
-  without user and password it rejects the analytic. `vehicle_type` is the camera's raw type code, not yet mapped to a
-  name. Not verified on a real Uniview camera yet.
+  `cooldown_seconds`, `lapi_port`, `radar_speed_kmh`. The edge reads host and credentials from the device `main_url`
+  (`sub_url` if empty); without user and password it rejects the analytic. `vehicle_type` is the camera's raw type code,
+  not yet mapped to a name. Not verified on a real Uniview camera or radar yet.
+  `radar_speed_kmh` (integer 0..300, default 0 = off; also on `speed_violation_match`): when 1..300, each alarm draws
+  one whole number from `radar_speed_kmh` to `radar_speed_kmh + 5`, both ends included, once per alarm. The number goes
+  to `detail.speed_kmh` (optional; absent when the param is 0) and the alarm `description` becomes
+  `Speed radar violation, 63 km/h, plate B1057RY` (or `..., 63 km/h, plate not read`). It is a configured number, not a
+  radar measurement. With 0 the `description` is unchanged. The UI only shows `description` as is and does not parse it;
+  the param form is built from the edge `ParamSpec`, so it needs no change.
 - `perimeters` (JSON): `{ areas: [{ name, polygon: [{x, y}, ...] }], lines: [{ name, line: {x1, y1, x2, y2},
   direction_a_name, direction_b_name }] }`. Coordinates are normalized 0..1. At most 32 areas and 32 lines; a polygon has 3 to 256 points.
 - Not stored anywhere (so not available to the UI): PPE "people checked" denominators, real-time occupancy per area,

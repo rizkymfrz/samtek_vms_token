@@ -95,6 +95,7 @@ export const detailPlaceholder = (name: string) =>
 const SAMPLE_DETAIL: Record<string, string | number> = {
   stay_seconds: 34,
   plate_number: "B1234CD",
+  speed_kmh: 63,
 };
 
 const sampleOf = (name: string, field: DetailField | undefined) => {
