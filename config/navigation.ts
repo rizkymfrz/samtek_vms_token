@@ -24,6 +24,7 @@ import {
   TicketIcon,
   UsersIcon,
   Volume2Icon,
+  ZapIcon,
 } from "lucide-react";
 
 export type NavChildren =
@@ -90,6 +91,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: HardDriveIcon,
         children: "nvrs",
       },
+      { href: "/actions", title: "Actions", icon: ZapIcon },
       {
         href: "/storage",
         title: "Storage",
